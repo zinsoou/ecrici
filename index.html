@@ -1166,7 +1166,7 @@ function viewSale(){
     </div>
     <div class="field${S.products.length?" items":""}">${S.products.length?`<button type="button" class="pk-tg" data-act="pk-toggle" aria-expanded="${d.pkClosed?"false":"true"}"><span>${t("pick_lab")}</span><span class="pk-ar" aria-hidden="true"></span></button>`:`<span class="lab">${t("items")}</span>`}${S.products.length?`<input id="pk-inline" type="search" data-bind="pq" value="${esc(d.pq||"")}" placeholder="${esc(t("pick_q"))}" autocomplete="off" aria-label="${esc(t("pick_q"))}">
       <div class="card flush" id="pk-inl">${pickList(d.pq,true)}</div><p class="note pk-hint" style="margin:0">${t("pick_hint")}</p>`:""}<div class="lines" id="lines">${linesHtml()}</div>
-      <button class="btn small ghost" data-act="add-line" style="justify-self:start">${t("add_line")}</button></div>
+      <button class="btn small ghost" data-act="add-line" style="justify-self:start">${lineHidden()?lx("+ Autre article (hors liste)","+ Other item (not in my list)"):t("add_line")}</button></div>
     <div class="total"><span>${t("total")}</span><span class="num" id="s-total"></span></div>
     <div class="field"><span class="lab">${t("paid_now")}</span>
       <div class="seg">
@@ -1183,7 +1183,7 @@ function viewSale(){
     <div class="field"><label for="f-note">${t("note")}</label><input id="f-note" data-bind="note" value="${esc(d.note)}" placeholder="${esc(lx("ex. Payé par virement, à livrer vendredi","e.g. Paid by transfer, deliver on Friday"))}" autocomplete="off"></div>
     <div class="err" id="s-err" role="alert">${esc(d.err)}</div>
     <button class="btn primary" data-act="save-sale">${t("save_sale")}</button>
-    <button class="btn" data-act="save-sale" data-k="invoice">${t("save_invoice")}</button>
+    <button class="btn small ghost" data-act="save-sale" data-k="invoice" style="justify-self:center">${t("save_invoice")}</button>
   </div></section>`;
 }
 const detOn=()=>["electronics","pharmacy","repair","travel","hotel"].includes(biz());
@@ -1264,7 +1264,8 @@ function detBox(l,i){
   if(!(l.sn||l.w||l.open)) return `<button type="button" class="btn small ghost" data-act="line-det" data-i="${i}" style="grid-column:1/-1;justify-self:start">${({pharmacy:lx("+ Lot / expiration","+ Batch / expiry"),travel:lx("+ Date / voyageurs","+ Date / travellers"),repair:lx("+ Article / date de remise","+ Item / ready date")})[biz()]||lx("+ N° de série / garantie","+ Serial / warranty")}</button>`;
   const dd=DETDATE[biz()]||[0,0], inp=(n,key,val)=>dd[n]?`<input type="date" data-bind="line.${i}.${key}" id="l${i}${key}" min="${todayKey()}" value="${esc(isIso(val)?val:"")}" aria-label="${detL()[n]}">`:`<input data-bind="line.${i}.${key}" id="l${i}${key}" value="${esc(val||"")}" placeholder="${detP()[n]}" autocomplete="off" aria-label="${detL()[n]}">`;
   return `<div class="ldet" style="grid-column:1/-1;display:grid;grid-template-columns:1fr;gap:8px"><div>${lab(detL()[0])}${inp(0,"sn",l.sn)}</div><div>${lab(detL()[1])}${inp(1,"w",l.w)}</div></div>`; }
-function linesHtml(){ const d=ui.draft; return `<div class="note" style="margin:0 0 6px;font-size:.78rem">${lx(t("item")+", puis "+t("qty").toLowerCase()+" et prix",t("item")+", then "+t("qty").toLowerCase()+" and price")}</div>`+d.lines.map((l,i)=>`<div class="line">
+const lineHidden=()=>{ const d=ui.draft; if(!d||!S.products.length||d.lines.length!==1) return false; const l=d.lines[0]; return !l.d&&!l.p&&!l.pid&&!l.show; };
+function linesHtml(){ const d=ui.draft; if(lineHidden()) return ""; return `<div class="note" style="margin:0 0 6px;font-size:.78rem">${lx(t("item")+", puis "+t("qty").toLowerCase()+" et prix",t("item")+", then "+t("qty").toLowerCase()+" and price")}</div>`+d.lines.map((l,i)=>`<div class="line">
         <input data-bind="line.${i}.d" id="l${i}d" value="${esc(l.d)}" placeholder="${t("item_other")}" autocomplete="off" aria-label="${t("item")}">
         <input data-bind="line.${i}.q" id="l${i}q" value="${esc(l.q)}" inputmode="decimal" aria-label="${t("qty")}">
         <input data-bind="line.${i}.p" id="l${i}p" value="${esc(l.p)}" inputmode="decimal" placeholder="${t("price")}" aria-label="${t("price")}">
@@ -1769,9 +1770,8 @@ function spHear(text){
 function viewStock(){
   const _q=(ui.psearch||"").toLowerCase().trim(); const all0=[...S.products].sort((a,b)=>a.name.localeCompare(b.name)); const lim=ui.plim||100; const fl=_q?all0.filter(p=>p.name.toLowerCase().includes(_q)):all0; const list=fl.slice(0,lim);
   const val=S.products.reduce((s,p)=>s+(p.svc?0:Math.max(0,p.qty)*p.price),0);
-  let h=`<section class="sec"><h2 style="flex-wrap:wrap">${t("stock")}${isOwner()?`<span class="btnrow">${spOn()?`<button class="btn small primary" data-act="svc-pick">${lx("Choisir dans une liste","Choose from a list")}</button>`:ppOn()?`<button class="btn small primary" data-act="pp-open">${lx("Choisir dans une liste","Choose from a list")}</button>`:""}${ppOn()?"":`<button class="btn small" data-act="bulk-add">${t("bulk_btn")}</button>`}<button class="btn small${spOn()||ppOn()?"":" primary"}" data-act="add-product">${t("add_product")}</button></span>`:""}</h2>`;
+  let h=`<section class="sec"><h2 style="flex-wrap:wrap">${t("stock")}${isOwner()?`<span class="btnrow">${spOn()?`<button class="btn small${S.products.length>=5?"":" primary"}" data-act="svc-pick">${lx("Choisir dans une liste","Choose from a list")}</button>`:ppOn()?`<button class="btn small${S.products.length>=5?"":" primary"}" data-act="pp-open">${lx("Choisir dans une liste","Choose from a list")}</button>`:""}${ppOn()?"":`<button class="btn small" data-act="bulk-add">${t("bulk_btn")}</button>`}<button class="btn small${(spOn()||ppOn())&&S.products.length<5?"":" primary"}" data-act="add-product">${t("add_product")}</button></span>`:""}</h2>`;
   if(isOwner()&&list.length&&!nostock()) h+=`<div class="card"><div style="font-size:.78rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em">${t("stock_value")}</div><div class="num" style="font-size:1.35rem;margin-top:4px">${money(val)}</div></div>`;
-  { const hb=howBtn(); if(hb) h+=`<p style="margin:0 0 10px">${hb}</p>`; }
   if(S.products.length>8) h+=`<input id="f-psearch" data-pps="1" value="${esc(ui.psearch||"")}" placeholder="${lx("Rechercher un produit…","Search products…")}" aria-label="${lx("Rechercher","Search")}" autocomplete="off" style="margin:0 0 10px">`;
   h+=`<div class="card flush">`;
   if(!list.length) h+=`<div class="empty">${t("no_products")}${spOn()?`<p style="margin:12px 0 0"><button class="btn primary" data-act="svc-pick">${lx("Choisir mes services dans une liste","Choose my services from a list")}</button></p>`:ppOn()?`<p style="margin:12px 0 0"><button class="btn primary" data-act="pp-open">${lx("Choisir mes produits dans une liste","Choose my products from a list")}</button></p>`:""}</div>`;
@@ -2250,6 +2250,7 @@ function helpModal(){
   if(!ph) rows.push(R("📷",lx("Ajouter les photos de mes "+nIt.toLowerCase(),"Add photos to my "+nIt.toLowerCase()),'data-v="stock"'));
   rows.push(R("💵",lx("Enregistrer : "+nSa,"Record: "+nSa),'data-v="sale"'), R("🧾",lx("Envoyer un reçu ("+nRc+")","Send a receipt ("+nRc+")"),'data-v="hist"'), R("💰",lx("Voir qui me doit ("+nCu+")","See who owes me ("+nCu+")"),'data-v="cust"'));
   rows.push(R("📲",lx("Ajouter mon Mobile Money sur mes factures","Add my Mobile Money to my invoices"),'data-k="pay" data-e="pay-box"'));
+  try{ const k=VID_OF[b], u=k&&VIDEOS[k]&&(VIDEOS[k][L()]||""); if(u&&isOwner()) rows.push(`<a class="row" href="${u}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><div class="main"><div class="name">▶ ${lx("Voir la vidéo : comment ça marche","Watch the video: how it works")}</div></div><div class="amt"><span class="muted">›</span></div></a>`); }catch(_){}
   const wa=window.__waAdmin&&window.__waAdmin(lx("Bonjour, j'ai besoin d'aide avec Ecrici.","Hello, I need help with Ecrici."));
   return `<div class="dlg"><h2>${lx("Où trouver… ?","Where do I find…?")}</h2><p class="note" style="margin:0 0 6px">${lx("Touchez une ligne : je vous emmène au bon endroit.","Tap a line: I take you to the right place.")}</p><div class="card flush">${rows.join("")}</div>${wa?`<p class="muted" style="margin:10px 0 0"><a href="${esc(wa)}" target="_blank" rel="noopener">${lx("Autre question ? Écrivez-nous sur WhatsApp.","Another question? Message us on WhatsApp.")}</a></p>`:""}<div class="actions"><button class="btn wide" data-act="close-modal">${lx("Fermer","Close")}</button></div></div>`;
 }
@@ -2300,9 +2301,10 @@ function lnNext(){
 const ppOn=()=>isOwner()&&["shop","electronics"].includes(biz());
 const ppTrades=()=>{ const sel=trSel(S.shop.cat).filter(k=>SUG[k]); const all=tradesFor().map(x=>x[0]).filter(k=>SUG[k]); return {sel,all}; };
 function sugAll(){ const en=L()==="en", ks=trSel(S.shop.cat).filter(k=>SUG[k]); const ts=ks.length?ks:Object.keys(SUG).filter(k=>tradesFor().some(x=>x[0]===k)); const o=[]; ts.forEach(k=>sugFlat(k).forEach(x=>o.push([en?x[1]:x[0],en?x[3]:x[2]]))); return o.slice(0,200); }
-function dvBlock(x){ if(!(x.type==="sale"&&!x.void&&isOwner()&&DLB.includes(biz()))) return "";
-  const st={c:lx("1 · Commande confirmée","1 · Order confirmed"),w:lx("2 · En route","2 · On the way"),d:lx("3 · Livrée","3 · Delivered")};
-  return `<details class="mo" ${x.ds?"open":""}><summary>🛵 ${lx("Tenir le client informé de la livraison","Keep the customer updated on delivery")}${x.ds?" · "+st[x.ds]:""}</summary><div class="field"><label for="dv-rd">${lx("Livreur (facultatif)","Delivery person (optional)")}</label><input id="dv-rd" value="${esc(x.rd||"")}" maxlength="60" autocomplete="off"></div><div class="actions">${["c","w","d"].map(k=>`<button class="btn small${x.ds===k?" primary":""}" data-act="dv-send" data-id="${x.id}" data-s="${k}">${st[k]}</button>`).join("")}</div><p class="note">${lx("Touchez une étape pour envoyer ce message au client sur WhatsApp.","Tap a step to send that update to the customer on WhatsApp.")}</p></details>`; }
+const dvOk=x=>x.type==="sale"&&!x.void&&isOwner()&&DLB.includes(biz());
+const dvSt=()=>({c:lx("1 · Commande confirmée","1 · Order confirmed"),w:lx("2 · En route","2 · On the way"),d:lx("3 · Livrée","3 · Delivered")});
+function dvBlock(x){ if(!dvOk(x)) return ""; const st=dvSt();
+  return `<div class="dlg"><h2>🛵 ${lx("Suivi de livraison","Delivery updates")}</h2><p class="note" style="margin:0 0 8px">${lx("Prévenez le client sur WhatsApp : commande confirmée, en route, livrée.","Tell the customer on WhatsApp: order confirmed, on the way, delivered.")}</p><div class="field"><label for="dv-rd">${lx("Livreur (facultatif)","Delivery person (optional)")}</label><input id="dv-rd" value="${esc(x.rd||"")}" maxlength="60" autocomplete="off"></div><div class="actions" style="flex-direction:column">${["c","w","d"].map(k=>`<button class="btn${x.ds===k?" primary":""}" data-act="dv-send" data-id="${x.id}" data-s="${k}">${st[k]}${x.ds===k?" ✓":""}</button>`).join("")}</div><p class="note">${lx("Touchez une étape : WhatsApp s'ouvre avec le message prêt.","Tap a step: WhatsApp opens with the message ready.")}</p><div class="actions"><button class="btn wide" data-act="dv-back" data-id="${x.id}">${lx("Retour au reçu","Back to receipt")}</button></div></div>`; }
 function dvText(x,k,c){ const n=c&&c.name?c.name:"", no="#"+(x.no||""), sh=S.shop.name||"";
   if(k==="c") return lx(`Bonjour ${n}, votre commande ${no} chez ${sh} est confirmée. Nous vous prévenons dès le départ.`,`Hello ${n}, your order ${no} at ${sh} is confirmed. We will tell you when it leaves.`);
   if(k==="w") return lx(`Bonjour ${n}, votre commande ${no} est en route.${x.rd?" Livreur : "+x.rd+".":""} Votre code de livraison : ${x.dc}. Donnez ce code au livreur seulement quand vous avez reçu vos articles.`,`Hello ${n}, your order ${no} is on the way.${x.rd?" Rider: "+x.rd+".":""} Your delivery code: ${x.dc}. Give this code to the rider only when you have received your goods.`);
@@ -2726,9 +2728,9 @@ function _renderModal(){
     layer.innerHTML=`<div class="rv" role="dialog" aria-modal="true" aria-label="${esc(dm.title)}">
       <div class="rv-top"><button class="rv-x" data-act="close-modal" aria-label="${t("close")}">${X}</button>
         ${x.type==="sale"?`<div class="seg" role="group"><button class="pill" data-act="set-doc" data-k="receipt" ${kind==="receipt"?'aria-pressed="true"':""}>${t("receipt")}</button><button class="pill" data-act="set-doc" data-k="invoice" ${kind==="invoice"?'aria-pressed="true"':""}>${t("invoice")}</button></div>`:`<b class="rv-t">${esc(dm.title)}</b>`}<span class="rv-sp"></span></div>
-      <div class="rv-body" tabindex="-1">${docHtml(dm)}${(more||x.ds)?dvBlock(x):""}<p class="note rv-n">${t("wa_note")}</p></div>
+      <div class="rv-body" tabindex="-1">${docHtml(dm)}<p class="note rv-n">${t("wa_note")}</p></div>
       <div class="rv-foot"><div class="in">
-        ${more?`<div class="rv-more"><a class="btn" href="${sms}">${t("sms")}</a><button class="btn" data-act="copy-receipt" data-id="${x.id}">${t("copy")}</button>${(!x.void&&canCancel(x))?`<button class="btn danger" data-act="ask-cancel" data-id="${x.id}">${t("cancel_entry")}</button>`:""}</div>`:""}
+        ${more?`<div class="rv-more"><a class="btn" href="${sms}">${t("sms")}</a><button class="btn" data-act="copy-receipt" data-id="${x.id}">${t("copy")}</button>${dvOk(x)?`<button class="btn" data-act="dv-open" data-id="${x.id}">🛵 ${x.ds?dvSt()[x.ds]:lx("Livraison","Delivery")}</button>`:""}${(!x.void&&canCancel(x))?`<button class="btn danger" data-act="ask-cancel" data-id="${x.id}">${t("cancel_entry")}</button>`:""}</div>`:""}
         <a class="btn primary wa" href="${wa}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 2.5A9.5 9.5 0 0 0 3.9 16.9L2.6 21.4l4.6-1.2A9.5 9.5 0 1 0 12 2.5zm0 2a7.500 7.500 0 1 1-3.900 13.900l-.3-.2-2.200.6.600-2.100-.2-.3A7.500 7.500 0 0 1 12 4.500z"/></svg>${lx("Envoyer sur WhatsApp","Send on WhatsApp")}</a>
         <div class="rv-row"><button class="btn" data-act="pdf-share" data-id="${x.id}">PDF</button>${window.print?`<button class="btn" data-act="doc-print" data-id="${x.id}">${lx("Imprimer","Print")}</button>`:""}<button class="btn" data-act="rv-more" aria-expanded="${more}">${lx("Plus","More")} ${more?"▾":"▴"}</button></div>
       </div></div></div>`;
@@ -2879,6 +2881,7 @@ function _renderModal(){
       <div class="actions"><button class="btn primary" data-act="pick-done"><span id="pk-n">${cnt}</span> ${t("pick_n")} · ${t("pick_done")}</button></div></div>`;
   }else if(m.type==="ppick"){ inner=ppModal(m);
   }else if(m.type==="launch"){ inner=lnModal(m);
+  }else if(m.type==="dv"){ const _x=S.txs.find(y=>y.id===m.id); inner=_x?dvBlock(_x):"";
   }else if(m.type==="help"){ inner=helpModal();
   }else if(m.type==="grow"){ inner=growModal();
   }else if(m.type==="catqr"){
@@ -3088,7 +3091,7 @@ document.addEventListener("click",e=>{
     case "pick-p": pickAdd(id); refreshPicks(); break;
     case "pk-toggle": if(ui.draft){ ui.draft.pkClosed=!ui.draft.pkClosed; pkVis(); } break;
     case "pick-done": ui.modal=null; render(); break;
-    case "add-line": ui.draft.lines.push({d:"",q:"1",p:"",pid:null,auto:false}); render(); { const i=ui.draft.lines.length-1; const f=$("#l"+i+"d"); f&&f.focus(); } break;
+    case "add-line": if(lineHidden()) ui.draft.lines[0].show=1; else ui.draft.lines.push({d:"",q:"1",p:"",pid:null,auto:false}); render(); { const i=ui.draft.lines.length-1; const f=$("#l"+i+"d"); f&&f.focus(); } break;
     case "biz-go": ui.view="set"; (ui.setOpen=ui.setOpen||{}).biz=true; render(); setTimeout(()=>{ const e=$("#s-biz"); if(e){ e.scrollIntoView({block:"center"}); e.focus(); } },50); break;
     case "biz-no": S.shop.biz="shop"; try{ localStorage.setItem("ecrici-biz","shop"); }catch(e){} save(); render(); break;
     case "line-det": ui.draft.lines[+el.dataset.i].open=true; render(); break;
@@ -3173,6 +3176,8 @@ document.addEventListener("click",e=>{
     case "save-cat": saveCat(); break;
     case "errcopy": { let t=""; try{ t="Ecrici v123 | "+navigator.userAgent+"\n"+localStorage.getItem("ecrici-errlog"); }catch(e){} copyText(t); break; }
     case "more-p": ui.plim=(ui.plim||100)+100; render(); break;
+    case "dv-open": ui.modal={type:"dv",id}; renderModal(); break;
+    case "dv-back": ui.modal={type:"receipt",id,more:true}; renderModal(); break;
     case "dv-send": { const x=S.txs.find(y=>y.id===id); if(!x) break; const k=el.dataset.s, c=x.cust?custById(x.cust):null; x.rd=(($("#dv-rd")||{}).value||x.rd||"").trim().slice(0,60); if(k==="w"&&!x.dc) x.dc=String(1000+Math.floor(Math.random()*9000)); x.ds=k; save(); const ph=c?intlPhone(c.phone):""; window.open("https://wa.me/"+ph+"?text="+encodeURIComponent(dvText(x,k,c)),"_blank"); renderModal(); break; }
     case "pp-open": ppOpen(false); break;
     case "pp-tr": { const m=ui.modal; m.tr=el.dataset.k; m.ci=0; m.pick=m.pick.filter(x=>true); m.showAll=false; renderModal(); break; }
