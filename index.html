@@ -1043,6 +1043,7 @@ function tourSteps(){
   const f=tourStepsFull(), last=f.length-1, s2=f[2].slice(), s4=f[last].slice();
   s2[1]=s2[1]+" "+lx("Chaque enregistrement crée un reçu PDF à envoyer sur WhatsApp.","Each record makes a PDF receipt to send on WhatsApp.");
   s4[1]=lx("Commencez par ajouter ce que vous vendez : cela prend 1 minute. Vous pouvez aussi d'abord regarder avec des exemples. Vos 30 jours gratuits sont inclus. Perdu ? Touchez « ? Aide » en haut de l'écran.","Start by adding what you sell: it takes 1 minute. Or look around with example data first. Your 30 free days are included. Lost? Tap “? Help” at the top of the screen.");
+  if(S.shop.cat&&S.shop.cat.on) s4[1]=lx("Votre page est en ligne. Notez maintenant votre première vente : un reçu PDF part sur WhatsApp en une touche. Vos 30 jours gratuits sont inclus. Perdu ? Touchez « ? Aide » en haut de l'écran.","Your page is live. Now record your first sale: a PDF receipt goes to WhatsApp in one tap. Your 30 free days are included. Lost? Tap “? Help” at the top of the screen.");
   return [f[0],s2,f[4],s4];
 }
 const tourKey=()=>"ecrici-tour-seen";
@@ -1063,7 +1064,7 @@ function drawTour(){
   const b=el.querySelector(".tour-btns .primary"); if(b) try{ b.focus({preventScroll:true}); }catch(e){}
 }
 function maybeTour(){
-  if(ui.tour!==undefined||!S||!S.shop||S.shop.bizPending||S.shop.tourDone||tourSeen()||!isOwner()||S.txs.some(x=>!x.example)) return;
+  if(ui.tour!==undefined||(ui.modal&&ui.modal.type==="launch")||!S||!S.shop||S.shop.bizPending||S.shop.tourDone||tourSeen()||!isOwner()||S.txs.some(x=>!x.example)) return;
   if(typeof window.__authed==="function"&&!window.__authed()) return;
   ui.tour={i:0}; drawTour();
 }
@@ -2190,9 +2191,9 @@ function lnModal(m){
   const nav=(label,act)=>`<div class="actions"><button class="btn primary wide" data-act="${act||"ln-next"}">${label||lx("Enregistrer et continuer","Save and continue")}</button></div>`;
   const skip=`<div class="actions"><button class="btn primary wide" data-act="ln-next">${lx("Continuer","Continue")}</button></div>`;
   if(i<0||i==null){
-    return `<div class="dlg"><h2>${pgSell()?lx("Lancez votre boutique en ligne","Launch your online shop"):lx("Lancez votre page en ligne","Launch your online page")}</h2><p class="note" style="margin:0 0 8px">${s.live?lx("Votre boutique est en ligne. Vous pouvez modifier chaque étape.","Your shop is live. You can edit any step."):lx("Une étape à la fois. Vos réponses sont enregistrées automatiquement.","One step at a time. Your answers are saved automatically.")}</p>
+    return `<div class="dlg"><h2>${pgSell()?lx("Lancez votre boutique en ligne","Launch your online shop"):lx("Lancez votre page en ligne","Launch your online page")}</h2>${m.intro&&!s.live?`<p class="note" style="margin:0 0 6px;font-size:1rem"><b>${lx("Dernière étape : votre page en ligne gratuite","Last step: your free online page")}</b></p>`:""}<p class="note" style="margin:0 0 8px">${s.live?lx("Votre boutique est en ligne. Vous pouvez modifier chaque étape.","Your shop is live. You can edit any step."):m.intro?lx("Un lien à partager sur WhatsApp : vos clients voient vos prix et vous contactent. Environ 3 minutes. Vous pouvez passer et le faire plus tard.","One link to share on WhatsApp: customers see your prices and contact you. About 3 minutes. You can skip and do it later."):lx("Une étape à la fois. Vos réponses sont enregistrées automatiquement.","One step at a time. Your answers are saved automatically.")}</p>
     <div class="card flush">${s.st.map((x,k)=>`<button class="row" data-act="ln-go" data-i="${k}"><div class="main"><div class="name">${x.ok?"✓ ":""}${esc(x.t)}</div></div><div class="amt"><span class="badge" style="${x.ok?"":"background:"+(x.req?"#fde8e6":"#eef")}">${x.ok?lx("Fait","Done"):x.req?lx("Obligatoire","Required"):lx("Conseillé","Recommended")}</span></div></button>`).join("")}</div>
-    ${s.live?`<div class="actions"><button class="btn primary wide" data-act="ln-go" data-i="6">${lx("Voir mon lien","See my link")}</button></div>`:s.blockers.length?`<p class="note" style="margin:10px 0 0">${lx("Pour publier, il manque : ","To publish, you still need: ")}<b>${s.blockers.map(x=>esc(x.t)).join(", ")}</b></p><div class="actions"><button class="btn primary wide" data-act="ln-go" data-i="${s.nextI}">${lx("Continuer","Continue")}</button></div>`:`<div class="actions"><button class="btn primary wide" data-act="ln-go" data-i="5">${lx("Voir l'aperçu et publier","Preview and publish")}</button></div>`}</div>`;
+    ${s.live?`<div class="actions"><button class="btn primary wide" data-act="ln-go" data-i="6">${lx("Voir mon lien","See my link")}</button></div>`:s.blockers.length?`<p class="note" style="margin:10px 0 0">${lx("Pour publier, il manque : ","To publish, you still need: ")}<b>${s.blockers.map(x=>esc(x.t)).join(", ")}</b></p><div class="actions"><button class="btn primary wide" data-act="ln-go" data-i="${s.nextI}">${lx("Continuer","Continue")}</button></div>`:`<div class="actions"><button class="btn primary wide" data-act="ln-go" data-i="5">${lx("Voir l'aperçu et publier","Preview and publish")}</button></div>`}${s.live?"":`<div class="actions"><button class="btn wide" data-act="ln-later">${lx("Plus tard : aller à mon cahier","Skip for now: go to my notebook")}</button></div><p class="note" style="margin:6px 0 0;text-align:center">${lx("Vous retrouverez ces étapes sur votre tableau de bord.","You'll find these steps on your dashboard.")}</p>`}</div>`;
   }
   if(i===0){
     const sel=trSel(c);
@@ -2237,7 +2238,7 @@ function lnModal(m){
   const u=catUrl(), wait=window.__mkt===false;
   return `<div class="dlg" style="text-align:center"><div style="font-size:2.4rem">🎉</div><h2>${lx("Félicitations ! Votre entreprise est maintenant EN LIGNE sur Ecrici Market.","Congratulations! Your business is now LIVE on ECRICI Marketplace.")}</h2>${wait?`<p class="note">${lx("Votre lien fonctionne déjà : partagez-le dès maintenant. Votre page apparaîtra dans le Market après une vérification rapide (en général sous 24 h).","Your link already works: share it now. Your page appears in the Market after a quick check (usually within a day).")}</p>`:""}
   <div class="field"><input readonly value="${esc(u)}" onfocus="this.select()" style="text-align:center"></div>
-  <div class="actions" style="display:grid;gap:8px"><a class="btn primary wide" href="${esc(u)}" target="_blank" rel="noopener">${lx("Voir ma boutique","View my shop")}</a><button class="btn wide" data-act="cat-wa">${lx("Partager sur WhatsApp","Share on WhatsApp")}</button><button class="btn wide" data-act="cat-copy">${lx("Copier le lien de mon site","Copy my website link")}</button><button class="btn wide" data-act="ln-go" data-i="2">${lx("Ajouter d'autres articles","Add more items")}</button><button class="btn wide" data-act="ln-grow">${lx("🚀 Faire grandir mon entreprise","🚀 Grow my business")}</button></div></div>`;
+  <div class="actions" style="display:grid;gap:8px"><a class="btn primary wide" href="${esc(u)}" target="_blank" rel="noopener">${lx("Voir ma boutique","View my shop")}</a><button class="btn wide" data-act="cat-wa">${lx("Partager sur WhatsApp","Share on WhatsApp")}</button><button class="btn wide" data-act="cat-copy">${lx("Copier le lien de mon site","Copy my website link")}</button><button class="btn wide" data-act="ln-go" data-i="2">${lx("Ajouter d'autres articles","Add more items")}</button><button class="btn wide" data-act="ln-grow">${lx("🚀 Faire grandir mon entreprise","🚀 Grow my business")}</button><button class="btn wide" data-act="ln-later">${lx("Aller à mon cahier","Go to my notebook")}</button></div></div>`;
 }
 const GP={
  shop:{it:["Items","Articles"],s1:["open an item, add its photo","ouvrez un article, ajoutez sa photo"],sa:["Sale","Vente"],sn:["sale","vente"],cu:["Customers","Clients"],ow:["who owes you","qui vous doit"]},
@@ -3025,7 +3026,7 @@ document.addEventListener("click",e=>{
     case "trade-later": ui.trSel=[]; ui.modal=null; closeModalSafe(); break;
     case "ob-pick": { S.shop.bizPick=el.dataset.k; save(); document.querySelectorAll(".bzc").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.k===S.shop.bizPick))); const g=document.getElementById("ob-go"); if(g) g.disabled=false; break; }
     case "ob-more": ui.obAll=true; render(); break;
-    case "ob-go": { const pk=S.shop.bizPick; if(!pk) break; S.shop.biz=pk; try{ localStorage.setItem("ecrici-biz",pk); }catch(e){} delete S.shop.bizPending; delete S.shop.bizPick; ui.obAll=false; try{ localStorage.removeItem("ecrici-biz-pending"); }catch(e){} try{ nicheExamples(); }catch(e){} save(); ui.view="home"; ui.modal=null; render(); window.scrollTo(0,0); break; }
+    case "ob-go": { const pk=S.shop.bizPick; if(!pk) break; S.shop.biz=pk; try{ localStorage.setItem("ecrici-biz",pk); }catch(e){} delete S.shop.bizPending; delete S.shop.bizPick; ui.obAll=false; try{ localStorage.removeItem("ecrici-biz-pending"); }catch(e){} try{ nicheExamples(); }catch(e){} save(); ui.view="home"; ui.modal=lnOK()?{type:"launch",i:-1,intro:1}:null; render(); window.scrollTo(0,0); break; }
     case "lang": S.shop.lang=L()==="fr"?"en":"fr"; save(); render(); break;
     case "clear-examples":
       S.customers=S.customers.filter(c=>!c.example); S.txs=S.txs.filter(x=>!x.example); S.products=S.products.filter(p=>!p.example);
@@ -3211,6 +3212,7 @@ document.addEventListener("click",e=>{
     case "ln-list": ui.modal={type:"launch",i:-1}; renderModal(); break;
     case "ln-go": ui.modal={type:"launch",i:+el.dataset.i}; renderModal(); break;
     case "ln-next": lnNext(); break;
+    case "ln-later": closeModalSafe(); window.scrollTo(0,0); break;
     case "ln-pub": lnPub(); break;
     case "ln-add": { ui.modal=null; renderModal(); if(spOn()) spOpen(); else { ui.modal={type:"product",id:null,ln:1}; renderModal(); } break; }
     case "ln-tagfill": { const e=$("#ln-tag"); if(e) e.value=el.dataset.v; break; }
