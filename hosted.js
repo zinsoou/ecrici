@@ -208,7 +208,7 @@ const COUNTRY_OPTS = () => Object.entries(COUNTRIES).map(([k, v]) => `<option va
 const CCBOX = () => `<span aria-hidden="true">${flag(form.country)} +${COUNTRIES[form.country].cc}</span><span class="car" aria-hidden="true">▼</span><select id="lg-country" aria-label="${esc(g("country"))}">${COUNTRY_OPTS()}</select>`;
 const shopRow = () => jget(K.acct) || {};
 const waLink = txt => CFG.adminWhatsapp ? `https://wa.me/${String(CFG.adminWhatsapp).replace(/\D/g, "")}?text=${encodeURIComponent(txt)}` : "";
-const BZC=[["shop","🛍️",["Je vends des produits","Boutique, supermarché, cosmétiques, boulangerie, grossiste"],["I sell products","Shop, supermarket, cosmetics, bakery, wholesale"]],
+const BZC=window.__BZC=[["shop","🛍️",["Je vends des produits","Boutique, supermarché, cosmétiques, boulangerie, grossiste"],["I sell products","Shop, supermarket, cosmetics, bakery, wholesale"]],
  ["food","🍽️",["Restaurant ou bar","Maquis, bar, fast-food, traiteur"],["Restaurant or bar","Maquis, bar, fast food, catering"]],
  ["repair","🔧",["Artisan ou réparation","Plombier, électricien, mécanicien, couturier, téléphones"],["Artisan or repairs","Plumber, electrician, mechanic, tailor, phone repair"]],
  ["beauty","💇",["Salon, coiffure, beauté","Coiffure, tresses, barbier, ongles, maquillage"],["Salon, hair or beauty","Hair, braids, barber, nails, makeup"]],
@@ -250,7 +250,6 @@ function drawGate() {
     h = head() + (jn ? "" : watchBtn()) + `<div class="card form">${su ? `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2 style="margin:0">${esc(g("signup"))}</h2><button class="btn small ghost" data-lg="mode">${esc(g("login"))}</button></div>` : `<h2>${esc(jn ? g("join_t") : g("login"))}</h2>`}
       ${jn ? `<p class="lg-tag" style="margin:0">${esc(g("join_hint"))}</p>` : ""}
       ${su ? `<div class="field"><label for="lg-name">${esc(g("shop"))}</label><input id="lg-name" value="${esc(form.name)}" autocomplete="organization" autocapitalize="characters" placeholder="${esc(lang() === "fr" ? "BOUTIQUE DE VICTOR" : "VICTOR'S DRYCLEANER")}" style="text-transform:uppercase"></div>` : ""}
-      ${su ? bzCards() : ""}
       <div class="field"><label for="lg-phone">${esc(g("phone"))}</label><div class="phbox"><label class="cc">${CCBOX()}</label><input id="lg-phone" value="${esc(form.phone)}" inputmode="tel" autocomplete="tel" placeholder="${esc(PH[form.country] || "")}"></div></div>
       <div class="field"><label for="lg-pw">${esc(su || jn ? g("pw") : g("pw_login"))}</label><input id="lg-pw" type="password" value="${esc(form.pw || "")}" autocomplete="${su || jn ? "new-password" : "current-password"}"></div>
       ${su ? `<div class="field"><label for="lg-ref">${esc(g("ref_l"))}</label><input id="lg-ref" value="${esc(form.ref)}" autocomplete="off" maxlength="60"><small class="lg-hint" style="opacity:.7;font-size:.8em">${esc(g("ref_h"))}</small></div>` : ""}
@@ -335,7 +334,6 @@ async function submitAuth() {
   authErrText = "";
   if (id.length < 10 || id.length > 15) authErrText = g("e_phone");
   else if (su && !form.name.trim().toUpperCase()) authErrText = g("e_name");
-  else if (su && !form.biz) authErrText = g("e_biz");
   else if (pw.length < (su || jn ? 8 : 1) || ((su || jn) && pwProblem(pw, id))) authErrText = g("e_weak");
   else if (jn && form.code.length < 6) authErrText = g("e_invite");
   if (authErrText) { drawGate(); return; }
@@ -357,7 +355,7 @@ async function submitAuth() {
         const m = String((jr.json && (jr.json.message || jr.json.msg)) || "");
         if (!jr.ok && !/already in a team/i.test(m)) { authErrText = /already has a shop/i.test(m) ? g("e_hasshop") : g("e_invite"); busyAuth = false; drawGate(); return; }
       }
-      if (su) { try { if (!S.shop.name || S.shop.name === "Ma Boutique") S.shop.name = form.name.trim().toUpperCase(); S.shop.country = form.country; if (!langTouched) S.shop.lang = cLang(form.country); S.shop.phone = id; try { lsSet("ecrici-biz", form.biz || "shop"); } catch (e) {} S.shop.biz = form.biz || "shop"; if (form.biz && form.biz !== "shop") { S.shop.biz = form.biz; S.customers = S.customers.filter(c => !c.example); S.txs = S.txs.filter(x => !x.example); S.products = S.products.filter(x => !x.example); if (!S.txs.length) S.counter = 0; } } catch (e) {} }
+      if (su) { try { if (!S.shop.name || S.shop.name === "Ma Boutique") S.shop.name = form.name.trim().toUpperCase(); S.shop.country = form.country; if (!langTouched) S.shop.lang = cLang(form.country); S.shop.phone = id; S.shop.biz = "shop"; S.shop.bizPending = true; delete S.shop.bizPick; try { localStorage.removeItem("ecrici-biz"); localStorage.setItem("ecrici-biz-pending", "1"); } catch (e) {} } catch (e) {} }
       if (su) { try { lsSet("ecrici-ref", ""); form.ref = ""; } catch (e) {} lsDel("ecrici-tour-seen"); S.shop.tourDone = false; }
       busyAuth = false; form.pw = ""; await enter(); return;
     }
@@ -437,7 +435,7 @@ function replaceLocal(d) {
   ui.view = "home"; ui.modal = null; ui.draft = null; render();
 }
 function freshBlank(shop) {
-  const keepLang = lang(); S = blank(); S.shop.name = shop.name || S.shop.name; S.shop.phone = shop.phone || ""; S.shop.country = shop.country || "BJ"; S.shop.lang = keepLang; try { const bz = localStorage.getItem("ecrici-biz"); if (bz) S.shop.biz = bz; } catch (e) {}
+  const keepLang = lang(); S = blank(); S.shop.name = shop.name || S.shop.name; S.shop.phone = shop.phone || ""; S.shop.country = shop.country || "BJ"; S.shop.lang = keepLang; try { const bz = localStorage.getItem("ecrici-biz"); if (bz) S.shop.biz = bz; } catch (e) {} try { if (localStorage.getItem("ecrici-biz-pending") === "1") S.shop.bizPending = true; } catch (e) {}
   try { localStorage.setItem(LS_KEY, JSON.stringify(S)); } catch (e) {}
   lastSynced = 0; ui.view = "home"; ui.modal = null; render();
 }

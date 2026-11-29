@@ -178,6 +178,7 @@ input[type=number]{font-family:var(--font-mono)}
 .line>input:first-child{grid-column:1/-1}
 .seg{display:flex;gap:8px;flex-wrap:wrap}
 .btn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 14px;cursor:pointer;font-weight:600;min-height:44px}
+.ob{padding:8px 0 90px}.bzg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.bzc{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:11px 12px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:inherit;cursor:pointer;min-height:96px}.bzc i{font-style:normal;font-size:22px;line-height:1.1}.bzc b{font-size:14px;line-height:1.2}.bzc small{font-size:11.5px;line-height:1.25;color:var(--muted)}.bzc[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}.obdock{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:var(--card);box-shadow:0 -4px 16px rgba(0,0,0,.08);z-index:6}.obdock .btn[disabled]{opacity:.45}
 .btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .btn.danger{color:var(--owed);border-color:var(--owed)}
 .btn.small{padding:6px 10px;min-height:34px;font-size:.85rem}
@@ -1001,6 +1002,7 @@ function _render(){
   try{ if(applyRules()) save(); }catch(e){}
   document.documentElement.lang=L();
   if(S.shop.staffOn&&!me()){ ui.modal=null; $("#app").innerHTML=viewLock(); $("#tabs").innerHTML=""; $("#layer").innerHTML=""; return; }
+  if(S.shop.bizPending&&isOwner()&&!window.__member){ try{ const _t=document.getElementById("tour"); if(_t) _t.remove(); ui.tour=undefined; }catch(e){} ui.modal=null; $("#app").innerHTML=viewOnboard(); $("#tabs").innerHTML=""; $("#layer").innerHTML=""; return; }
   if((ui.view==="set"||ui.view==="rep")&&!isOwner()) ui.view="home";
   const v=ui.view;
   const who=(S.shop.staffOn||window.__member)?me():null;
@@ -1061,7 +1063,7 @@ function drawTour(){
   const b=el.querySelector(".tour-btns .primary"); if(b) try{ b.focus({preventScroll:true}); }catch(e){}
 }
 function maybeTour(){
-  if(ui.tour!==undefined||!S||!S.shop||S.shop.tourDone||tourSeen()||!isOwner()||S.txs.some(x=>!x.example)) return;
+  if(ui.tour!==undefined||!S||!S.shop||S.shop.bizPending||S.shop.tourDone||tourSeen()||!isOwner()||S.txs.some(x=>!x.example)) return;
   if(typeof window.__authed==="function"&&!window.__authed()) return;
   ui.tour={i:0}; drawTour();
 }
@@ -1883,6 +1885,18 @@ function resizeImg(file,max,cb,sq){
 }
 
 /* --- staff & lock --- */
+function viewOnboard(){
+  const C=(window.__BZC||[]), k=L()==="fr"?0:1, pick=S.shop.bizPick||"", more=ui.obAll||C.slice(6).some(c=>c[0]===pick), list=more?C:C.slice(0,6);
+  const nm=esc(S.shop.name||"");
+  return `<div class="ob"><div style="display:flex;justify-content:flex-end"><button class="pill" data-act="lang">${L()==="fr"?"English":"Français"}</button></div>
+    <h1 style="margin:6px 0 4px">${lx("Bienvenue sur Ecrici","Welcome to Ecrici")} 👋</h1>
+    <p class="note" style="margin:0 0 4px;font-size:1rem"><b>${nm}</b></p>
+    <h2 style="margin:14px 0 6px">${lx("Configurons votre activité","Let's set up your business")}</h2>
+    <div class="card" style="margin:0 0 12px"><b>${lx("Que faites-vous ?","What do you do?")}</b><p class="note" style="margin:4px 0 0">${lx("Choisissez votre activité : Ecrici adapte les écrans, les mots et les outils. Par exemple « Menu » pour un restaurant, « Chambres » pour un hôtel, « Élèves » pour une école. Vous pourrez la changer plus tard dans Réglages, sans rien perdre.","Pick what you do: Ecrici adapts the screens, words and tools. For example “Menu” for a restaurant, “Rooms” for a hotel, “Students” for a school. You can change it later in Settings without losing anything.")}</p></div>
+    <div class="bzg">${list.map(c=>`<button type="button" class="bzc" data-act="ob-pick" data-k="${c[0]}" aria-pressed="${pick===c[0]}"><i aria-hidden="true">${c[1]}</i><b>${esc(c[2+k][0])}</b><small>${esc(c[2+k][1])}</small></button>`).join("")}</div>
+    ${more?"":`<button type="button" class="btn small ghost" data-act="ob-more" style="margin-top:10px">${lx("Hôtel, location, école, santé, voyage, pharmacie ▾","Hotel, rentals, school, health, travel, pharmacy ▾")}</button>`}
+    <div class="obdock"><button class="btn primary wide" data-act="ob-go" id="ob-go" ${pick?"":"disabled"}>${lx("Continuer","Continue")}</button></div></div>`;
+}
 function viewLock(){
   const opts=S.staff.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join("");
   return `<div class="lock"><h1>${esc(S.shop.name)}</h1><div class="card form" style="margin-top:14px">
@@ -3009,6 +3023,9 @@ document.addEventListener("click",e=>{
     case "trade-toggle": { const k=el.dataset.k, a=(ui.trSel=ui.trSel||[]); const i=a.indexOf(k); if(i>=0) a.splice(i,1); else if(a.length<3) a.push(k); else toast(lx("3 choix maximum","3 choices maximum")); renderModal(); break; }
     case "trade-done": { const a=(ui.trSel||[]).filter(k=>TRADES.some(x=>x[0]===k)); if(a.length){ S.shop.cat=S.shop.cat||{}; S.shop.cat.trs=a.slice(0,3); S.shop.cat.tr=a[0]; try{ nicheExamples(); }catch(e){} save(); } ui.trSel=[]; ui.modal=null; closeModalSafe(); if(spOn()&&!S.products.length) setTimeout(spOpen,150); break; }
     case "trade-later": ui.trSel=[]; ui.modal=null; closeModalSafe(); break;
+    case "ob-pick": { S.shop.bizPick=el.dataset.k; save(); document.querySelectorAll(".bzc").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.k===S.shop.bizPick))); const g=document.getElementById("ob-go"); if(g) g.disabled=false; break; }
+    case "ob-more": ui.obAll=true; render(); break;
+    case "ob-go": { const pk=S.shop.bizPick; if(!pk) break; S.shop.biz=pk; try{ localStorage.setItem("ecrici-biz",pk); }catch(e){} delete S.shop.bizPending; delete S.shop.bizPick; ui.obAll=false; try{ localStorage.removeItem("ecrici-biz-pending"); }catch(e){} try{ nicheExamples(); }catch(e){} save(); ui.view="home"; ui.modal=null; render(); window.scrollTo(0,0); break; }
     case "lang": S.shop.lang=L()==="fr"?"en":"fr"; save(); render(); break;
     case "clear-examples":
       S.customers=S.customers.filter(c=>!c.example); S.txs=S.txs.filter(x=>!x.example); S.products=S.products.filter(p=>!p.example);
@@ -3165,6 +3182,7 @@ document.addEventListener("click",e=>{
     case "close-modal": ui.modal=null; renderModal(); break;
     case "save-settings": {
       const s=S.shop, oldC=s.country;
+      { const nb=$("#s-biz").value; if(nb!==s.biz&&!confirm(lx("Changer le type d'activité modifie les onglets, les mots et les exemples. Vos ventes, produits et clients ne sont pas touchés. Continuer ?","Changing the business type changes the tabs, words and examples. Your sales, products and customers are not touched. Continue?"))){ $("#s-biz").value=s.biz; break; } }
       s.name=$("#s-name").value.trim()||"Ma Boutique"; s.phone=$("#s-phone").value.trim(); s.address=($("#s-addr").value||"").trim();
       s.country=$("#s-country").value; s.lang=$("#s-lang").value; s.footer=$("#s-footer").value.trim(); { const tx=$("#s-tax").value.trim().slice(0,40); if(tx) s.taxId=tx; else delete s.taxId; }
       s.lateDays=Math.max(1,parseInt($("#s-late").value,10)||14);
