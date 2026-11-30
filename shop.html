@@ -290,7 +290,7 @@ function list(){
   if(SVM){ $("l").innerHTML=rows?`<div class="svl">${rows}</div>`:`<div class="msg">${esc(tx.none)}</div>`; return; }
   $("l").innerHTML=(v||"")+(g?`<div class="pg${D.items.some(x=>imgs(x).length)?"":" nm"}">${g}</div>`:"")||`<div class="msg">${esc(tx.none)}</div>`;
   let c=0,tot=0;Object.keys(Q).forEach(k=>{c+=Q[k];tot+=Q[k]*D.items[k].p;});
-  $("go").disabled=!c; $("tt").textContent=c?(tot>0&&!NOTOT.includes(D.biz)?tx.total+" "+fm(tot):"×"+c):"";
+  $("go").disabled=!c; { const bb=document.querySelector(".bar"); if(bb) bb.hidden=!c; } $("tt").textContent=c?(tot>0&&!NOTOT.includes(D.biz)?tx.total+" "+fm(tot):"×"+c):"";
 }
 function send(){
   if(String(D.phone||"").replace(/\D/g,"").length<8){ const fe0=$("fe"); if(fe0){ fe0.textContent=tx.nph; fe0.hidden=false; } return; }
