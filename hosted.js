@@ -237,7 +237,7 @@ function drawGate() {
     h = head() + `<p class="lg-tag">${esc(g("wait"))}</p>`;
   } else if (gateKind === "auth") {
     const su = mode === "signup", jn = mode === "join";
-    h = head() + (jn ? "" : watchBtn() + mktBtn()) + `<div class="card form">${su ? `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2 style="margin:0">${esc(g("signup"))}</h2><button class="btn small ghost" data-lg="mode">${esc(g("login"))}</button></div>` : `<h2>${esc(jn ? g("join_t") : g("login"))}</h2>`}
+    h = head() + (jn ? "" : mktBtn()) + `<div class="card form">${su ? `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2 style="margin:0">${esc(g("signup"))}</h2><button class="btn small ghost" data-lg="mode">${esc(g("login"))}</button></div>` : `<h2>${esc(jn ? g("join_t") : g("login"))}</h2>`}
       ${jn ? `<p class="lg-tag" style="margin:0">${esc(g("join_hint"))}</p>` : ""}
       ${su ? `<div class="field"><label for="lg-name">${esc(g("shop"))}</label><input id="lg-name" value="${esc(form.name)}" autocomplete="organization" autocapitalize="characters" placeholder="${esc(lang() === "fr" ? "BOUTIQUE DE VICTOR" : "VICTOR'S DRYCLEANER")}" style="text-transform:uppercase"></div>` : ""}
       <div class="field"><label for="lg-phone">${esc(g("phone"))}</label><div class="phbox"><label class="cc">${CCBOX()}</label><input id="lg-phone" value="${esc(form.phone)}" inputmode="tel" autocomplete="tel" placeholder="${esc(PH[form.country] || "")}"></div></div>
