@@ -1849,10 +1849,23 @@ function resizeImg(file,max,cb,sq){
 }
 
 /* --- staff & lock --- */
+const obLgs=()=>`<div class="lgs" role="group">${L()==="en"?'<span class="on">EN</span>':'<button type="button" data-act="lang" aria-label="English">EN</button>'}${L()==="fr"?'<span class="on">FR</span>':'<button type="button" data-act="lang" aria-label="Français">FR</button>'}</div>`;
+function viewObTrade(){
+  const C=(window.__BZC||[]), k=L()==="fr"?0:1, cur=C.find(c=>c[0]===S.shop.biz), sel=ui.obT||[];
+  const q=sellGrp()?lx("Que vendez-vous ?","What do you sell?"):kindGrp()?lx("Quel type d'établissement ?","What kind of place is it?"):lx("Quel est votre métier ?","What is your trade?");
+  return `<div class="ob"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><button type="button" class="btn small ghost" data-act="ob-back">← ${lx("Changer le type d'activité","Change business type")}</button>${obLgs()}</div>
+    <h1 style="margin:14px 0 4px;line-height:1.15">${q}</h1>
+    ${cur?`<p class="note" style="margin:0 0 4px;font-size:1rem"><span aria-hidden="true">${cur[1]}</span> <b>${esc(cur[2+k][0])}</b></p>`:""}
+    <p class="note" style="margin:0 0 14px">${lx("Choisissez jusqu'à 3. Vous pourrez changer plus tard.","Choose up to 3. You can change this later.")}</p>
+    <div id="ob-trs" style="display:flex;flex-wrap:wrap;gap:8px">${tradesFor().map(r=>`<button type="button" class="pill" data-act="ob-t" data-k="${r[0]}" aria-pressed="${sel.includes(r[0])}">${esc(lx(r[1],r[2]))}</button>`).join("")}</div>
+    <div class="obdock"><button class="btn primary wide" data-act="ob-tr-go" id="ob-tr-go" ${sel.length?"":"disabled"}>${lx("Continuer","Continue")}</button></div></div>`;
+}
+function obFinish(){ delete S.shop.bizPending; delete S.shop.bizPick; delete S.shop.obStep; ui.obAll=false; ui._ob=false; ui.obT=[]; try{ localStorage.removeItem("ecrici-biz-pending"); }catch(e){} try{ nicheExamples(); }catch(e){} save(); ui.view="home"; ui.modal=lnOK()?{type:"launch",i:-1,intro:1}:null; render(); window.scrollTo(0,0); }
 function viewOnboard(){
+  if(S.shop.obStep===2&&tradeOn()) return viewObTrade();
   const C=(window.__BZC||[]), k=L()==="fr"?0:1, pick=S.shop.bizPick||"", more=true, list=C;
   const nm=esc(S.shop.name||"");
-  return `<div class="ob"><div style="display:flex;justify-content:flex-end"><div class="lgs" role="group">${L()==="en"?'<span class="on">EN</span>':'<button type="button" data-act="lang" aria-label="English">EN</button>'}${L()==="fr"?'<span class="on">FR</span>':'<button type="button" data-act="lang" aria-label="Français">FR</button>'}</div></div>
+  return `<div class="ob"><div style="display:flex;justify-content:flex-end">${obLgs()}</div>
     <h1 style="margin:6px 0 4px">${lx("Bienvenue sur Ecrici","Welcome to Ecrici")} 👋</h1>
     <p class="note" style="margin:0 0 4px;font-size:1rem"><b>${nm}</b></p>
     <h2 style="margin:14px 0 6px">${lx("Configurons votre activité","Let's set up your business")}</h2>
@@ -2136,7 +2149,7 @@ function lnState(){
   const items=S.products.filter(p=>!p.hide&&p.name).length, ph=c.phone||S.shop.phone||"";
   const live=!!(c.on&&c.slug);
   const st=[
-    {k:"name",req:1,ok:!!nm&&nm!=="Ma Boutique"&&(!tradeOn()||trs.length>0),t:kindGrp()?lx("Nom et type","Name and kind"):lx("Nom et métier","Name and trade")},
+    {k:"name",req:1,ok:!!nm&&nm!=="Ma Boutique"&&(!tradeOn()||trs.length>0),t:(tradeOn()&&!trs.length)?(kindGrp()?lx("Nom et type","Name and kind"):lx("Nom et métier","Name and trade")):lx("Nom de l'entreprise","Business name")},
     {k:"contact",req:1,ok:!!intlPhone(ph)&&!!cityCanon(c.city||""),t:lx("WhatsApp et ville","WhatsApp and city")},
     {k:"items",req:1,ok:items>=1,t:lx("Ajouter ","Add ")+lnWord(),extra:items>=1&&items<3},
     {k:"look",req:0,ok:!!c.logo,t:lx("Logo et photos","Logo and photos")},
@@ -2163,14 +2176,14 @@ function lnModal(m){
   const skip=`<div class="actions"><button class="btn primary wide" data-act="ln-next">${lx("Continuer","Continue")}</button></div>`;
   if(i<0||i==null){
     return `<div class="dlg"><h2>${pgSell()?lx("Lancez votre boutique en ligne","Launch your online shop"):lx("Lancez votre page en ligne","Launch your online page")}</h2>${m.intro&&!s.live?`<p class="note" style="margin:0 0 6px;font-size:1rem"><b>${lx("Dernière étape : votre page en ligne gratuite","Last step: your free online page")}</b></p>`:""}<p class="note" style="margin:0 0 8px">${s.live?lx("Votre boutique est en ligne. Vous pouvez modifier chaque étape.","Your shop is live. You can edit any step."):m.intro?lx("Un lien à partager sur WhatsApp : vos clients voient vos prix et vous contactent. Environ 3 minutes. Vous pouvez passer et le faire plus tard.","One link to share on WhatsApp: customers see your prices and contact you. About 3 minutes. You can skip and do it later."):lx("Une étape à la fois. Vos réponses sont enregistrées automatiquement.","One step at a time. Your answers are saved automatically.")}</p>
-    <div class="card flush">${s.st.map((x,k)=>`<button class="row" data-act="ln-go" data-i="${k}"><div class="main"><div class="name">${x.ok?"✓ ":""}${esc(x.t)}</div></div><div class="amt"><span class="badge" style="${x.ok?"":"background:"+(x.req?"#fde8e6":"#eef")}">${x.ok?lx("Fait","Done"):x.req?lx("Obligatoire","Required"):lx("Conseillé","Recommended")}</span></div></button>`).join("")}</div>
+    <div class="card flush">${s.st.map((x,k)=>`<button class="row" data-act="ln-go" data-i="${k}"><div class="main"><div class="name">${x.ok?"✓ ":""}${esc(x.t)}</div></div><div class="amt"><span class="badge" style="${x.ok?"":(x.req?"background:var(--owed-bg);color:var(--owed)":"background:var(--line);color:var(--ink)")}">${x.ok?lx("Fait","Done"):x.req?lx("Obligatoire","Required"):lx("Conseillé","Recommended")}</span></div></button>`).join("")}</div>
     ${s.live?`<div class="actions"><button class="btn primary wide" data-act="ln-go" data-i="6">${lx("Voir mon lien","See my link")}</button></div>`:s.blockers.length?`<p class="note" style="margin:10px 0 0">${lx("Pour publier, il manque : ","To publish, you still need: ")}<b>${s.blockers.map(x=>esc(x.t)).join(", ")}</b></p><div class="actions"><button class="btn primary wide" data-act="ln-go" data-i="${s.nextI}">${lx("Continuer","Continue")}</button></div>`:`<div class="actions"><button class="btn primary wide" data-act="ln-go" data-i="5">${lx("Voir l'aperçu et publier","Preview and publish")}</button></div>`}${s.live?"":`<div class="actions"><button class="btn wide" data-act="ln-later">${lx("Plus tard : aller à mon cahier","Skip for now: go to my notebook")}</button></div><p class="note" style="margin:6px 0 0;text-align:center">${lx("Vous retrouverez ces étapes sur votre tableau de bord.","You'll find these steps on your dashboard.")}</p>`}</div>`;
   }
   if(i===0){
-    const sel=trSel(c);
-    return `<div class="dlg form">${lnHead(0,kindGrp()?lx("Votre nom et votre type","Your name and kind of place"):lx("Votre nom et votre métier","Your name and trade"),lx("C'est ce que vos clients verront en premier.","This is what customers see first."))}
+    const sel=trSel(c), needTr=tradeOn()&&!sel.length;
+    return `<div class="dlg form">${lnHead(0,needTr?(kindGrp()?lx("Votre nom et votre type","Your name and kind of place"):lx("Votre nom et votre métier","Your name and trade")):lx("Le nom de votre entreprise","Your business name"),lx("C'est ce que vos clients verront en premier.","This is what customers see first."))}
     <div class="field"><label for="ln-name">${lx("Nom de votre entreprise","Business name")}</label><input id="ln-name" value="${esc(String(S.shop.name||"")==="Ma Boutique"?"":S.shop.name)}" maxlength="40" autocomplete="off" placeholder="${lx("ex. Atelier Koffi","e.g. Koffi Workshop")}"></div>
-    ${tradeOn()?`<div class="field"><label>${sellGrp()?lx("Ce que vous vendez","What you sell"):kindGrp()?lx("Type d'établissement","Kind of place"):lx("Votre métier","Your trade")} · ${lx("jusqu'à 3","up to 3")}</label><div id="ln-trs" style="display:flex;flex-wrap:wrap;gap:6px 14px">${tradesFor().map(r=>`<label class="chk" style="margin:0"><input type="checkbox" value="${r[0]}" ${sel.includes(r[0])?"checked":""} onchange="if(document.querySelectorAll('#ln-trs input:checked').length>3){this.checked=false}"> ${esc(lx(r[1],r[2]))}</label>`).join("")}</div></div>`:""}${err}${nav()}</div>`;
+    ${needTr?`<div class="field"><label>${sellGrp()?lx("Ce que vous vendez","What you sell"):kindGrp()?lx("Type d'établissement","Kind of place"):lx("Votre métier","Your trade")} · ${lx("jusqu'à 3","up to 3")}</label><div id="ln-trs" style="display:flex;flex-wrap:wrap;gap:6px 14px">${tradesFor().map(r=>`<label class="chk" style="margin:0"><input type="checkbox" value="${r[0]}" ${sel.includes(r[0])?"checked":""} onchange="if(document.querySelectorAll('#ln-trs input:checked').length>3){this.checked=false}"> ${esc(lx(r[1],r[2]))}</label>`).join("")}</div></div>`:""}${err}${nav()}</div>`;
   }
   if(i===1){
     const L0=CITIES[S.shop.country]||[], cc=cityCanon(c.city||""), inL=!!cc&&L0.includes(cc);
@@ -2273,10 +2286,10 @@ async function lnPub(){
 }
 function lnNext(){
   const m=ui.modal; if(!m) return; const i=m.i, g=id=>($("#"+id)||{}).value||"";
-  if(i===0){ const nm=g("ln-name").trim(); const trs=[...document.querySelectorAll("#ln-trs input:checked")].map(x=>x.value).slice(0,3);
+  if(i===0){ const nm=g("ln-name").trim(); const hasTr=!!$("#ln-trs"), trs=[...document.querySelectorAll("#ln-trs input:checked")].map(x=>x.value).slice(0,3);
     if(nm.length<2){ m.err=lx("Entrez le nom de votre entreprise.","Enter your business name."); return renderModal(); }
-    if(tradeOn()&&!trs.length){ m.err=lx("Choisissez au moins un choix.","Pick at least one option."); return renderModal(); }
-    S.shop.name=nm.slice(0,40); const o={}; if(tradeOn()){ o.trs=trs; o.tr=trs[0]; } S.shop.cat=Object.assign({},S.shop.cat||{},o); try{ nicheExamples(); }catch(e){} save(); }
+    if(hasTr&&!trs.length){ m.err=lx("Choisissez au moins un choix.","Pick at least one option."); return renderModal(); }
+    S.shop.name=nm.slice(0,40); const o={}; if(hasTr){ o.trs=trs; o.tr=trs[0]; } S.shop.cat=Object.assign({},S.shop.cat||{},o); try{ nicheExamples(); }catch(e){} save(); }
   if(i===1){ const ph=g("ln-ph").trim(), cs=g("ln-cs"), city=cityCanon(cs==="~"?g("ln-city"):cs).slice(0,40);
     if(!intlPhone(ph)){ m.err=lx("Entrez un numéro WhatsApp valide.","Enter a valid WhatsApp number."); return renderModal(); }
     if(!city){ m.err=lx("Choisissez votre ville.","Choose your city."); return renderModal(); }
@@ -2999,7 +3012,10 @@ document.addEventListener("click",e=>{
     case "trade-later": ui.trSel=[]; ui.modal=null; closeModalSafe(); break;
     case "ob-pick": { S.shop.bizPick=el.dataset.k; save(); document.querySelectorAll(".bzc").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.k===S.shop.bizPick))); const g=document.getElementById("ob-go"); if(g) g.disabled=false; break; }
     case "ob-more": ui.obAll=true; render(); break;
-    case "ob-go": { const pk=S.shop.bizPick; if(!pk) break; S.shop.biz=pk; try{ localStorage.setItem("ecrici-biz",pk); }catch(e){} delete S.shop.bizPending; delete S.shop.bizPick; ui.obAll=false; ui._ob=false; try{ localStorage.removeItem("ecrici-biz-pending"); }catch(e){} try{ nicheExamples(); }catch(e){} save(); ui.view="home"; ui.modal=lnOK()?{type:"launch",i:-1,intro:1}:null; render(); window.scrollTo(0,0); break; }
+    case "ob-go": { const pk=S.shop.bizPick; if(!pk) break; S.shop.biz=pk; try{ localStorage.setItem("ecrici-biz",pk); }catch(e){} if(tradeOn()){ S.shop.obStep=2; ui.obT=[]; ui._ob=false; save(); render(); window.scrollTo(0,0); break; } obFinish(); break; }
+    case "ob-back": { delete S.shop.obStep; ui.obT=[]; S.shop.bizPick=S.shop.biz; ui._ob=false; save(); render(); window.scrollTo(0,0); break; }
+    case "ob-t": { const a=(ui.obT=ui.obT||[]), k=el.dataset.k, i=a.indexOf(k); if(i>=0) a.splice(i,1); else { a.push(k); if(a.length>3) a.shift(); } document.querySelectorAll("#ob-trs .pill").forEach(b=>b.setAttribute("aria-pressed",String(a.includes(b.dataset.k)))); const g=document.getElementById("ob-tr-go"); if(g) g.disabled=!a.length; break; }
+    case "ob-tr-go": { const a=ui.obT||[]; if(!a.length) break; S.shop.cat=Object.assign({},S.shop.cat||{},{trs:a.slice(0,3),tr:a[0]}); obFinish(); break; }
     case "lang": S.shop.lang=L()==="fr"?"en":"fr"; save(); render(); break;
     case "clear-examples":
       S.customers=S.customers.filter(c=>!c.example); S.txs=S.txs.filter(x=>!x.example); S.products=S.products.filter(p=>!p.example);
