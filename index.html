@@ -1852,7 +1852,7 @@ function resizeImg(file,max,cb,sq){
 function viewOnboard(){
   const C=(window.__BZC||[]), k=L()==="fr"?0:1, pick=S.shop.bizPick||"", more=true, list=C;
   const nm=esc(S.shop.name||"");
-  return `<div class="ob"><div style="display:flex;justify-content:flex-end"><button class="pill" data-act="lang">${L()==="fr"?"English":"Français"}</button></div>
+  return `<div class="ob"><div style="display:flex;justify-content:flex-end"><div class="lgs" role="group">${L()==="en"?'<span class="on">EN</span>':'<button type="button" data-act="lang" aria-label="English">EN</button>'}${L()==="fr"?'<span class="on">FR</span>':'<button type="button" data-act="lang" aria-label="Français">FR</button>'}</div></div>
     <h1 style="margin:6px 0 4px">${lx("Bienvenue sur Ecrici","Welcome to Ecrici")} 👋</h1>
     <p class="note" style="margin:0 0 4px;font-size:1rem"><b>${nm}</b></p>
     <h2 style="margin:14px 0 6px">${lx("Configurons votre activité","Let's set up your business")}</h2>
@@ -2676,7 +2676,7 @@ function printDoc(id){
 /* ---------- modals ---------- */
 /* Back button: closes the open pop-up first, then returns to Home, before leaving the app */
 let _hm=false,_ht=false,_ign=0;
-function _hback(){ _ign++; try{ history.back(); }catch(_){ _ign--; } }
+function _hback(){ try{ if(!(history.state&&history.state.ec)) return; }catch(_){ return; } _ign++; try{ history.back(); }catch(_){ _ign--; } }
 function _hpush(k){ try{ history.pushState({ec:k},""); return true; }catch(_){ return false; } }
 function histSync(){
   if(ui.modal){ if(!_hm&&_hpush("m")) _hm=true; return; }

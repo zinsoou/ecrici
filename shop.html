@@ -121,10 +121,11 @@ h2{font-size:18px;letter-spacing:-.3px;margin:18px 0 4px}
 .wk{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}@media(min-width:640px){.wk{grid-template-columns:repeat(4,1fr)}}
 .wk img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px;display:block;cursor:pointer;background:var(--sk)}
 .svm .bar .go{background:var(--wa)}
+.lgs2{display:inline-flex;align-items:center;gap:2px;height:36px;padding:2px;border-radius:99px;background:rgba(10,15,44,.45);border:1px solid rgba(255,255,255,.28);backdrop-filter:blur(6px)}.lgs2>*{position:relative;min-width:34px;height:100%;padding:0 9px;display:grid;place-items:center;font:inherit;font-size:13px;font-weight:750;border:0;border-radius:99px;background:none;color:#fff;cursor:pointer}.lgs2>.on{background:#fff;color:#0A0F2C;cursor:default}.lgs2>button::after{content:"";position:absolute;inset:-7px -3px}
 </style>
 </head>
 <body>
-<header id="hd"><div class="w"><a class="back" href="/market.html">‹ Market</a><span class="hr"><button class="sh" id="lgb" type="button"></button><button class="sh" id="sh" type="button" hidden></button></span></div></header>
+<header id="hd"><div class="w"><a class="back" href="/market.html">‹ Market</a><span class="hr"><span class="lgs2" id="lgb" role="group"></span><button class="sh" id="sh" type="button" hidden></button></span></div></header>
 <section class="w id"><div class="lgw" id="lgw"><img class="lg" id="lgo" alt="" hidden><div class="lgi" id="lgi" hidden></div></div><h1 id="nm">&nbsp;</h1><p class="tag" id="tg" hidden></p><div class="qa" id="qa" hidden></div><div class="so" id="so" hidden></div><div class="chp" id="chp"></div></section>
 <main class="w" id="m"><div class="pg"><div class="sk" style="aspect-ratio:3/4"></div><div class="sk" style="aspect-ratio:3/4"></div></div></main>
 <script src="/config.js"></script>
@@ -141,6 +142,7 @@ const slug=((new URLSearchParams(location.search).get("s"))||((location.pathname
   const go=()=>{ try{ sp.delete("s"); const q=sp.toString(); history.replaceState(null,"","/s/"+slug+(q?"?"+q:"")+location.hash); }catch(e){} };
   if(localStorage.getItem("ecrici-short")==="1"){ go(); return; }
   fetch("/s/check-link",{cache:"no-store"}).then(r=>r.ok?r.text():"").then(x=>{ if(x.includes("ecrici-shop-page")){ try{ localStorage.setItem("ecrici-short","1"); localStorage.setItem("ecrici-short-t",String(Date.now())); }catch(e){} go(); } }).catch(()=>{}); }catch(e){} })();
+function lgbDraw(){ $("lgb").innerHTML=lg==="en"?'<span class="on">EN</span><button type="button" data-l="fr" aria-label="Français">FR</button>':'<button type="button" data-l="en" aria-label="English">EN</button><span class="on">FR</span>'; }
 let dl=(navigator.language||"en").slice(0,2)==="fr"?"fr":"en"; try{ const sv=localStorage.getItem("ecrici-lang"); if(sv==="fr"||sv==="en") dl=sv; }catch(e){}
 let sl="en"; /* the seller's language: the order message is written in it */
 const BASE=String(ECRICI.url).replace(/\/+$/,""), IMGP=BASE+"/storage/v1/object/public/catalog/";
@@ -163,7 +165,7 @@ async function load(){
     if(r.status===404){ const base=BASE+"/rest/v1/catalogs?slug=eq."+slug+"&active=eq.true&select="; r=await fetch(base+"data,updated_at,verified,created_at",{headers:H}); if(!r.ok) r=await fetch(base+"data,updated_at",{headers:H}); }
     if(!r.ok) throw 0; j=await r.json(); }
     if(!j.length||(j[0].data&&j[0].data.biz==="pharmacy")){ msg(tx.nf,tx.nfs); return; }
-    D=j[0].data; D._u=j[0].updated_at; D._v=j[0].verified===true; D._c=j[0].created_at||""; if(j[0].pub===false&&!document.querySelector('meta[name="robots"]')){ const rm=document.createElement("meta"); rm.name="robots"; rm.content="noindex"; document.head.appendChild(rm); } sl=D.lang==="fr"?"fr":"en"; lg=dl; tx=T[lg]; document.documentElement.lang=lg; $("lgb").textContent=tx.lgt; $("lgb").onclick=()=>{ dl=lg==="fr"?"en":"fr"; try{ localStorage.setItem("ecrici-lang",dl); }catch(e){} lg=dl; tx=T[lg]; document.documentElement.lang=lg; $("lgb").textContent=tx.lgt; draw(); }; draw(); revLoad(); revForm();
+    D=j[0].data; D._u=j[0].updated_at; D._v=j[0].verified===true; D._c=j[0].created_at||""; if(j[0].pub===false&&!document.querySelector('meta[name="robots"]')){ const rm=document.createElement("meta"); rm.name="robots"; rm.content="noindex"; document.head.appendChild(rm); } sl=D.lang==="fr"?"fr":"en"; lg=dl; tx=T[lg]; document.documentElement.lang=lg; lgbDraw(); $("lgb").onclick=e=>{ if(!e.target.closest("button[data-l]")) return; dl=lg==="fr"?"en":"fr"; try{ localStorage.setItem("ecrici-lang",dl); }catch(e){} lg=dl; tx=T[lg]; document.documentElement.lang=lg; lgbDraw(); draw(); }; draw(); revLoad(); revForm();
   }catch(e){ msg(tx.err); }
 }
 const imgs=x=>[x.i].concat(x.g||[]).filter(okU).slice(0,5);
