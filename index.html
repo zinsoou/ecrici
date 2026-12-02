@@ -110,6 +110,9 @@ h1,h2,h3{font-family:var(--font-display);margin:0;text-wrap:balance;letter-spaci
 .pill{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;font-size:.82rem;cursor:pointer}
 .pill[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .status{font-size:.75rem;color:var(--muted)}
+#status.dev{color:#C2570C;font-weight:600}
+:root[data-theme="dark"] #status.dev{color:#FBA64B}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) #status.dev{color:#FBA64B}}
 
 /* banner */
 .banner{background:var(--warn-bg);color:var(--warn-ink);border-radius:10px;padding:10px 12px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:6px 0 14px;font-size:.9rem}
@@ -930,7 +933,7 @@ function load(){
   try{ const raw=localStorage.getItem(LS_KEY); if(raw){ const p=JSON.parse(raw); if(p&&p.shop&&p.txs) return migrate(p); } }catch(e){}
   return null;
 }
-function updateStatus(){ const el=$("#status"); if(el) el.textContent = storeMode==="account"?t("store_acct"):t("store_dev"); }
+function updateStatus(){ const el=$("#status"); if(el){ el.textContent = storeMode==="account"?t("store_acct"):t("store_dev"); el.classList.toggle("dev",storeMode!=="account"); } }
 
 /* ---------- small ui helpers ---------- */
 let toastTimer=null;
