@@ -30,7 +30,7 @@ h1{margin:12px 0 0;font-size:26px;line-height:1.15;letter-spacing:-.5px;overflow
 .qa .wa{flex:1.4;background:var(--wa);color:#fff}.qa .ca{flex:1;border:1px solid var(--line);background:var(--card)}
 .chp{display:flex;gap:8px;overflow-x:auto;margin:12px -16px 0;padding:0 16px;scrollbar-width:none}.chp::-webkit-scrollbar{display:none}
 .chp span{flex:none;display:inline-flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:6px 12px;font-size:12.5px;color:var(--mut)}.chp svg{width:14px;height:14px}
-main.w{padding:8px 16px 28px}body.hasbar main.w,body.svm main.w{padding-bottom:170px}
+main.w{padding:8px 16px 28px}body.hasbar main.w{padding-bottom:170px}
 .tabs{position:sticky;top:0;z-index:4;display:flex;gap:8px;overflow-x:auto;padding:12px 16px 10px;margin:0 -16px;background:var(--bg);scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
 .tabs button{flex:none;padding:8px 15px;border-radius:99px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:14px;font-weight:600;min-height:38px}.tabs button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 h2{font-size:18px;letter-spacing:-.3px;margin:18px 0 4px}
@@ -290,7 +290,7 @@ function pfQuote(){ const ph=String(D.phone||"").replace(/\D/g,""); if(ph.length
   b.onclick=()=>{ const q=PFQ[D.tr], o=document.createElement("div"); o.className="qs"; o.innerHTML=`<div role="dialog" aria-label="${esc(tx.qb)}"><b style="font-size:17px">${esc(tx.qb)}</b><textarea id="qn" maxlength="300" placeholder="${esc(tx.qh+(q?" — "+q[lg==="fr"?1:0]:""))}"></textarea><input id="qa2" maxlength="80" placeholder="${esc(tx.qw)}" autocomplete="off"><button class="g" type="button">${esc(tx.qs)}</button><button class="x" type="button">${esc(tx.qx)}</button></div>`;
     document.body.appendChild(o); const close=()=>o.remove(); o.addEventListener("click",e=>{ if(e.target===o||e.target.closest(".x")) close(); });
     o.querySelector(".g").onclick=()=>{ const n=o.querySelector("#qn").value.trim(), a=o.querySelector("#qa2").value.trim(); const u=waLink(tx.hi2+" "+D.name+", "+tx.qi+(n?": "+n:"")+(a?" ("+tx.qwh+": "+a+")":"")); if(u){ location.href=u; close(); } }; setTimeout(()=>o.querySelector("#qn").focus(),50); }; }
-function svSetup(){ document.body.classList.add("svm"); const f=$("fm"); if(f) f.style.display="none"; const h=document.querySelector(".bar .hint"); if(h) h.hidden=true; const g=$("go"); g.disabled=false; g.firstElementChild.textContent=tx.mw; g.onclick=()=>{ const u=waLink(tx.hi2+" "+D.name); if(u) location.href=u; };
+function svSetup(){ document.body.classList.add("svm"); const f=$("fm"); if(f) f.style.display="none"; { const bb=document.querySelector(".bar"); if(bb) bb.hidden=true; } const h=document.querySelector(".bar .hint"); if(h) h.hidden=true; const g=$("go"); g.disabled=false; g.firstElementChild.textContent=tx.mw; g.onclick=()=>{ const u=waLink(tx.hi2+" "+D.name); if(u) location.href=u; };
   pfRender(); }
 function draw(){
   SVM=SVB.includes(D.biz); _pg=null; document.body.classList.toggle("svm",SVM);
