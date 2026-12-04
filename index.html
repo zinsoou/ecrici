@@ -1205,8 +1205,8 @@ function viewSale(){
       <div class="card flush" id="pk-inl">${pickList(d.pq,true)}</div><p class="note pk-hint" style="margin:0">${t("pick_hint")}</p>`:""}<div class="lines" id="lines">${linesHtml()}</div>
       <button class="btn small ghost" data-act="add-line" style="justify-self:start">${lineHidden()?lx("+ Autre article (hors liste)","+ Other item (not in my list)"):t("add_line")}</button></div>
     <div class="stot"><span>${t("total")}</span><span class="num" id="s-total"></span></div>
-    <div class="field"><span class="lab">${t("paid_now")}</span>
-      <div class="pseg" role="group" aria-label="${t("paid_now")}">
+    <div class="field"><span class="lab">${lx("Statut du paiement","Payment status")}</span>
+      <div class="pseg" role="group" aria-label="${lx("Statut du paiement","Payment status")}">
         <button class="pill" data-act="mode" data-m="full" aria-pressed="${m==="full"}">${t("pay_full")}</button>
         <button class="pill" data-act="mode" data-m="credit" aria-pressed="${m==="credit"}">${t("pay_credit")}</button>
         <button class="pill" data-act="mode" data-m="part" aria-pressed="${m==="part"}">${t("pay_part")}</button>
