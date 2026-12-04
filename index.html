@@ -318,6 +318,41 @@ details.more>.note{padding-bottom:12px!important}
 .spw{display:flex;flex-wrap:wrap;gap:8px}.spc{min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:.92rem;cursor:pointer;text-align:left}.spc[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}.spc[disabled]{opacity:.55;cursor:default}.spsel{display:grid;gap:8px}.sprow{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--card);display:grid;gap:8px}.sprow .nm{font-weight:600}.spm{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.spown{display:flex;gap:8px;align-items:center}.spown input{flex:1;min-width:0}
 
 .btn.small{min-height:44px;padding:8px 14px}
+/* v232 new sale */
+.sale{gap:16px}
+.sale .lrow{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.sale .nbtn{white-space:nowrap;padding:0 12px;min-height:40px;font-size:.82rem;color:var(--accent);border:0;font-weight:700}
+.sale .err:empty{display:none}
+.sale select{min-height:44px}
+.cwarn{margin:0;font-size:.8rem;color:var(--owed);font-weight:600}
+.sale .ln2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px;gap:8px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:14px;background:var(--paper)}
+.sale .ln2>input:first-child{grid-column:1/-1;background:var(--card);font-weight:600}
+.sale .ln2 input{background:var(--card)}
+.sale .qs2{display:grid;grid-template-columns:40px minmax(0,1fr) 40px;align-items:center;border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden}
+.sale .qs2:has(>input:only-child){grid-template-columns:minmax(0,1fr)}
+.sale .qs2 button{border:0;background:none;font-size:1.25rem;font-weight:700;color:var(--accent);min-height:44px;cursor:pointer;padding:0}
+.sale .qs2 input{border:0;border-radius:0;text-align:center;font-weight:700;background:none;padding:11px 2px}
+.sale .ln2 .x{min-height:44px;width:44px}
+.sale .lh{grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:-2px}
+.sale .lh .hint{margin:0;grid-column:auto}
+.sale .lt{font-size:.9rem;font-variant-numeric:tabular-nums}
+.stot{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:14px 16px;border-radius:16px;background:var(--ink);color:var(--card)}
+.stot>span:first-child{font-size:.9rem;font-weight:600;opacity:.85}
+.stot .num{font-family:inherit;font-size:1.9rem;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.pseg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;border:1px solid var(--line);border-radius:14px;background:var(--paper)}
+.sale .pseg .pill{border:0;border-radius:10px;padding:4px 2px;font-size:.82rem;line-height:1.15;font-weight:600;background:transparent;text-align:center;white-space:normal}
+.sale .pseg .pill[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.mseg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.sale .mseg .pill{padding:4px 2px;font-size:.82rem;line-height:1.15;white-space:normal;text-align:center;border-radius:12px}
+.srow{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:12px 14px;border-radius:12px;background:var(--paper)}
+.srow>span{font-size:.9rem;color:var(--muted);font-weight:600}
+.srow .num{font-family:inherit;font-size:1.25rem;font-weight:800;font-variant-numeric:tabular-nums}
+.sact{display:grid;gap:8px}
+.sact .btn{width:100%;min-height:48px}
+.sact .btn.primary{min-height:52px;font-size:1rem}
+.sact .btn.dim{opacity:.5}
+@media (min-width:600px){.sale .ln2{grid-template-columns:minmax(0,1fr) 150px 140px 44px}.sale .ln2>input:first-child{grid-column:auto}}
+
 .btn{border-radius:12px}
 .chk{min-height:44px}
 .sw button{width:40px;height:40px}
@@ -1155,34 +1190,37 @@ function viewSale(){
   if(!ui.draft) ui.draft=newDraft();
   const d=ui.draft;
   const opts=custOptsHtml(d);
-  return `<section class="sec"><h2>${t("new_sale")}</h2><div class="card form">
-    <div class="field"><label for="f-cust">${t("customer")}</label>
+  const m=d.mode, meth=d.method||S.shop.lastMethod||"cash", noCust=m!=="full"&&!d.cust&&!d.newCust;
+  const methHtml=`<div class="field"><span class="lab">${t("method")}</span><div class="mseg" role="group" aria-label="${t("method")}">${["cash","momo","transfer"].map(k=>`<button class="pill" data-act="smethod" data-m="${k}" aria-pressed="${meth===k}">${t(k)}</button>`).join("")}</div></div>`;
+  const leftHtml=`<div class="srow"><span>${t("balance_left")}</span><b class="num" id="s-left"></b></div>`;
+  return `<section class="sec"><h2>${t("new_sale")}</h2><div class="card form sale">
+    <div class="field"><div class="lrow"><label for="f-cust">${t("customer")}</label>${d.newCust?"":`<button class="btn small ghost nbtn" data-act="sale-newcust">${t("new_customer")}</button>`}</div>
       ${d.newCust?`<div class="grid2"><input id="nc-name" data-bind="nc.name" value="${esc(d.nc.name)}" placeholder="${t("name")}" autocomplete="off">
         <input id="nc-phone" data-bind="nc.phone" value="${esc(d.nc.phone)}" placeholder="${esc(C().ph)}" inputmode="tel" autocomplete="off"></div>
         <button class="btn small ghost" data-act="sale-existing" style="justify-self:start">${t("existing_customer")}</button>`
-      :`${S.customers.length>=6?`<input id="f-csq" type="search" value="${esc(d.csq||"")}" placeholder="${lx("Rechercher un client…","Search a customer…")}" autocomplete="off" aria-label="${lx("Rechercher un client","Search a customer")}">`:""}<select id="f-cust" data-bind="cust" ${(d.csq||"").trim()?'size="5"':""}>${opts}</select>
-        <button class="btn small ghost" data-act="sale-newcust" style="justify-self:start">${t("new_customer")}</button>${(()=>{ if(!d.cust||biz()==="pharmacy"||biz()==="hotel"||!draftEmpty(d)) return ""; const ls=lastSaleOf(d.cust); if(!ls) return ""; return `<button class="btn small" data-act="repeat-last" style="justify-self:start">↻ ${lx("Comme la dernière fois","Same as last time")} · ${money(ls.total)}</button>`; })()}`}
+      :`${S.customers.length>=6?`<input id="f-csq" type="search" value="${esc(d.csq||"")}" placeholder="${lx("Rechercher un client…","Search a customer…")}" autocomplete="off" aria-label="${lx("Rechercher un client","Search a customer")}">`:""}<select id="f-cust" data-bind="cust" ${(d.csq||"").trim()?'size="5"':""}>${opts}</select>${(()=>{ if(!d.cust||biz()==="pharmacy"||biz()==="hotel"||!draftEmpty(d)) return ""; const ls=lastSaleOf(d.cust); if(!ls) return ""; return `<button class="btn small" data-act="repeat-last" style="justify-self:start">↻ ${lx("Comme la dernière fois","Same as last time")} · ${money(ls.total)}</button>`; })()}`}
+      <p class="cwarn" id="cust-warn" ${noCust?"":"hidden"}>${lx("Choisissez ou ajoutez un client pour une vente à crédit ou un paiement partiel.","Choose or add a customer for a credit or part-payment sale.")}</p>
     </div>
     <div class="field${S.products.length?" items":""}">${S.products.length?`<button type="button" class="pk-tg" data-act="pk-toggle" aria-expanded="${d.pkClosed?"false":"true"}"><span>${t("pick_lab")}</span><span class="pk-ar" aria-hidden="true"></span></button>`:`<span class="lab">${t("items")}</span>`}${S.products.length?`<input id="pk-inline" type="search" data-bind="pq" value="${esc(d.pq||"")}" placeholder="${esc(t("pick_q"))}" autocomplete="off" aria-label="${esc(t("pick_q"))}">
       <div class="card flush" id="pk-inl">${pickList(d.pq,true)}</div><p class="note pk-hint" style="margin:0">${t("pick_hint")}</p>`:""}<div class="lines" id="lines">${linesHtml()}</div>
       <button class="btn small ghost" data-act="add-line" style="justify-self:start">${lineHidden()?lx("+ Autre article (hors liste)","+ Other item (not in my list)"):t("add_line")}</button></div>
-    <div class="total"><span>${t("total")}</span><span class="num" id="s-total"></span></div>
+    <div class="stot"><span>${t("total")}</span><span class="num" id="s-total"></span></div>
     <div class="field"><span class="lab">${t("paid_now")}</span>
-      <div class="seg">
-        <button class="pill" data-act="mode" data-m="full" aria-pressed="${d.mode==="full"}">${t("pay_full")}</button>
-        <button class="pill" data-act="mode" data-m="credit" aria-pressed="${d.mode==="credit"}">${t("pay_credit")}</button>
-        <button class="pill" data-act="mode" data-m="part" aria-pressed="${d.mode==="part"}">${t("pay_part")}</button>
+      <div class="pseg" role="group" aria-label="${t("paid_now")}">
+        <button class="pill" data-act="mode" data-m="full" aria-pressed="${m==="full"}">${t("pay_full")}</button>
+        <button class="pill" data-act="mode" data-m="credit" aria-pressed="${m==="credit"}">${t("pay_credit")}</button>
+        <button class="pill" data-act="mode" data-m="part" aria-pressed="${m==="part"}">${t("pay_part")}</button>
       </div>
-      ${d.mode==="full"?"":`<p class="note" style="margin:6px 0 0">${d.mode==="credit"?lx("Le client paiera plus tard. Quand il paie : ouvrez le client, puis « Enregistrer un paiement ».","The customer will pay later. When they pay: open the customer, then “Record a payment”."):lx("Entrez ce que le client donne maintenant. Le reste sera à payer plus tard.","Enter what the customer pays now. The rest is paid later.")}</p>`}
-      ${d.mode==="part"?`<input id="f-part" data-bind="part" value="${esc(d.part)}" inputmode="decimal" placeholder="${t("amount")}" aria-label="${t("amount")}">`:""}
-      ${d.mode!=="credit"?`<div class="seg" style="margin-top:6px" role="group" aria-label="${t("method")}">${["cash","momo","transfer"].map(k=>`<button class="pill" data-act="smethod" data-m="${k}" aria-pressed="${(d.method||S.shop.lastMethod||"cash")===k}">${t(k)}</button>`).join("")}</div>`:""}
-      <div class="total" style="border-top:1px dashed var(--line);margin-top:4px"><span>${t("balance_left")}</span><span class="num" id="s-left"></span></div>
+      ${m==="credit"?`<p class="note" style="margin:0">${lx("Le client paiera plus tard. Quand il paie : ouvrez le client, puis « Enregistrer un paiement ».","The customer will pay later. When they pay: open the customer, then “Record a payment”.")}</p>`:""}
     </div>
-    ${d.mode!=="full"?`<div class="field"><label for="f-due">${t("due_label")}</label><input id="f-due" type="date" data-bind="due" min="${todayKey()}" value="${esc(d.due)}"></div>`:""}
+    ${m==="part"?`<div class="field"><label for="f-part">${lx("Montant reçu maintenant","Amount received now")}</label><input id="f-part" data-bind="part" value="${esc(d.part)}" inputmode="decimal" placeholder="${t("amount")}" aria-label="${t("amount")}"></div>`:""}
+    ${m!=="credit"?methHtml:""}
+    ${m!=="full"?leftHtml:""}
+    ${m!=="full"?`<div class="field"><label for="f-due">${t("due_label")}</label><input id="f-due" type="date" data-bind="due" min="${todayKey()}" value="${esc(d.due)}"></div>`:""}
     <div class="field"><label for="f-note">${t("note")}</label><input id="f-note" data-bind="note" value="${esc(d.note)}" placeholder="${esc(lx("ex. Payé par virement, à livrer vendredi","e.g. Paid by transfer, deliver on Friday"))}" autocomplete="off"></div>
     <div class="err" id="s-err" role="alert">${esc(d.err)}</div>
-    <button class="btn primary" data-act="save-sale">${t("save_sale")}</button>
-    <button class="btn small ghost" data-act="save-sale" data-k="invoice" style="justify-self:center">${t("save_invoice")}</button>
+    <div class="sact"><button class="btn primary" id="s-save" data-act="save-sale">${t("save_sale")}</button>
+    <button class="btn" id="s-inv" data-act="save-sale" data-k="invoice">${t("save_invoice")}</button></div>
   </div></section>`;
 }
 const detOn=()=>["electronics","pharmacy","repair","travel","hotel"].includes(biz());
@@ -1264,11 +1302,13 @@ function detBox(l,i){
   const dd=DETDATE[biz()]||[0,0], inp=(n,key,val)=>dd[n]?`<input type="date" data-bind="line.${i}.${key}" id="l${i}${key}" min="${todayKey()}" value="${esc(isIso(val)?val:"")}" aria-label="${detL()[n]}">`:`<input data-bind="line.${i}.${key}" id="l${i}${key}" value="${esc(val||"")}" placeholder="${detP()[n]}" autocomplete="off" aria-label="${detL()[n]}">`;
   return `<div class="ldet" style="grid-column:1/-1;display:grid;grid-template-columns:1fr;gap:8px"><div>${lab(detL()[0])}${inp(0,"sn",l.sn)}</div><div>${lab(detL()[1])}${inp(1,"w",l.w)}</div></div>`; }
 const lineHidden=()=>{ const d=ui.draft; if(!d||!S.products.length||d.lines.length!==1) return false; const l=d.lines[0]; return !l.d&&!l.p&&!l.pid&&!l.show; };
-function linesHtml(){ const d=ui.draft; if(lineHidden()) return ""; return `<div class="note" style="margin:0 0 6px;font-size:.78rem">${lx(t("item")+", puis "+t("qty").toLowerCase()+" et prix",t("item")+", then "+t("qty").toLowerCase()+" and price")}</div>`+d.lines.map((l,i)=>`<div class="line">
+function linesHtml(){ const d=ui.draft; if(lineHidden()) return ""; const stp=biz()!=="hotel";
+  return d.lines.map((l,i)=>`<div class="line ln2">
         <input data-bind="line.${i}.d" id="l${i}d" value="${esc(l.d)}" placeholder="${t("item_other")}" autocomplete="off" aria-label="${t("item")}">
-        <input data-bind="line.${i}.q" id="l${i}q" value="${esc(l.q)}" inputmode="decimal" aria-label="${t("qty")}">
+        <div class="qs2">${stp?`<button type="button" data-act="qty-step" data-i="${i}" data-d="-1" aria-label="−">−</button>`:""}<input data-bind="line.${i}.q" id="l${i}q" value="${esc(l.q)}" inputmode="decimal" aria-label="${t("qty")}">${stp?`<button type="button" data-act="qty-step" data-i="${i}" data-d="1" aria-label="+">+</button>`:""}</div>
         <input data-bind="line.${i}.p" id="l${i}p" value="${esc(l.p)}" inputmode="decimal" placeholder="${t("price")}" aria-label="${t("price")}">
-        <button class="x" data-act="del-line" data-i="${i}" aria-label="×" ${d.lines.length===1?"disabled":""}>×</button><div class="hint" id="h${i}">${esc(lineHint(l))}</div>
+        <button class="x" data-act="del-line" data-i="${i}" aria-label="×" ${d.lines.length===1?"disabled":""}>×</button>
+        <div class="lh"><span class="hint" id="h${i}">${esc(lineHint(l))}</span><b class="lt" id="lt${i}"></b></div>
         ${!detOn()?"":detBox(l,i)}</div>`).join(""); }
 function refreshPicks(){ const q=ui.draft?ui.draft.pq:"", m=$("#pk-q"), a=$("#pk-list"), b=$("#pk-inl"), n=$("#pk-n");
   if(a) a.innerHTML=pickList(m?m.value:""); if(b) b.innerHTML=pickList(q,true); pkVis();
@@ -1303,6 +1343,8 @@ function updateSaleTotals(){
   const tot=draftTotal(), paid=draftPaid();
   const a=$("#s-total"), b=$("#s-left");
   if(a) a.textContent=money(tot);
+  ui.draft.lines.forEach((l,i)=>{ const e=$("#lt"+i); if(e){ const v=(parseAmt(l.q)||0)*parseAmt(l.p); e.textContent=v>0?money(v):""; } });
+  { const off=!(tot>0); ["#s-save","#s-inv"].forEach(k=>{ const e=$(k); if(e) e.classList.toggle("dim",off); }); }
   if(b){ const left=Math.max(0,tot-paid); b.textContent=money(left); b.style.color=left>0?"var(--owed)":"var(--paid)"; }
 }
 
@@ -2927,7 +2969,7 @@ function setBind(path,val){
   if(path==="hsearch"){ ui.histSearch=val; return "hsearch"; }
   if(path==="bc.text"){ bcState().text=val; updateBc(); return; }
   if(!d) return;
-  if(path==="cust") d.cust=val;
+  if(path==="cust"){ d.cust=val; const w=$("#cust-warn"); if(w) w.hidden=!!val||d.mode==="full"; }
   else if(path==="part") d.part=val;
   else if(path==="note") d.note=val;
   else if(path==="due") d.due=val;
@@ -3112,6 +3154,9 @@ document.addEventListener("click",e=>{
     case "line-det": ui.draft.lines[+el.dataset.i].open=true; render(); break;
     case "del-line": ui.draft.lines.splice(+el.dataset.i,1); render(); break;
     case "repeat-last": { const d=ui.draft, ls=d&&lastSaleOf(d.cust); if(ls){ d.lines=ls.lines.map(l=>({d:l.d,q:String(l.q),p:String(l.p),pid:l.pid||null,auto:!!l.pid})); d.mode="full"; d.af=JSON.stringify(d.lines); } render(); break; }
+    case "qty-step": { const i=+el.dataset.i, l=ui.draft.lines[i]; if(!l) break; const dl=+el.dataset.d; let q=parseAmt(l.q)||0; q=dl>0?q+1:Math.max(1,q-1);
+      if(dl>0&&l.pid){ const pr=S.products.find(x=>x.id===l.pid); if(pr&&!pr.svc){ const others=pickQty(l.pid)-(parseAmt(l.q)||0); if(others+q>sellable(pr)){ toast(t("err_stock",pr.name,sellable(pr))); break; } } }
+      l.q=String(q); const f=$("#l"+i+"q"); if(f) f.value=l.q; const h=$("#h"+i); if(h) h.textContent=lineHint(l); updateSaleTotals(); break; }
     case "mode": ui.draft.mode=el.dataset.m; render(); break;
     case "smethod": ui.draft.method=el.dataset.m; render(); break;
     case "save-sale": saveSale(el.dataset.k); break;
