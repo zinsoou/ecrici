@@ -186,7 +186,7 @@ function openItem(i){ const x=D.items[i]; if(!x) return; const o=document.create
   draw(); document.body.appendChild(o); window._itDraw=draw;
   o.addEventListener("click",e=>{ if(e.target===o||e.target.closest(".x")){ o.remove(); window._itDraw=null; return; } if(e.target.closest("[data-rp]")){ revOpen(x.n); return; } const g=e.target.closest("img[data-gi]"); if(g){ openGal(im,+g.dataset.gi); return; }
     const b=e.target.closest("button[data-i]"); if(b){ Q[i]=Math.max(0,Math.min(99,(Q[i]||0)+(+b.dataset.d))); if(!Q[i]) delete Q[i]; list(); draw(); } }); }
-const wmk=()=>(D&&D.wm===0)?"":((D&&D.name)?String(D.name).trim()+" · ":"")+"Ecrici";
+const wmk=()=>{ if(D&&D.wm===0) return ""; let n=""; try{ n=String(nice(D&&D.name||"")).trim(); }catch(e){ n=String(D&&D.name||"").trim(); } if(n.length>14) n=n.slice(0,13).trimEnd()+"…"; return (n?n+" · ":"")+"Ecrici"; };
 function openGal(list,st){ if(!list.length) return; const o=document.createElement("div"); o.className="lb2"; o.setAttribute("role","dialog");
   o.innerHTML='<div class="gs">'+list.map(()=>'<div class="gp"><span class="gw" data-wm="'+esc(wmk())+'"><img alt=""></span></div>').join("")+'</div><button class="gx" aria-label="Close">×</button>'+(list.length>1?'<div class="gd">'+list.map(()=>'<i></i>').join("")+'</div><button class="gn l" aria-label="Previous">‹</button><button class="gn r" aria-label="Next">›</button>':"");
   const gs=o.querySelector(".gs"), im=o.querySelectorAll(".gp img"), dots=o.querySelectorAll(".gd i"); im.forEach((e,i)=>e.src=list[i]);
