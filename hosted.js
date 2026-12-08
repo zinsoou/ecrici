@@ -94,7 +94,7 @@ const emailOf = id => id + "@" + (CFG.emailDomain || "ecrici.app");
 
 /* ---------- words ---------- */
 const PRICES = { BJ:["FCFA",1000,700], TG:["FCFA",1000,700], CI:["FCFA",1000,700], SN:["FCFA",1000,700], BF:["FCFA",1000,700], ML:["FCFA",1000,700], NE:["FCFA",1000,700], CM:["FCFA",1000,700],
-  NG:["\u20a6",2500,2000,1], GH:["GH\u20b5",20,15,1], KE:["KSh",250,150,1], ZA:["R",30,20,1], RW:["RWF",2500,1500], TZ:["TZS",4500,3000], UG:["UGX",6500,4500] };
+  NG:["\u20a6",2500,2000,1], GH:["GH\u20b5",20,15,1], KE:["KSh",250,150,1], ZA:["R",30,20,1], RW:["RWF",2500,1500], TZ:["TZS",4500,3000], UG:["UGX",6500,4500], GA:["FCFA",1000,700], CG:["FCFA",1000,700], CD:["FC",5000,3500], GN:["GNF",10000,7000], TD:["FCFA",1000,700], CF:["FCFA",1000,700], GQ:["FCFA",1000,700], MR:["MRU",100,70], MA:["MAD",50,30], DZ:["DA",1000,700], TN:["TND",10,7], EG:["EGP",150,100], MG:["Ar",5000,3000], ET:["ETB",500,300], ZM:["ZMW",100,60], ZW:["US$",10,7,1], SL:["Le",100,70,1], LR:["L$",1000,700,1], GM:["D",250,150,1], BI:["FBu",5000,3500], DJ:["Fdj",1000,700] };
 const priceOf = cc => { const o = (CFG.prices && CFG.prices[cc]) || {}, d = PRICES[cc] || PRICES.BJ; return { cur: o.cur || d[0], base: Number(o.base) || d[1], extra: Number(o.extra) || d[2], pre: o.pre != null ? !!o.pre : !!d[3] }; };
 const fmtMoney = (n, cc, l) => { const p = priceOf(cc), s = String(n).replace(/\B(?=(\d{3})+(?!\d))/g, l === "fr" ? "\u202f" : ","); return p.pre ? p.cur + s : s + " " + p.cur; };
 const curCountry = () => { try { if (typeof S !== "undefined" && S && S.shop && S.shop.country && PRICES[S.shop.country] && gateKind !== "auth" && gateKind !== "loading") return S.shop.country; } catch (e) {} return form.country; };
@@ -159,7 +159,7 @@ const G = {
     get price() { const c = curCountry(); return fmtMoney(priceOf(c).base, c, "en") + " / month"; }
   }
 };
-const PH = { BJ: "01 97 00 00 11", NG: "0803 123 4567", GH: "024 123 4567", KE: "0712 345 678", TG: "90 12 34 56", CI: "07 01 23 45 67", SN: "77 123 45 67", BF: "70 12 34 56", ML: "70 12 34 56", NE: "90 12 34 56", CM: "6 71 23 45 67", ZA: "082 123 4567", RW: "078 123 4567", TZ: "0712 345 678", UG: "0772 123 456" };
+const PH = { BJ: "01 97 00 00 11", NG: "0803 123 4567", GH: "024 123 4567", KE: "0712 345 678", TG: "90 12 34 56", CI: "07 01 23 45 67", SN: "77 123 45 67", BF: "70 12 34 56", ML: "70 12 34 56", NE: "90 12 34 56", CM: "6 71 23 45 67", ZA: "082 123 4567", RW: "078 123 4567", TZ: "0712 345 678", UG: "0772 123 456", GA: "06 03 12 34", CG: "06 123 4567", CD: "0991 234 567", GN: "601 12 34 56", TD: "63 01 23 45", CF: "70 01 23 45", GQ: "222 123 456", MR: "22 12 34 56", MA: "06 50 12 34 56", DZ: "0551 23 45 67", TN: "20 123 456", EG: "010 01234567", MG: "032 12 345 67", ET: "091 123 4567", ZM: "095 5123456", ZW: "071 234 5678", SL: "076 123456", LR: "077 012 3456", GM: "301 2345", BI: "79 56 12 34", DJ: "77 83 10 01" };
 const g = (k, ...a) => { const v = G[lang()][k]; return typeof v === "function" ? v(...a) : v; };
 
 /* ---------- gate (full-screen screen shown until the account is valid) ---------- */
@@ -193,7 +193,7 @@ document.body.appendChild(gate);
 if (hideStyle) hideStyle.remove();
 document.documentElement.setAttribute("translate", "no"); { const m = document.createElement("meta"); m.name = "google"; m.content = "notranslate"; document.head.appendChild(m); }
 
-let gateKind = "loading", mode = "login", form = { country: (() => { try { const z = (Intl.DateTimeFormat().resolvedOptions().timeZone || "").split("/")[1] || "", M = { Lagos: "NG", Accra: "GH", Nairobi: "KE", Lome: "TG", Abidjan: "CI", Dakar: "SN", Ouagadougou: "BF", Bamako: "ML", Niamey: "NE", Douala: "CM", Johannesburg: "ZA", Kigali: "RW", Dar_es_Salaam: "TZ", Kampala: "UG" }; return M[z] || "BJ"; } catch (e) { return "BJ"; } })(), phone: "", name: "", code: "", ref: "" }, busyAuth = false, authErrText = "";
+let gateKind = "loading", mode = "login", form = { country: (() => { try { const z = (Intl.DateTimeFormat().resolvedOptions().timeZone || "").split("/")[1] || "", M = { Lagos: "NG", Accra: "GH", Nairobi: "KE", Lome: "TG", Abidjan: "CI", Dakar: "SN", Ouagadougou: "BF", Bamako: "ML", Niamey: "NE", Douala: "CM", Johannesburg: "ZA", Kigali: "RW", Dar_es_Salaam: "TZ", Kampala: "UG", Libreville: "GA", Brazzaville: "CG", Kinshasa: "CD", Lubumbashi: "CD", Conakry: "GN", Ndjamena: "TD", Bangui: "CF", Malabo: "GQ", Nouakchott: "MR", Casablanca: "MA", Algiers: "DZ", Tunis: "TN", Cairo: "EG", Antananarivo: "MG", Addis_Ababa: "ET", Lusaka: "ZM", Harare: "ZW", Freetown: "SL", Monrovia: "LR", Banjul: "GM", Bujumbura: "BI", Djibouti: "DJ" }; return M[z] || "BJ"; } catch (e) { return "BJ"; } })(), phone: "", name: "", code: "", ref: "" }, busyAuth = false, authErrText = "";
 try {
   const jc = new URLSearchParams(location.search).get("join");
   if (jc) { lsSet("ecrici-join", String(jc).toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 16)); history.replaceState(null, "", location.pathname); }
