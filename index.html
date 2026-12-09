@@ -453,42 +453,42 @@ body.rvopen .toast{bottom:calc(170px + env(safe-area-inset-bottom,0px))}
 "use strict";
 /* ---------- constants ---------- */
 const COUNTRIES = {
-  BJ:{name:"Bénin",   en:"Benin", sym:"FCFA", after:true,  cc:"229", lang:"fr", ph:"01 97 00 00 00"},
-  NG:{name:"Nigeria", sym:"₦",    after:false, cc:"234", lang:"en", ph:"0803 000 0000"},
-  GH:{name:"Ghana",   sym:"GH₵",  after:false, cc:"233", lang:"en", ph:"024 000 0000"},
-  KE:{name:"Kenya",   sym:"KSh",  after:false, cc:"254", lang:"en", ph:"0712 000 000"},
-  TG:{name:"Togo",           sym:"FCFA", after:true, cc:"228", lang:"fr", ph:"90 00 00 00"},
-  CI:{name:"Côte d'Ivoire",  sym:"FCFA", after:true, cc:"225", lang:"fr", ph:"07 00 00 00 00", keep0:true},
-  SN:{name:"Sénégal",        en:"Senegal", sym:"FCFA", after:true, cc:"221", lang:"fr", ph:"77 000 00 00"},
-  BF:{name:"Burkina Faso",   sym:"FCFA", after:true, cc:"226", lang:"fr", ph:"70 00 00 00"},
-  ML:{name:"Mali",           sym:"FCFA", after:true, cc:"223", lang:"fr", ph:"70 00 00 00"},
-  NE:{name:"Niger",          sym:"FCFA", after:true, cc:"227", lang:"fr", ph:"90 00 00 00"},
-  CM:{name:"Cameroun",       en:"Cameroon", sym:"FCFA", after:true, cc:"237", lang:"fr", ph:"6 70 00 00 00"},
+  BJ:{name:"Bénin",   en:"Benin", sym:"FCFA", after:true,  cc:"229", lang:"fr", ph:"01 97 00 00 00", pay:["MTN MoMo", "Moov Money", "Celtiis Cash"]},
+  NG:{name:"Nigeria", sym:"₦",    after:false, cc:"234", lang:"en", ph:"0803 000 0000", pay:["OPay", "PalmPay", "Moniepoint"]},
+  GH:{name:"Ghana",   sym:"GH₵",  after:false, cc:"233", lang:"en", ph:"024 000 0000", pay:["MTN MoMo", "Telecel Cash", "AT Money"]},
+  KE:{name:"Kenya",   sym:"KSh",  after:false, cc:"254", lang:"en", ph:"0712 000 000", pay:["M-Pesa", "Airtel Money"]},
+  TG:{name:"Togo",           sym:"FCFA", after:true, cc:"228", lang:"fr", ph:"90 00 00 00", pay:["Moov Money", "T-Money"]},
+  CI:{name:"Côte d'Ivoire",  sym:"FCFA", after:true, cc:"225", lang:"fr", ph:"07 00 00 00 00", keep0:true, pay:["Orange Money", "MTN MoMo", "Moov Money", "Wave"]},
+  SN:{name:"Sénégal",        en:"Senegal", sym:"FCFA", after:true, cc:"221", lang:"fr", ph:"77 000 00 00", pay:["Wave", "Orange Money", "Free Money"]},
+  BF:{name:"Burkina Faso",   sym:"FCFA", after:true, cc:"226", lang:"fr", ph:"70 00 00 00", pay:["Orange Money", "Moov Money"]},
+  ML:{name:"Mali",           sym:"FCFA", after:true, cc:"223", lang:"fr", ph:"70 00 00 00", pay:["Orange Money", "Moov Money", "Wave"]},
+  NE:{name:"Niger",          sym:"FCFA", after:true, cc:"227", lang:"fr", ph:"90 00 00 00", pay:["Airtel Money", "Orange Money", "Moov Money"]},
+  CM:{name:"Cameroun",       en:"Cameroon", sym:"FCFA", after:true, cc:"237", lang:"fr", ph:"6 70 00 00 00", pay:["MTN MoMo", "Orange Money"]},
   ZA:{name:"South Africa",   sym:"R",    after:false, cc:"27",  lang:"en", ph:"082 000 0000"},
-  RW:{name:"Rwanda",         sym:"RWF",  after:true,  cc:"250", lang:"en", ph:"078 000 0000", dec:0},
-  TZ:{name:"Tanzania",       sym:"TSh",  after:false, cc:"255", lang:"en", ph:"0712 000 000", dec:0},
-  UG:{name:"Uganda",         sym:"USh",  after:false, cc:"256", lang:"en", ph:"0772 000 000", dec:0},
-  GA:{name:"Gabon", sym:"FCFA", after:true, cc:"241", lang:"fr", ph:"06 03 12 34", keep0:true},
-  CG:{name:"Congo-Brazzaville", en:"Congo (Brazzaville)", sym:"FCFA", after:true, cc:"242", lang:"fr", ph:"06 123 4567", keep0:true},
-  CD:{name:"RD Congo", en:"DR Congo", sym:"FC", after:true, cc:"243", lang:"fr", ph:"0991 234 567", dec:0},
-  GN:{name:"Guinée", en:"Guinea", sym:"GNF", after:true, cc:"224", lang:"fr", ph:"601 12 34 56", dec:0},
-  TD:{name:"Tchad", en:"Chad", sym:"FCFA", after:true, cc:"235", lang:"fr", ph:"63 01 23 45"},
+  RW:{name:"Rwanda",         sym:"RWF",  after:true,  cc:"250", lang:"en", ph:"078 000 0000", dec:0, pay:["MTN MoMo", "Airtel Money"]},
+  TZ:{name:"Tanzania",       sym:"TSh",  after:false, cc:"255", lang:"en", ph:"0712 000 000", dec:0, pay:["M-Pesa", "Airtel Money", "Mixx by Yas", "HaloPesa"]},
+  UG:{name:"Uganda",         sym:"USh",  after:false, cc:"256", lang:"en", ph:"0772 000 000", dec:0, pay:["MTN MoMo", "Airtel Money"]},
+  GA:{name:"Gabon", sym:"FCFA", after:true, cc:"241", lang:"fr", ph:"06 03 12 34", keep0:true, pay:["Airtel Money", "Moov Money"]},
+  CG:{name:"Congo-Brazzaville", en:"Congo (Brazzaville)", sym:"FCFA", after:true, cc:"242", lang:"fr", ph:"06 123 4567", keep0:true, pay:["MTN MoMo", "Airtel Money"]},
+  CD:{name:"RD Congo", en:"DR Congo", sym:"FC", after:true, cc:"243", lang:"fr", ph:"0991 234 567", dec:0, pay:["M-Pesa", "Orange Money", "Airtel Money", "Africell Money"]},
+  GN:{name:"Guinée", en:"Guinea", sym:"GNF", after:true, cc:"224", lang:"fr", ph:"601 12 34 56", dec:0, pay:["Orange Money", "MTN MoMo"]},
+  TD:{name:"Tchad", en:"Chad", sym:"FCFA", after:true, cc:"235", lang:"fr", ph:"63 01 23 45", pay:["Airtel Money", "Moov Money"]},
   CF:{name:"Centrafrique", en:"Central African Republic", sym:"FCFA", after:true, cc:"236", lang:"fr", ph:"70 01 23 45"},
   GQ:{name:"Guinée équatoriale", en:"Equatorial Guinea", sym:"FCFA", after:true, cc:"240", lang:"fr", ph:"222 123 456"},
-  MR:{name:"Mauritanie", en:"Mauritania", sym:"MRU", after:true, cc:"222", lang:"fr", ph:"22 12 34 56", dec:0},
-  MA:{name:"Maroc", en:"Morocco", sym:"MAD", after:true, cc:"212", lang:"fr", ph:"06 50 12 34 56"},
-  DZ:{name:"Algérie", en:"Algeria", sym:"DA", after:true, cc:"213", lang:"fr", ph:"0551 23 45 67", dec:0},
-  TN:{name:"Tunisie", en:"Tunisia", sym:"TND", after:true, cc:"216", lang:"fr", ph:"20 123 456"},
-  EG:{name:"Égypte", en:"Egypt", sym:"EGP", after:true, cc:"20", lang:"en", ph:"010 01234567", dec:0},
-  MG:{name:"Madagascar", sym:"Ar", after:true, cc:"261", lang:"fr", ph:"032 12 345 67", dec:0},
-  ET:{name:"Éthiopie", en:"Ethiopia", sym:"ETB", after:true, cc:"251", lang:"en", ph:"091 123 4567"},
-  ZM:{name:"Zambie", en:"Zambia", sym:"ZMW", after:true, cc:"260", lang:"en", ph:"095 5123456"},
-  ZW:{name:"Zimbabwe", sym:"US$", after:false, cc:"263", lang:"en", ph:"071 234 5678"},
-  SL:{name:"Sierra Leone", sym:"Le", after:false, cc:"232", lang:"en", ph:"076 123456"},
-  LR:{name:"Libéria", en:"Liberia", sym:"L$", after:false, cc:"231", lang:"en", ph:"077 012 3456"},
-  GM:{name:"Gambie", en:"Gambia", sym:"D", after:false, cc:"220", lang:"en", ph:"301 2345"},
-  BI:{name:"Burundi", sym:"FBu", after:true, cc:"257", lang:"fr", ph:"79 56 12 34", dec:0},
-  DJ:{name:"Djibouti", sym:"Fdj", after:true, cc:"253", lang:"fr", ph:"77 83 10 01", dec:0}
+  MR:{name:"Mauritanie", en:"Mauritania", sym:"MRU", after:true, cc:"222", lang:"fr", ph:"22 12 34 56", dec:0, pay:["Bankily", "Sedad"]},
+  MA:{name:"Maroc", en:"Morocco", sym:"MAD", after:true, cc:"212", lang:"fr", ph:"06 50 12 34 56", pay:["Orange Money", "inwi money"]},
+  DZ:{name:"Algérie", en:"Algeria", sym:"DA", after:true, cc:"213", lang:"fr", ph:"0551 23 45 67", dec:0, pay:["BaridiMob"]},
+  TN:{name:"Tunisie", en:"Tunisia", sym:"TND", after:true, cc:"216", lang:"fr", ph:"20 123 456", pay:["D17", "Flouci"]},
+  EG:{name:"Égypte", en:"Egypt", sym:"EGP", after:true, cc:"20", lang:"en", ph:"010 01234567", dec:0, pay:["Vodafone Cash", "InstaPay"]},
+  MG:{name:"Madagascar", sym:"Ar", after:true, cc:"261", lang:"fr", ph:"032 12 345 67", dec:0, pay:["MVola", "Orange Money", "Airtel Money"]},
+  ET:{name:"Éthiopie", en:"Ethiopia", sym:"ETB", after:true, cc:"251", lang:"en", ph:"091 123 4567", pay:["Telebirr", "CBE Birr", "M-Pesa"]},
+  ZM:{name:"Zambie", en:"Zambia", sym:"ZMW", after:true, cc:"260", lang:"en", ph:"095 5123456", pay:["MTN MoMo", "Airtel Money", "Zamtel Kwacha"]},
+  ZW:{name:"Zimbabwe", sym:"US$", after:false, cc:"263", lang:"en", ph:"071 234 5678", pay:["EcoCash", "OneMoney", "InnBucks"]},
+  SL:{name:"Sierra Leone", sym:"Le", after:false, cc:"232", lang:"en", ph:"076 123456", pay:["Orange Money", "Afrimoney"]},
+  LR:{name:"Libéria", en:"Liberia", sym:"L$", after:false, cc:"231", lang:"en", ph:"077 012 3456", pay:["Orange Money", "MTN MoMo"]},
+  GM:{name:"Gambie", en:"Gambia", sym:"D", after:false, cc:"220", lang:"en", ph:"301 2345", pay:["Wave", "Afrimoney", "QMoney"]},
+  BI:{name:"Burundi", sym:"FBu", after:true, cc:"257", lang:"fr", ph:"79 56 12 34", dec:0, pay:["Lumicash", "EcoCash"]},
+  DJ:{name:"Djibouti", sym:"Fdj", after:true, cc:"253", lang:"fr", ph:"77 83 10 01", dec:0, pay:["D-Money", "Waafi"]}
 };
 const EX_COST={"Riz 25 kg":15500,"Huile 5 L":5600,"Ciment (sac)":4700,"Sucre 1 kg":780,"Savon":250,"Boîtes de tomate":480,"Eau 1,5 L":300,"Pain":150,"Lait en poudre":1250};
 const T = {
@@ -953,7 +953,9 @@ const custById = id => S.customers.find(c=>c.id===id);
 /* an invoice is a live document: payments the customer made later count (oldest sale paid first) */
 const oweNow=x=>{ if(x.type!=="sale") return 0; if(!x.void&&x.cust){ const u=unpaidSales(x.cust).find(v=>v.x===x); return u?u.owe:0; } return x.total-x.paid; };
 const invStatus=x=>{ const o=oweNow(x), p=x.total-o; return o<=0.001?["st_paid","#15803d"]:p>0.001?["st_part","#c2410c"]:["st_unpaid","#b4321f"]; };
-const PAYM=["MTN MoMo","Moov Money","Orange Money","Wave","Airtel Money","M-Pesa","OPay","PalmPay","Bank","Other"];
+const PAYM=(()=>{ const base=["MTN MoMo","Moov Money","Orange Money","Wave","Airtel Money","M-Pesa","OPay","PalmPay"]; const x=[]; Object.values(COUNTRIES).forEach(c=>(c.pay||[]).forEach(m=>{ if(!base.includes(m)&&!x.includes(m)) x.push(m); })); return [...base,...x,"Bank","Other"]; })();
+/* payment methods: this country's own come first (nothing is removed from the list) */
+const payOpts=()=>{ const loc=(C().pay||[]).filter(m=>PAYM.includes(m)); return [...loc,...PAYM.filter(m=>!loc.includes(m))]; };
 const payRows=()=>{ const sh=S.shop; if(Array.isArray(sh.pay)) return sh.pay; return String(sh.payinfo||"").split(/\r?\n/).map(v=>v.trim()).filter(Boolean).map(v=>({m:"Other",n:v,a:""})); };
 const payLabel=m=>m==="Bank"?t("pay_bank"):m==="Other"?"":m;
 const payLines=()=>payRows().filter(r=>r&&String(r.n||"").trim()).map(r=>{ const lb=payLabel(r.m); return `${lb?lb+": ":""}${String(r.n).trim()}${String(r.a||"").trim()?` (${String(r.a).trim()})`:""}`; });
@@ -2028,8 +2030,8 @@ function staffModal(){
 /* --- settings --- */
 function paySection(){
   const rows=payRows().filter(r=>r&&String(r.n||"").trim()).slice(0,3), n=Math.min(3,rows.length+1);
-  const one=i=>{ const r=rows[i]||{m:"MTN MoMo",n:"",a:""};
-    return `<div style="display:grid;gap:8px;padding:10px 0;border-top:${i?"1px solid var(--line)":"0"}"><select id="pay-m-${i}" aria-label="${esc(t("pay_t"))}">${PAYM.map(m=>`<option value="${m}" ${r.m===m?"selected":""}>${esc(m==="Bank"?t("pay_bank"):m==="Other"?t("pay_other"):m)}</option>`).join("")}</select>
+  const one=i=>{ const r=rows[i]||{m:payOpts()[0]||"MTN MoMo",n:"",a:""};
+    return `<div style="display:grid;gap:8px;padding:10px 0;border-top:${i?"1px solid var(--line)":"0"}"><select id="pay-m-${i}" aria-label="${esc(t("pay_t"))}">${payOpts().map(m=>`<option value="${m}" ${r.m===m?"selected":""}>${esc(m==="Bank"?t("pay_bank"):m==="Other"?t("pay_other"):m)}</option>`).join("")}</select>
       <input id="pay-n-${i}" value="${esc(r.n||"")}" placeholder="${esc(t("pay_n"))}" inputmode="text" autocomplete="off" aria-label="${esc(t("pay_n"))}">
       <input id="pay-a-${i}" value="${esc(r.a||"")}" placeholder="${esc(t("pay_a"))}" autocomplete="off" aria-label="${esc(t("pay_a"))}"></div>`; };
   return `<section class="sec" id="pay-box"><h2>${t("pay_t")}</h2><div class="card form"><p class="note" style="margin:0">${t("pay_sub")}</p>${Array.from({length:n},(_,i)=>one(i)).join("")}
