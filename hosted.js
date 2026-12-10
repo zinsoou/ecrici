@@ -102,7 +102,7 @@ const G = {
   fr: {
     tag: "Le cahier de votre activité : ventes, crédits et reçus, même sans internet.",
     login: "Se connecter", signup: "Créer mon compte", have: "J'ai déjà un compte", nohave: "Nouveau ? Créer un compte",
-    shop: "Nom de votre activité", country: "Pays", phone: "Numéro de téléphone", pw: "Mot de passe (8 caractères ou plus, lettres et chiffres)", pw_login: "Mot de passe", show: "Afficher le mot de passe",
+    shop: "Nom de votre activité", shopn: "Votre nom ou nom de votre activité", e_name2: "Écrivez votre nom ou le nom de votre activité.", country: "Pays", phone: "Numéro de téléphone", pw: "Mot de passe (8 caractères ou plus, lettres et chiffres)", pw_login: "Mot de passe", show: "Afficher le mot de passe",
     wait: "Un instant…", offline: "Pas de connexion internet. Connectez-vous une première fois avec internet.",
     e_creds: "Numéro ou mot de passe incorrect.", e_exists: "Ce numéro a déjà un compte. Connectez-vous.", e_weak: "Choisissez un mot de passe plus fort : 8 caractères minimum avec des lettres et des chiffres, sans suite comme 12345678 ni votre numéro.",
     e_rate: "Trop d'essais. Réessayez dans quelques minutes.", e_phone: "Numéro de téléphone invalide.", e_name: "Écrivez le nom de votre activité.",
@@ -132,7 +132,7 @@ const G = {
   en: {
     tag: "Your business ledger: sales, credit and receipts, even without internet.",
     login: "Log in", signup: "Create my account", have: "I already have an account", nohave: "New here? Create an account",
-    shop: "Business name", country: "Country", phone: "Phone number", pw: "Password (8+ characters, letters and numbers)", pw_login: "Password", show: "Show password",
+    shop: "Business name", shopn: "Your name or business name", e_name2: "Enter your name or business name.", country: "Country", phone: "Phone number", pw: "Password (8+ characters, letters and numbers)", pw_login: "Password", show: "Show password",
     wait: "One moment…", offline: "No internet connection. Log in the first time with internet.",
     e_creds: "Wrong number or password.", e_exists: "This number already has an account. Log in.", e_weak: "Choose a stronger password: at least 8 characters with letters and numbers, not a sequence like 12345678 and not your phone number.",
     e_rate: "Too many tries. Please wait a few minutes.", e_phone: "Invalid phone number.", e_name: "Enter your business name.",
@@ -239,7 +239,7 @@ function drawGate() {
     const su = mode === "signup", jn = mode === "join";
     h = head() + (jn ? "" : mktBtn()) + `<div class="card form">${su ? `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2 style="margin:0">${esc(g("signup"))}</h2><button class="btn small ghost" data-lg="mode">${esc(g("login"))}</button></div>` : `<h2>${esc(jn ? g("join_t") : g("login"))}</h2>`}
       ${jn ? `<p class="lg-tag" style="margin:0">${esc(g("join_hint"))}</p>` : ""}
-      ${su ? `<div class="field"><label for="lg-name">${esc(g("shop"))}</label><input id="lg-name" value="${esc(form.name)}" autocomplete="organization" autocapitalize="characters" placeholder="${esc(lang() === "fr" ? "BOUTIQUE DE VICTOR" : "VICTOR'S DRYCLEANER")}" style="text-transform:uppercase"></div>` : ""}
+      ${su ? `<div class="field"><label for="lg-name">${esc(g("shopn"))}</label><input id="lg-name" value="${esc(form.name)}" autocomplete="organization" autocapitalize="characters" placeholder="${esc(lang() === "fr" ? "KOFI MENSAH OU BOUTIQUE DE VICTOR" : "KOFI MENSAH OR VICTOR'S DRYCLEANER")}" style="text-transform:uppercase"></div>` : ""}
       <div class="field"><label for="lg-phone">${esc(g("phone"))}</label><div class="phbox"><label class="cc">${CCBOX()}</label><input id="lg-phone" value="${esc(form.phone)}" inputmode="tel" autocomplete="tel" placeholder="${esc(PH[form.country] || "")}"></div></div>
       <div class="field"><label for="lg-pw">${esc(su || jn ? g("pw") : g("pw_login"))}</label><input id="lg-pw" type="password" value="${esc(form.pw || "")}" autocomplete="${su || jn ? "new-password" : "current-password"}"></div>
       ${su ? `<div class="field"><label for="lg-ref">${esc(g("ref_l"))}</label><input id="lg-ref" value="${esc(form.ref)}" autocomplete="off" maxlength="60"><small class="lg-hint" style="opacity:.7;font-size:.8em">${esc(g("ref_h"))}</small></div>` : ""}
@@ -323,7 +323,7 @@ async function submitAuth() {
   const id = canon(form.country, form.phone);
   authErrText = "";
   if (id.length < 10 || id.length > 15) authErrText = g("e_phone");
-  else if (su && !form.name.trim().toUpperCase()) authErrText = g("e_name");
+  else if (su && !form.name.trim().toUpperCase()) authErrText = g("e_name2");
   else if (pw.length < (su || jn ? 8 : 1) || ((su || jn) && pwProblem(pw, id))) authErrText = g("e_weak");
   else if (jn && form.code.length < 6) authErrText = g("e_invite");
   if (authErrText) { drawGate(); return; }
