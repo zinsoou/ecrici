@@ -1441,6 +1441,9 @@ function apptMsg(a){ const c=a.cust&&custById(a.cust), nm=c?c.name:a.name; retur
 function remindList(){ const tm=dayAdd(todayKey(),1); return (S.appts||[]).filter(a=>!a.done&&!a.gone&&a.date===tm&&(()=>{ const c=a.cust&&custById(a.cust); return c&&c.phone; })()); }
 /* ---------- jobs (Artisans and Services only) ---------- */
 const jobsOn=()=>["repair","services"].includes(biz());
+/* Example text for the "Work to do" box, matched to the trade (not always a plumber). */
+const JEX={courier:["Livrer un colis à Fidjrossè","Deliver a parcel to Fidjrossè"],driver:["Course aéroport demain 7 h","Airport ride tomorrow 7 am"],mover:["Déménagement 2 chambres","Moving a 2-room flat"],plumber:["Réparation fuite d'eau","Fix a water leak"],electrician:["Changer le tableau électrique","Replace the fuse box"],cleaner:["Nettoyage de bureau","Office cleaning"],carpenter:["Fabriquer une porte","Make a door"],painter:["Peindre un salon","Paint a living room"],photo:["Photos de mariage samedi","Wedding photos on Saturday"],tutor:["Cours de maths, 3 séances","Maths lessons, 3 sessions"],mechanic:["Vidange et freins","Oil change and brakes"],ac:["Installer une clim","Install an air conditioner"],tailor:["Robe sur mesure","Custom dress"]};
+const jobEx=()=>{ const k=(trSel(S.shop.cat||{})||[])[0], e=JEX[k]||[ "Travail pour Koffi","Job for Kofi"]; return L()==="fr"?e[0]:e[1]; };
 const jobSale=j=>{ const x=j.sale&&S.txs.find(y=>y.id===j.sale); return x&&!x.void?x:null; };
 const jobState=j=>jobSale(j)?"done":(j.st==="quote"?"quote":"prog");
 const jobCosts=j=>(S.expenses||[]).filter(e=>e.job===j.id).reduce((a,e)=>a+e.amount,0);
@@ -1449,7 +1452,7 @@ const AVH=4*3600*1000;
 function availCard(){
   const c=S.shop.cat||{}; if(!catOn()||!isOwner()||!c.slug||!trSel(c).includes("courier")) return "";
   const on=+c.av>0&&Date.now()-(+c.av)<AVH, left=on?Math.max(1,Math.ceil((AVH-(Date.now()-(+c.av)))/60000)):0;
-  const lt=left>=60?(Math.floor(left/60)+" h"+(left%60?" "+String(left%60).padStart(2,"0"):"")):left+" min";
+  const lt=left>=60?(Math.floor(left/60)+" h"+(left%60?" "+String(left%60).padStart(2,"0")+" min":"")):left+" min";
   return `<div class="card" style="display:flex;gap:12px;align-items:center"><div style="font-size:26px" aria-hidden="true">${on?"🟢":"⚪"}</div><div style="flex:1;min-width:0"><b>${on?lx("Vous êtes disponible","You are available"):lx("Disponible maintenant ?","Available now?")}</b><div class="note" style="margin:2px 0 8px">${on?lx("Visible sur votre page. S'éteint dans "+lt+".","Shown on your page. Turns off in "+lt+"."):lx("Les clients voient « Disponible » sur votre page pendant 4 h.","Customers see “Available now” on your page for 4 hours.")}</div><button class="btn small ${on?"":"primary"}" data-act="${on?"av-off":"av-on"}">${on?lx("Je ne suis plus disponible","I'm not available"):lx("Je suis disponible","I'm available")}</button></div></div>`; }
 function riderCard(){
   if(!sellGrp()||!isOwner()) return ""; try{ if(localStorage.getItem("ecrici-rider-x")) return ""; }catch(e){}
@@ -2932,7 +2935,7 @@ function _renderModal(){
       <div class="actions"><button class="btn primary" data-act="trade-done">${lx("Terminé","Done")}</button><button class="btn" data-act="trade-later">${lx("Plus tard","Later")}</button></div></div>`;
   }else if(m.type==="job"){
     inner=`<div class="dlg form"><h2>${lx("Nouveau chantier","New job")}</h2>
-      <div class="field"><label for="jb-title">${lx("Travail à faire","Work to do")}</label><input id="jb-title" autocomplete="off" maxlength="80" placeholder="${lx("ex. Réparation fuite d'eau","e.g. Fix water leak")}"></div>
+      <div class="field"><label for="jb-title">${lx("Travail à faire","Work to do")}</label><input id="jb-title" autocomplete="off" maxlength="80" placeholder="${esc(jobEx())}"></div>
       <div class="field"><label for="jb-cust">${lx("Client","Customer")}</label><select id="jb-cust"><option value="">${lx("— Nouveau (écrivez le nom) —","— New (type the name) —")}</option>${S.customers.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join("")}</select></div>
       <div class="grid2"><div class="field"><label for="jb-name">${lx("Nom (si nouveau)","Name (if new)")}</label><input id="jb-name" autocomplete="off"></div><div class="field"><label for="jb-phone">${lx("Téléphone","Phone")}</label><input id="jb-phone" inputmode="tel" autocomplete="off"></div></div>
       <div class="grid2"><div class="field"><label for="jb-price">${lx("Prix convenu (facultatif)","Agreed price (optional)")}</label><input id="jb-price" inputmode="decimal" autocomplete="off"></div><div class="field"><label for="jb-st">${lx("État","Status")}</label><select id="jb-st"><option value="prog">${lx("En cours","In progress")}</option><option value="quote">${lx("Devis envoyé","Quote sent")}</option></select></div></div>
