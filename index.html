@@ -241,6 +241,8 @@ input[type=number]{font-family:var(--font-mono)}
 .chk{display:flex;gap:10px;align-items:center;font-size:.95rem}.chk input{width:20px;height:20px}
 .msg{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.92rem}
 a.btn{text-decoration:none;display:inline-flex;align-items:center;color:inherit}
+.phn{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:0 8px 28px rgba(0,0,0,.22);padding:10px 12px;border-radius:14px;font-size:.88rem;line-height:1.35;z-index:31;width:max-content;max-width:min(92vw,380px);display:flex;align-items:center;gap:10px}.phn[hidden]{display:none}.phn span{flex:1}.phn .btn{min-height:38px;padding:6px 12px;font-size:.85rem}.phn .phq{border:0;background:transparent;color:var(--muted,inherit);font-size:1.3rem;line-height:1;padding:4px 8px;min-height:38px;cursor:pointer}
+@media(min-width:900px){.phn{bottom:28px;left:calc(50% + 116px)}}
 .toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:9px 16px;border-radius:14px;font-size:.88rem;line-height:1.35;text-align:center;z-index:30;width:max-content;max-width:min(92vw,360px)}
 .hint{grid-column:1/-1;font-size:.78rem;color:var(--muted);margin-top:-4px}.hint:empty{display:none}
 .lock{max-width:380px;margin:12vh auto 0}
@@ -447,7 +449,7 @@ body.rvopen .toast{bottom:calc(170px + env(safe-area-inset-bottom,0px))}
 <div class="wrap" id="app"></div>
 <nav class="tabs" id="tabs" aria-label="Navigation"></nav>
 <div id="layer"></div>
-<div id="toast" class="toast" hidden></div>
+<div id="toast" class="toast" hidden></div><div id="phn" class="phn" hidden></div>
 
 <script>
 "use strict";
@@ -1934,6 +1936,9 @@ function saveBulk(){
   if(!added&&dup){ er.textContent=t("bulk_done",added,dup,0); return; }
   ui.modal=null; render(); toast(t("bulk_done",added,dup,0));
 }
+function phNudge(p){ try{ if(!p||p.img||(p.more&&p.more.length)||p.hide||!isOwner()||!window.__catImg||!catOn()) return; const now=Date.now(); if(ui._phT&&now-ui._phT<20*60*1000) return; ui._phT=now;
+  const el=$("#phn"); if(!el) return; el.innerHTML=`<span>📷 ${lx("Ajoutez une photo : les produits avec photo se vendent mieux.","Add a photo: products with a photo sell better.")}</span><button class="btn primary" data-act="phn-go" data-id="${esc(p.id)}">${lx("Ajouter","Add")}</button><button class="phq" data-act="phn-x" aria-label="${lx("Fermer","Close")}">×</button>`;
+  setTimeout(()=>{ el.hidden=false; clearTimeout(window._phnT); window._phnT=setTimeout(()=>{ el.hidden=true; },12000); },700); }catch(e){} }
 function saveProduct(){
   const m=ui.modal, own=isOwner(), er=$("#pr-err"); let p=m.id?S.products.find(x=>x.id===m.id):null;
   if(own){
@@ -1962,7 +1967,7 @@ function saveProduct(){
   if(ents){ const keep=ents.filter(e=>e.u).map(e=>e.u), had=[p.img].concat(p.more||[]).filter(Boolean);
     had.filter(u=>!keep.includes(u)).forEach(u=>{ if(window.__catImgDel) window.__catImgDel(u); });
     phSet(p,keep); }
-  const _ln=ui.modal&&ui.modal.ln; save(); ui.modal=_ln?{type:"launch",i:2}:null; render(); toast(t("product_saved")); if(p&&p.desc&&!p.tr) trProduct(p.id);
+  const _ln=ui.modal&&ui.modal.ln; save(); ui.modal=_ln?{type:"launch",i:2}:null; render(); toast(t("product_saved")); if(p&&p.desc&&!p.tr) trProduct(p.id); if(!_ln&&own) phNudge(p);
   if(ents&&ents.some(e=>e.b)&&window.__catImg){ toast(lx("Envoi des photos…","Uploading photos…")); const pid=p.id;
     Promise.all(ents.map(e=>e.u?Promise.resolve(e.u):window.__catImg(e.b,pid).catch(()=>null))).then(res=>{ const q=S.products.find(x=>x.id===pid), ok=res.filter(Boolean); if(q){ phSet(q,ok); save(); render(); } const bad=res.length-ok.length; toast(bad?lx(bad+" photo(s) non envoyée(s). Réessayez.",bad+" photo(s) not sent. Try again."):lx("Photos ajoutées","Photos added")); }); }
   ents&&ents.forEach(e=>{ try{ if(e.pv) URL.revokeObjectURL(e.pv); }catch(_){} });
@@ -3281,6 +3286,8 @@ document.addEventListener("click",e=>{
     case "add-product": ui.modal={type:"product",id:null}; renderModal(); break;
     case "open-product": ui.modal={type:"product",id}; renderModal(); break;
     case "save-product": saveProduct(); break;
+    case "phn-x": { const z=$("#phn"); if(z) z.hidden=true; break; }
+    case "phn-go": { const z=$("#phn"); if(z) z.hidden=true; if(id&&S.products.some(x=>x.id===id)){ ui.modal={type:"product",id}; renderModal(); setTimeout(()=>{ try{ const g=$("#pr-gal"); if(g) g.scrollIntoView({block:"center",behavior:"smooth"}); }catch(e){} },250); } break; }
     case "add-batch": { const pe=btPending(); const er=$("#pr-err"); if(er) er.textContent=pe; break; }
     case "del-batch": ui.modal.bs.splice(+el.dataset.i,1); btDraw(); break;
     case "del-product": ui.modal={type:"delproduct",id}; renderModal(); break;
