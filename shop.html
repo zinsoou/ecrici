@@ -86,7 +86,7 @@ h2{font-size:18px;letter-spacing:-.3px;margin:18px 0 4px}
 .pc2{display:grid;gap:10px;justify-items:center}
 .pc2 .mk{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 20px;border-radius:12px;background:var(--acc);color:#fff;font-weight:750;text-decoration:none}
 .pw .pl{margin-top:12px;font-size:12px}
-.sk{border-radius:16px;background:var(--sk);animation:p 1.2s ease-in-out infinite}@keyframes p{50%{opacity:.55}}@media(prefers-reduced-motion:reduce){.sk{animation:none}}
+.sk{border-radius:16px;background:var(--sk);animation:p 1.2s ease-in-out infinite}@keyframes p{50%{opacity:.55}}@media(prefers-reduced-motion:reduce){.sk{animation:none}}@keyframes hlp{0%,65%{box-shadow:0 0 0 3px var(--acc)}100%{box-shadow:0 0 0 3px transparent}}.hlp{animation:hlp 2.6s ease-out 1;border-radius:16px}
 .lb2{position:fixed;inset:0;background:#050819;z-index:40;display:flex;flex-direction:column}.gs{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.gp{flex:none;width:100%;height:100%;scroll-snap-align:center;display:flex;align-items:center;justify-content:center;padding:56px 12px 70px}.gp img{max-width:100%;max-height:100%;border-radius:12px;object-fit:contain}
 .gx{position:absolute;top:12px;right:12px;width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:26px;line-height:1;cursor:pointer}.gd{position:absolute;bottom:26px;left:0;right:0;display:flex;justify-content:center;gap:7px}.gd i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.35)}.gd i.on{background:#fff}
 .gn{position:absolute;top:50%;transform:translateY(-50%);width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:26px;cursor:pointer}.gn.l{left:8px}.gn.r{right:8px}@media(hover:none){.gn{display:none}}
@@ -369,7 +369,7 @@ function draw(){
     if($("bt")) $("bt").addEventListener("click",e=>{const b=e.target.closest("button[data-b]");if(!b)return;brd=b.dataset.b;[...$("bt").children].forEach(z=>z.setAttribute("aria-pressed",z===b));list();}); }
   if($("q")) $("q").addEventListener("input",list);
   $("l").addEventListener("click",e=>{const b=e.target.closest("button[data-i]");if(!b)return;const i=+b.dataset.i,d=+b.dataset.d;Q[i]=Math.max(0,Math.min(99,(Q[i]||0)+d));if(!Q[i])delete Q[i];list();});
-  if(SVM) svSetup(); else { form(); $("go").addEventListener("click",send); } list(); rvShop();
+  if(SVM) svSetup(); else { form(); $("go").addEventListener("click",send); } list(); jumpItem(); rvShop();
   $("l").addEventListener("click",e=>{ if(e.target.closest("button,a")) return; const z=e.target.closest("[data-it]"); if(z) openItem(+z.dataset.it); });
   $("l").addEventListener("scroll",e=>{const c=e.target; if(c.classList&&c.classList.contains("cs")){ const k=Math.round(c.scrollLeft/Math.max(1,c.clientWidth)); c.parentNode.querySelectorAll(".cdt i").forEach((d,j)=>d.classList.toggle("on",j===k)); }},true);
   if($("gl")) $("gl").addEventListener("click",e=>{const z=e.target.closest("img[data-gi]");if(z)openGal((D.gal||[]).filter(okU).slice(0,8),+z.dataset.gi);});
@@ -401,6 +401,9 @@ function form(){
   $("go").firstElementChild.textContent=BOOK.includes(D.biz)?tx.book:tx.send;
 }
 function fm(n,l){ l=l||lg; const c=Array.isArray(D.cur)?D.cur:["",0,0]; const num=new Intl.NumberFormat(l==="fr"?"fr-FR":"en-NG",{maximumFractionDigits:c[2]}).format(n).replace(/[\u00a0\u202f]/g," "); return c[1]?num+" "+c[0]:c[0]+" "+num; }
+function jumpItem(){ try{ const want=String(new URLSearchParams(location.search).get("i")||"").trim().toLowerCase().slice(0,120); if(!want||!D||!Array.isArray(D.items)) return;
+  const k=D.items.findIndex(x=>String(x.n||"").trim().toLowerCase()===want); if(k<0) return; const z=$("l")&&$("l").querySelector('[data-it="'+k+'"]'); if(!z) return;
+  setTimeout(()=>{ try{ z.scrollIntoView({block:"center",behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"}); z.classList.add("hlp"); setTimeout(()=>z.classList.remove("hlp"),2800); }catch(e){} },400); }catch(e){} }
 function list(){
   const q=($("q")?$("q").value:"").trim().toLowerCase(); let g="",v="",rows="";
   const pv=i=>D.items[i].p>0?D.items[i].p:(srt==="a"?1e15:-1); const ord=D.items.map((x,i)=>i).sort((a,b)=>(D.items[b].x?1:0)-(D.items[a].x?1:0)||(srt==="a"?pv(a)-pv(b):srt==="d"?pv(b)-pv(a):0)||a-b);
