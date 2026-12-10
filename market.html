@@ -179,10 +179,12 @@ async function rates(){ if(!rtOK) return; const cs=[...document.querySelectorAll
   try{ const r=await rpc("market_ratings",{p_slugs:[...new Set(cs.map(c=>c.dataset.s))]}); if(!r.ok){ if(r.status===404) rtOK=false; return; } const m={}; (await r.json()).forEach(x=>{m[x.slug]=x});
     cs.forEach(c=>{ const x=m[c.dataset.s]; if(c.classList.contains("pc")){ const n=c.querySelector(".n"); if(x&&n&&+x.rc>0&&+x.rating>=1&&+x.rating<=5&&!c.querySelector(".prt")) n.insertAdjacentHTML("afterend",`<div class="prt"><i>★</i> ${(+x.rating).toFixed(1)} <span>(${+x.rc})</span></div>`); return; } const bd=c.querySelector(".bd"); if(x&&bd&&+x.rc>0&&+x.rating>=1&&+x.rating<=5&&!bd.querySelector(".rt")) bd.insertAdjacentHTML("beforeend",`<span class="rt"><i>★</i> ${(+x.rating).toFixed(1)} (${+x.rc} ${esc(tx().rev)})</span>`); }); }catch(e){} }
 /* Riders who tapped "I'm available" (last 4 h) get a green tag, and move to the top when the list is all riders. Silent if the read is not allowed. */
-let avOK=true;
+let avOK=true, avRpc=true;
 async function avails(){ if(!avOK) return; const cs=[...document.querySelectorAll("#r .sc[data-t=courier]:not([data-av])")]; if(!cs.length) return; cs.forEach(c=>c.dataset.av="0");
   try{ const sl=[...new Set(cs.map(c=>c.dataset.s))].filter(x=>/^[a-z0-9-]{1,60}$/i.test(x)); if(!sl.length) return;
-    const r=await fetch(BASE+"/rest/v1/catalogs?slug=in.("+sl.join(",")+")&active=eq.true&select=slug,av:data->av",{headers:{apikey:ECRICI.key}}); if(!r.ok){ if([401,403,404].includes(r.status)) avOK=false; return; }
+    let r=null; if(avRpc){ r=await rpc("market_avail",{p_slugs:sl.slice(0,60)}); if(!r.ok){ if([401,403,404].includes(r.status)) avRpc=false; r=null; } }
+    if(!r) r=await fetch(BASE+"/rest/v1/catalogs?slug=in.("+sl.join(",")+")&active=eq.true&select=slug,av:data->av",{headers:{apikey:ECRICI.key}});
+    if(!r.ok){ if([401,403,404].includes(r.status)) avOK=false; return; }
     const m={}, now=Date.now(); (await r.json()).forEach(x=>{ const t=+x.av*1000; if(t>0&&now-t<4*3600*1000&&now>=t-60000) m[x.slug]=1; });
     cs.forEach(c=>{ if(!m[c.dataset.s]) return; c.dataset.av="1"; const bd=c.querySelector(".bd"); if(bd&&!bd.querySelector(".avn")) bd.insertAdjacentHTML("afterbegin",`<span class="vf avn">● ${lg==="fr"?"Disponible maintenant":"Available now"}</span>`); });
     const box=document.getElementById("r"); if(box&&[...box.children].every(e=>e.dataset&&e.dataset.t==="courier")){ const all=[...box.children], on=all.filter(e=>e.dataset.av==="1"); if(on.length&&on.length<all.length&&all.indexOf(on[on.length-1])>=on.length) box.prepend(...on); }
