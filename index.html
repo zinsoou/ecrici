@@ -1081,8 +1081,9 @@ function logErr(m,src){ try{ const k="ecrici-errlog", a=JSON.parse(localStorage.
 window.addEventListener("error",e=>{ if(e&&e.message&&!/ResizeObserver/.test(e.message)) logErr(e.message,(e.filename||"").split("/").pop()+":"+e.lineno); });
 window.addEventListener("unhandledrejection",e=>{ const r=e&&e.reason; logErr((r&&r.message)||r||"promise","promise"); });
 let _bcOn=false,_bm=null;
+function ownMark(){ try{ const sl=S.shop&&S.shop.cat&&S.shop.cat.slug; if(!sl) return; let l=[]; try{ l=JSON.parse(localStorage.getItem("ecrici-own")||"[]"); }catch(_){} if(!Array.isArray(l)) l=[]; if(!l.includes(sl)){ l.push(sl); localStorage.setItem("ecrici-own",JSON.stringify(l.slice(-20))); } }catch(e){} }
 function render(){
-  _bcOn=true; _bm=null;
+  ownMark(); _bcOn=true; _bm=null;
   try{ _render(); }
   catch(e){ logErr(e&&e.message,"render:"+ui.view);
     try{ ui.modal=null; ui.view="home"; _bm=null; _render(); try{ toast(lx("Un écran a eu un souci. Vos données sont en sécurité.","A screen had a problem. Your data is safe.")); }catch(_){} }
