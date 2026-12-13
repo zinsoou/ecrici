@@ -1081,9 +1081,10 @@ function logErr(m,src){ try{ const k="ecrici-errlog", a=JSON.parse(localStorage.
 window.addEventListener("error",e=>{ if(e&&e.message&&!/ResizeObserver/.test(e.message)) logErr(e.message,(e.filename||"").split("/").pop()+":"+e.lineno); });
 window.addEventListener("unhandledrejection",e=>{ const r=e&&e.reason; logErr((r&&r.message)||r||"promise","promise"); });
 let _bcOn=false,_bm=null;
+try{ document.addEventListener("visibilitychange",()=>{ if(!document.hidden) ordPoll(); }); setInterval(()=>ordPoll(),120000); }catch(e){}
 function ownMark(){ try{ const sl=S.shop&&S.shop.cat&&S.shop.cat.slug; if(!sl) return; let l=[]; try{ l=JSON.parse(localStorage.getItem("ecrici-own")||"[]"); }catch(_){} if(!Array.isArray(l)) l=[]; if(!l.includes(sl)){ l.push(sl); localStorage.setItem("ecrici-own",JSON.stringify(l.slice(-20))); } }catch(e){} }
 function render(){
-  ownMark(); _bcOn=true; _bm=null;
+  ownMark(); ordPoll(); _bcOn=true; _bm=null;
   try{ _render(); }
   catch(e){ logErr(e&&e.message,"render:"+ui.view);
     try{ ui.modal=null; ui.view="home"; _bm=null; _render(); try{ toast(lx("Un écran a eu un souci. Vos données sont en sécurité.","A screen had a problem. Your data is safe.")); }catch(_){} }
@@ -1218,7 +1219,7 @@ function viewHome(){
   if(!S.customers.length&&!S.txs.length&&!S.products.length) bn.push(`<div class="banner"><span>${t("empty_home")}</span><button class="btn small" data-act="load-examples">${t("load_examples")}</button></div>`);
   const _setup=lnCard(); const _bn=bn.filter(x=>!(/ln-open/.test(_setup)&&/install-off/.test(x)));
   if(_bn.length) h+=_bn[0];
-  h+=_setup+(_setup&&/ln-open/.test(_setup)?"":homeGuide()+riderCard())+availCard()+bcMonthCard()+rentCard()+hotelCard()+memCard()+apptCard()+jobCard()+expiryCard();
+  h+=_setup+(_setup&&/ln-open/.test(_setup)?"":homeGuide()+riderCard())+ordCard()+availCard()+bcMonthCard()+rentCard()+hotelCard()+memCard()+apptCard()+jobCard()+expiryCard();
   h+=`<section class="sec"><h2>${t("today")}<span>${new Date().toLocaleDateString(L()==="fr"?"fr-FR":"en-GB",{weekday:"long",day:"numeric",month:"long"})}</span></h2>
     <div class="sum">
       <div class="card"><div class="lbl">${t("sold")}</div><div class="val num">${money(sold)}</div></div>
@@ -1456,6 +1457,18 @@ const jobCosts=j=>(S.expenses||[]).filter(e=>e.job===j.id).reduce((a,e)=>a+e.amo
 /* Courier owners: one tap to show "Available now" on their public page for 4 hours. */
 const AVH=4*3600*1000;
 const avTr=c=>trSel(c).some(k=>k==="courier"||k==="shopper");
+/* ---- online orders from the public shop page: "awaiting payment" ---- */
+function ordQ(){ try{ const q=JSON.parse(localStorage.getItem("ecrici-ord-q")||"[]"); return Array.isArray(q)?q:[]; }catch(e){ return []; } }
+function ordQs(q){ try{ localStorage.setItem("ecrici-ord-q",JSON.stringify(q.slice(-30))); }catch(e){} }
+function ordDone(id,st,sale){ try{ if(!window.__orderSet) return; Promise.resolve(window.__orderSet(id,st,sale)).then(ok=>{ if(!ok){ const q=ordQ(); if(!q.some(z=>z.id===id)){ q.push({id,st,sale:sale||""}); ordQs(q); } } }).catch(()=>{ const q=ordQ(); q.push({id,st,sale:sale||""}); ordQs(q); }); }catch(e){} }
+function ordPoll(force){ try{ if(!window.__ordersGet||!isOwner()||!catOn()) return; const c=S.shop.cat||{}; if(!c.slug) return; const n=Date.now(); if(!force&&ui._ordT&&n-ui._ordT<90000) return; ui._ordT=n;
+  const fl=ordQ(); if(fl.length){ ordQs([]); fl.forEach(z=>ordDone(z.id,z.st,z.sale)); }
+  window.__ordersGet().then(r=>{ if(!Array.isArray(r)) return; const skip=ordQ().map(z=>z.id); const mine=r.filter(o=>o.slug===c.slug&&!skip.includes(o.id)); const sig=mine.map(o=>o.id).join(","); const ch=sig!==ui._ordSig; ui._ordSig=sig; ui.orders=mine;
+    if(ch){ if(ui.modal&&ui.modal.type==="orders") renderModal(); else if(!ui.modal&&ui.view==="home") render(); } }).catch(()=>{}); }catch(e){} }
+function ordAgo(iso){ const m=Math.max(0,Math.round((Date.now()-new Date(iso).getTime())/60000)); if(m<2) return lx("à l'instant","just now"); if(m<60) return lx("il y a "+m+" min",""+m+" min ago"); const h=Math.round(m/60); if(h<48) return lx("il y a "+h+" h","" +h+" h ago"); const d=Math.round(h/24); return lx("il y a "+d+" j",d+" days ago"); }
+function ordCard(){
+  const l=(ui.orders||[]); if(!l.length||!isOwner()||!catOn()) return "";
+  return `<div class="card" style="display:flex;gap:12px;align-items:center"><div style="font-size:26px" aria-hidden="true">🛒</div><div style="flex:1;min-width:0"><b>${l.length>1?lx(l.length+" commandes en ligne à confirmer",l.length+" online orders to confirm"):lx("1 commande en ligne à confirmer","1 online order to confirm")}</b><div class="note" style="margin:2px 0 8px">${lx("Des clients ont commandé depuis votre page. Enregistrez la vente quand ils ont payé.","Customers ordered from your page. Record the sale when they have paid.")}</div><button class="btn small primary" data-act="orders-open">${lx("Voir les commandes","See the orders")}</button></div></div>`; }
 function availCard(){
   const c=S.shop.cat||{}; if(!catOn()||!isOwner()||!c.slug||!avTr(c)) return "";
   const on=+c.av>0&&Date.now()-(+c.av)<AVH, left=on?Math.max(1,Math.ceil((AVH-(Date.now()-(+c.av)))/60000)):0;
@@ -2972,6 +2985,15 @@ function _renderModal(){
       <div class="field"><label for="jc-amt">${lx("Montant","Amount")}</label><input id="jc-amt" inputmode="decimal" autocomplete="off"></div>
       <div class="err" id="jc-err" role="alert"></div>
       <div class="actions"><button class="btn primary" data-act="jobcost-save" data-id="${j.id}">${t("save")}</button><button class="btn" data-act="close-modal">${t("cancel")}</button></div></div>`;
+  }else if(m.type==="orders"){
+    const L=(ui.orders||[]);
+    inner=`<div class="dlg form"><h2>${lx("Commandes en ligne","Online orders")}</h2><p class="note" style="margin:0">${lx("Quand le client a payé (en tout ou en partie), touchez « Enregistrer la vente ». Rien n'est compté avant.","When the customer has paid (fully or in part), tap “Record the sale”. Nothing is counted before that.")}</p>
+      ${L.length?L.map(o=>`<div class="card" style="margin:0"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(o.cust||lx("Client","Customer"))}</b><span class="note">${esc(ordAgo(o.created_at))}</span></div>
+        <div style="margin:6px 0;white-space:pre-wrap;word-break:break-word">${(o.lines||[]).map(x=>"• "+esc(String(x.q))+" × "+esc(x.n)+(+x.p>0?" ("+money(x.q*x.p)+")":"")).join("<br>")}</div>
+        ${+o.total>0?`<div><b>${lx("Total : ","Total: ")}${money(+o.total)}</b></div>`:""}
+        ${o.extra?`<div class="note" style="white-space:pre-wrap;word-break:break-word;margin-top:4px">${esc(o.extra)}</div>`:""}
+        <div class="actions" style="margin-top:8px"><button class="btn primary small" data-act="order-sale" data-id="${esc(o.id)}">${lx("Enregistrer la vente","Record the sale")}</button><button class="btn small" data-act="order-skip" data-id="${esc(o.id)}">${lx("Ignorer","Dismiss")}</button></div></div>`).join(""):`<p class="note">${lx("Aucune commande en attente.","No orders waiting.")}</p>`}
+      <div class="actions"><button class="btn" data-act="close-modal">${lx("Fermer","Close")}</button></div></div>`;
   }else if(m.type==="jobgoods"){
     const j=(S.jobs||[]).find(z=>z.id===m.id);
     if(!j){ ui.modal=null; layer.innerHTML=""; return; }
@@ -3130,6 +3152,7 @@ function saveSale(kind){
   if(x.method) S.shop.lastMethod=x.method;
   if(d.job){ const jb=(S.jobs||[]).find(z=>z.id===d.job&&!z.gone); if(jb){ x.job=jb.id; jb.sale=x.id; jb.st="prog"; jb.u=Date.now(); } }
   S.txs.push(x); save();
+  if(d.order){ try{ ordDone(d.order,"done",x.id); ui.orders=(ui.orders||[]).filter(z=>String(z.id)!==String(d.order)); ui._ordSig=ui.orders.map(z=>z.id).join(","); }catch(_){} }
   ui.draft=null; ui.modal={type:"receipt",id:x.id,kind:kind==="invoice"?"invoice":"receipt"}; ui.view="home"; render(); toast(t("created")); try{ if(!localStorage.getItem("ecrici-tip1")&&x.type==="sale"&&x.paid>0){ localStorage.setItem("ecrici-tip1","1"); setTimeout(()=>toast(lx("Astuce : vérifiez l'argent dans votre application mobile money, pas sur une capture d'écran.","Tip: check the money in your mobile money app, not on a screenshot.")),2500); } }catch(e){}
 }
 function savePayment(id){
@@ -3212,6 +3235,14 @@ document.addEventListener("click",e=>{
       (S.jobs=S.jobs||[]).push({id:uid(),cust:cid,title:title.slice(0,80),price,...(gr>0?{gr}:{}),st:$("#jb-st").value==="quote"?"quote":"prog",created:new Date().toISOString(),u:Date.now()}); save(); ui.modal=null; render(); toast(t("created")); break; }
     case "job-start": { const j=(S.jobs||[]).find(z=>z.id===id); if(j){ j.st="prog"; j.u=Date.now(); save(); render(); } break; }
     case "job-cost": ui.modal={type:"jobcost",id}; renderModal(); break;
+    case "orders-open": ui.modal={type:"orders"}; renderModal(); ordPoll(true); break;
+    case "order-sale": { const o=(ui.orders||[]).find(z=>String(z.id)===String(id)); if(!o) break; const dr=newDraft();
+      dr.lines=(o.lines||[]).map(l=>{ const nm=String(l.n||""), pr=S.products.find(p=>!p.gone&&String(p.name||"").trim().toLowerCase()===nm.trim().toLowerCase()); const pv=+l.p>0?+l.p:(pr&&+pr.price>0?+pr.price:""); return {d:nm,q:String(l.q),p:pv===""?"":String(pv),pid:pr?pr.id:null,auto:false}; });
+      if(!dr.lines.length) dr.lines=newDraft().lines;
+      const cn=String(o.cust||"").trim(), cc=cn&&S.customers.find(c=>String(c.name||"").trim().toLowerCase()===cn.toLowerCase()); if(cc) dr.cust=cc.id;
+      dr.note=(lx("Commande en ligne","Online order")+(cn?" — "+cn:"")+(o.extra?" — "+String(o.extra).replace(/\s*\n\s*/g,", "):"")).slice(0,200);
+      dr.order=o.id; ui.draft=dr; ui.modal=null; ui.view="sale"; ui.custId=null; render(); window.scrollTo(0,0); break; }
+    case "order-skip": { if(!confirm(lx("Ignorer cette commande ? Elle disparaît de la liste.","Dismiss this order? It will disappear from the list."))) break; ordDone(id,"skipped",""); ui.orders=(ui.orders||[]).filter(z=>String(z.id)!==String(id)); ui._ordSig=ui.orders.map(z=>z.id).join(","); if(ui.orders.length) renderModal(); else { ui.modal=null; render(); } break; }
     case "job-goods": ui.modal={type:"jobgoods",id}; renderModal(); break;
     case "jobgoods-save": { const j=(S.jobs||[]).find(z=>z.id===id), er=$("#jg-err"); if(!j){ ui.modal=null; render(); break; }
       const r=parseAmt($("#jg-r").value)||0, sp=parseAmt($("#jg-s").value)||0; if(r<0||sp<0){ er.textContent=t("err_exp"); break; }

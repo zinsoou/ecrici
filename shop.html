@@ -430,6 +430,7 @@ function send(){
   if(D.biz==="hotel"){ const a=$("f_d1").value, b=$("f_d2").value; if(!a||!b||b<=a){ fe.textContent=tx.e1; fe.hidden=false; $("fm").scrollIntoView({block:"center"}); return; } }
   const bk=BOOK.includes(D.biz);
   const sx=T[sl]; const text=sx.hi+" "+D.name+", "+(bk?sx.askB:sx.ask)+"\n"+ls.join("\n")+(tot>0&&!NOTOT.includes(D.biz)?"\n"+sx.total+": "+fm(tot,sl):"")+(ex.length?"\n"+ex.join("\n"):"")+(nm?"\n"+sx.nm+" "+nm:"");
+  try{ const OL=Object.keys(Q).map(k=>{const it=D.items[k];return {n:String(it.n||"").slice(0,120),q:Q[k],p:(+it.p>0?+it.p:0)};}); fetch(String(ECRICI.url).replace(/\/+$/,"")+"/rest/v1/rpc/order_create",{method:"POST",keepalive:true,headers:{apikey:ECRICI.key,"Content-Type":"application/json"},body:JSON.stringify({p_slug:slug,p_name:nm,p_lines:OL,p_total:(tot>0&&!NOTOT.includes(D.biz)?tot:0),p_extra:ex.join("\n")})}).catch(()=>{}); }catch(_){}
   location.href="https://wa.me/"+String(D.phone||"").replace(/\D/g,"")+"?text="+encodeURIComponent(text);
 }
 function report(){
