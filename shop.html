@@ -30,7 +30,7 @@ h1{margin:12px 0 0;font-size:26px;line-height:1.15;letter-spacing:-.5px;overflow
 .qa .wa{flex:1.4;background:var(--wa);color:#fff}.qa .ca{flex:1;border:1px solid var(--line);background:var(--card)}
 .chp{display:flex;gap:8px;overflow-x:auto;margin:12px -16px 0;padding:0 16px;scrollbar-width:none}.chp::-webkit-scrollbar{display:none}
 .chp span{flex:none;display:inline-flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:6px 12px;font-size:12.5px;color:var(--mut)}.chp svg{width:14px;height:14px}
-main.w{padding:8px 16px 28px}body.hasbar main.w{padding-bottom:170px}
+main.w{padding:8px 16px 28px}body.hasbar main.w{padding-bottom:96px}
 .tabs{position:sticky;top:0;z-index:4;display:flex;gap:8px;overflow-x:auto;padding:12px 16px 10px;margin:0 -16px;background:var(--bg);scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
 .tabs button{flex:none;padding:8px 15px;border-radius:99px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:14px;font-weight:600;min-height:38px}.tabs button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 h2{font-size:18px;letter-spacing:-.3px;margin:18px 0 4px}
@@ -56,8 +56,8 @@ h2{font-size:18px;letter-spacing:-.3px;margin:18px 0 4px}
 .fm,.sf,.pw,.rp,.fu,.nb{max-width:640px;margin-left:auto;margin-right:auto}
 .sf{background:#FFF7E6;border:1px solid #F5D9A0;color:#7A5200;border-radius:12px;padding:10px 12px;font-size:13px;margin-top:22px;margin-bottom:8px}
 .fm{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:8px;margin-bottom:12px;display:grid;gap:10px;box-shadow:var(--sh)}.fm h3{margin:0;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}.fm label{display:grid;gap:4px;font-size:14px;color:var(--mut)}.fm input,.fm select,.fm textarea{padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:16px;width:100%;min-height:46px}.fe{color:var(--warn);font-size:14px;margin:0}
-.bar{position:fixed;left:0;right:0;bottom:0;z-index:6;padding:10px 16px calc(10px + env(safe-area-inset-bottom));pointer-events:none}
-.bar .w{padding:0;display:grid;gap:6px;max-width:640px}.go{pointer-events:auto;display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:54px;padding:0 20px;border:0;border-radius:16px;background:var(--wa);color:#fff;font:inherit;font-weight:750;font-size:16px;cursor:pointer;box-shadow:0 10px 30px rgba(10,15,44,.35)}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:6;padding:8px 16px calc(8px + env(safe-area-inset-bottom));pointer-events:none}.bar .hint{display:none}.fh{margin:2px 0 0;text-align:center;color:var(--mut);font-size:13px;line-height:1.4}
+.bar .w{padding:0;display:grid;gap:6px;max-width:640px}.go{pointer-events:auto;display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:46px;padding:0 18px;border:0;border-radius:14px;background:var(--wa);color:#fff;font:inherit;font-weight:750;font-size:15px;cursor:pointer;box-shadow:0 6px 20px rgba(10,15,44,.3)}
 .go[disabled]{background:var(--ink);color:var(--bg);opacity:.92;cursor:default}
 .hint{text-align:center;color:var(--mut);font-size:12px;margin:0;background:var(--bg);border-radius:99px;padding:2px 10px;justify-self:center;pointer-events:auto}
 .msg{text-align:center;padding:64px 16px;color:var(--mut)}.msg b{display:block;font-size:20px;color:var(--ink);margin-bottom:6px}
@@ -397,7 +397,7 @@ function form(){
   $("fm").innerHTML=`<h3>${esc(tx.det)}</h3><label>${esc(tx.name)}<input id="cn" maxlength="60" autocomplete="name"></label><label>${esc(tx.wph)}<input id="cph" type="tel" inputmode="tel" maxlength="22" autocomplete="tel"></label>`+fields().map(f=>{ const lb=esc(lg==="fr"?f.fr:f.en), id="f_"+f.k, w=f.ifd?' data-ifd="1" hidden':"";
     if(f.t==="sel") return `<label>${lb}<select id="${id}">${f.o.map((o,i)=>`<option value="${i}">${esc(o[lg==="fr"?0:1])}</option>`).join("")}</select></label>`;
     if(f.t==="area") return `<label${w}>${lb}<textarea id="${id}" rows="2" maxlength="300"></textarea></label>`;
-    return `<label${w}>${lb}<input id="${id}" type="${f.t}" ${f.t==="date"?'min="'+today+'"':""} ${f.t==="number"?'min="1" max="99" inputmode="numeric"':'maxlength="120"'}></label>`; }).join("")+`<p class="fe" id="fe" hidden></p>`;
+    return `<label${w}>${lb}<input id="${id}" type="${f.t}" ${f.t==="date"?'min="'+today+'"':""} ${f.t==="number"?'min="1" max="99" inputmode="numeric"':'maxlength="120"'}></label>`; }).join("")+`<p class="fe" id="fe" hidden></p><p class="fh">${esc(hintTx())}</p>`;
   const dl=$("f_dl"); if(dl) dl.onchange=()=>{ document.querySelectorAll("#fm [data-ifd]").forEach(e=>e.hidden=dl.value!=="1"); };
   $("go").firstElementChild.textContent=BOOK.includes(D.biz)?tx.book:tx.send;
 }
