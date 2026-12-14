@@ -2632,7 +2632,7 @@ function receiptLines(x,kind){
   }else{
     out.push(`${t("payment")} (${t(x.method||"cash")}): ${money(x.amount)}`);
   }
-  if(x.note) out.push("",x.note);
+  if(x.note&&!x.onote) out.push("",x.note);
   if(x.cust&&balanceOf(x.cust,x.no)>0.001) out.push("-----",`${kind==="invoice"?t("balance_now"):t("balance_after")}: ${money(Math.max(0,balanceOf(x.cust,x.no)))}`);
   out.push("",sh.footer||t("default_footer"));
   return out;
@@ -2726,7 +2726,7 @@ function docModel0(x,kind){
     by:x.by||"", itemH:sale?W[L()==="fr"?2:3]:lx("Détail","Details"), noq:!sale, rows, tot,
     dueTxt:(inv&&due)?(x.due?fmtDay(x.due):t("due_rcpt")):(due&&x.due?fmtDay(x.due):""), dueLab:inv?lx("Échéance","Payment due"):lx("À payer avant le","Pay by"),
     pay:(inv&&sale&&payLines().length)?payLines():[], noPay:(inv&&sale&&!payLines().length&&!x.void&&owe>0.001),
-    note:x.note||"", foot:sh.footer||t("default_footer")};
+    note:x.onote?"":(x.note||""), foot:sh.footer||t("default_footer")};
 }
 const DOC_CSS=`
 .doc{background:#fff;color:#16203f;border-radius:8px;border-top:4px solid var(--acc);padding:18px 16px 16px;font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-wrap:anywhere;box-shadow:0 1px 3px rgba(12,18,40,.12),0 10px 30px rgba(12,18,40,.08)}
@@ -3188,6 +3188,7 @@ function saveSale(kind){
   if(expOn()) x.lines.forEach(l=>{ const pr=l.pid&&S.products.find(y=>y.id===l.pid); if(!pr||pr.svc) return; const bt=takeBatches(pr,l.q); if(bt.length){ l.bt=bt; const ns=[...new Set(bt.map(b=>b.n).filter(Boolean))]; if(ns.length) l.sn=ns.join(", "); else delete l.sn; const es=bt.map(b=>b.e).filter(Boolean).sort(); if(es.length) l.w=fmtExp(es[0]); else delete l.w; } });
   if(x.method) S.shop.lastMethod=x.method;
   if(d.job){ const jb=(S.jobs||[]).find(z=>z.id===d.job&&!z.gone); if(jb){ x.job=jb.id; jb.sale=x.id; jb.st="prog"; jb.u=Date.now(); } }
+  if(d.order&&d.autoNote&&d.note===d.autoNote) x.onote=1;
   S.txs.push(x); save();
   if(d.order){ try{ ordDone(d.order,"done",x.id); ui.orders=(ui.orders||[]).filter(z=>String(z.id)!==String(d.order)); ui._ordSig=ui.orders.map(z=>z.id).join(","); }catch(_){} }
   ui.draft=null; ui.modal={type:"receipt",id:x.id,kind:kind==="invoice"?"invoice":"receipt"}; ui.view="home"; render(); toast(t("created")); try{ if(!localStorage.getItem("ecrici-tip1")&&x.type==="sale"&&x.paid>0){ localStorage.setItem("ecrici-tip1","1"); setTimeout(()=>toast(lx("Astuce : vérifiez l'argent dans votre application mobile money, pas sur une capture d'écran.","Tip: check the money in your mobile money app, not on a screenshot.")),2500); } }catch(e){}
@@ -3283,7 +3284,7 @@ document.addEventListener("click",e=>{
       const cc=(cn&&S.customers.find(c=>!c.gone&&String(c.name||"").trim().toLowerCase()===cn.toLowerCase()))||(td.length>=8&&S.customers.find(c=>!c.gone&&String(c.phone||"").replace(/\D/g,"").slice(-8)===td));
       if(cc) dr.cust=cc.id; else if(cn||tel){ dr.newCust=true; dr.nc={name:cn,phone:tel}; }
       dr.note=(lx("Commande en ligne","Online order")+(cn?" — "+cn:"")+(o.extra?" — "+String(o.extra).replace(/\s*\n\s*/g,", "):"")).slice(0,200);
-      dr.order=o.id; ui.draft=dr; ui.modal=null; ui.view="sale"; ui.custId=null; render(); window.scrollTo(0,0); break; }
+      dr.order=o.id; dr.autoNote=dr.note; ui.draft=dr; ui.modal=null; ui.view="sale"; ui.custId=null; render(); window.scrollTo(0,0); break; }
     case "order-skip": { ask(lx("Ignorer cette commande ? Elle disparaît de la liste.","Dismiss this order? It will disappear from the list."),lx("Ignorer","Dismiss"),()=>{ ordDone(id,"skipped",""); ui.orders=(ui.orders||[]).filter(z=>String(z.id)!==String(id)); ui._ordSig=ui.orders.map(z=>z.id).join(","); if(ui.orders.length) renderModal(); else { ui.modal=null; render(); } }); break; }
     case "job-goods": ui.modal={type:"jobgoods",id}; renderModal(); break;
     case "jobgoods-save": { const j=(S.jobs||[]).find(z=>z.id===id), er=$("#jg-err"); if(!j){ ui.modal=null; render(); break; }
