@@ -3276,7 +3276,9 @@ document.addEventListener("click",e=>{
     case "order-sale": { const o=(ui.orders||[]).find(z=>String(z.id)===String(id)); if(!o) break; const dr=newDraft();
       dr.lines=(o.lines||[]).map(l=>{ const nm=String(l.n||""), pr=S.products.find(p=>!p.gone&&String(p.name||"").trim().toLowerCase()===nm.trim().toLowerCase()); const pv=+l.p>0?+l.p:(pr&&+pr.price>0?+pr.price:""); return {d:nm,q:String(l.q),p:pv===""?"":String(pv),pid:pr?pr.id:null,auto:false}; });
       if(!dr.lines.length) dr.lines=newDraft().lines;
-      const cn=String(o.cust||"").trim(), cc=cn&&S.customers.find(c=>String(c.name||"").trim().toLowerCase()===cn.toLowerCase()); if(cc) dr.cust=cc.id;
+      const cn=String(o.cust||"").trim(), tm=/^\s*Tel\s*:\s*([+0-9 ()\-.]{7,22})\s*$/m.exec(String(o.extra||"")), tel=tm?tm[1].trim():"", td=tel.replace(/\D/g,"").slice(-8);
+      const cc=(cn&&S.customers.find(c=>!c.gone&&String(c.name||"").trim().toLowerCase()===cn.toLowerCase()))||(td.length>=8&&S.customers.find(c=>!c.gone&&String(c.phone||"").replace(/\D/g,"").slice(-8)===td));
+      if(cc) dr.cust=cc.id; else if(cn||tel){ dr.newCust=true; dr.nc={name:cn,phone:tel}; }
       dr.note=(lx("Commande en ligne","Online order")+(cn?" — "+cn:"")+(o.extra?" — "+String(o.extra).replace(/\s*\n\s*/g,", "):"")).slice(0,200);
       dr.order=o.id; ui.draft=dr; ui.modal=null; ui.view="sale"; ui.custId=null; render(); window.scrollTo(0,0); break; }
     case "order-skip": { ask(lx("Ignorer cette commande ? Elle disparaît de la liste.","Dismiss this order? It will disappear from the list."),lx("Ignorer","Dismiss"),()=>{ ordDone(id,"skipped",""); ui.orders=(ui.orders||[]).filter(z=>String(z.id)!==String(id)); ui._ordSig=ui.orders.map(z=>z.id).join(","); if(ui.orders.length) renderModal(); else { ui.modal=null; render(); } }); break; }
