@@ -1218,11 +1218,11 @@ function viewHome(){
     if(since>=30||(since>=5&&days>=3)||(since>=1&&days>=7)) bn.push(`<div class="banner"><span>${t("backup_banner",since)}</span><button class="btn small primary" data-act="backup-now">${t("backup_now")}</button></div>`);
   }
   try{ const an=window.__ann; if(an&&(an[L()]||an.fr)&&localStorage.getItem("ecrici-ann-seen")!==an.id) bn.unshift(`<div class="banner" style="background:var(--card);border:1px solid var(--line);color:var(--ink)"><span>📣 ${esc(an[L()]||an.fr)}${an.link?` <a href="${esc(an.link)}" target="_blank" rel="noopener">${lx("En savoir plus","Learn more")}</a>`:""}</span><button class="btn small" data-act="ann-off" data-id="${esc(an.id)}">OK</button></div>`); }catch(e){}
-  if(isOwner()&&canInstall()) bn.push(`<div class="banner"><span>${t("inst_txt")}</span><span style="display:flex;gap:6px">${deferredInstall?`<button class="btn small primary" data-act="install-app">${t("inst_btn")}</button>`:""}<button class="btn small" data-act="install-off">${t("inst_later")}</button></span></div>`);
+  if(isOwner()&&canInstall()&&!instOn()) bn.push(`<div class="banner"><span>${t("inst_txt")}</span><span style="display:flex;gap:6px">${deferredInstall?`<button class="btn small primary" data-act="install-app">${t("inst_btn")}</button>`:""}<button class="btn small" data-act="install-off">${t("inst_later")}</button></span></div>`);
   if(!S.customers.length&&!S.txs.length&&!S.products.length) bn.push(`<div class="banner"><span>${t("empty_home")}</span><button class="btn small" data-act="load-examples">${t("load_examples")}</button></div>`);
   const _setup=lnCard(); const _bn=bn.filter(x=>!(/ln-open/.test(_setup)&&/install-off/.test(x)));
   if(_bn.length) h+=_bn[0];
-  h+=_setup+(_setup&&/ln-open/.test(_setup)?"":homeGuide()+riderCard())+ordCard()+pushCard()+availCard()+bcMonthCard()+rentCard()+hotelCard()+memCard()+apptCard()+jobCard()+expiryCard();
+  h+=_setup+(_setup&&/ln-open/.test(_setup)?"":homeGuide()+riderCard())+ordCard()+instCard()+pushCard()+availCard()+bcMonthCard()+rentCard()+hotelCard()+memCard()+apptCard()+jobCard()+expiryCard();
   h+=`<section class="sec"><h2>${t("today")}<span>${new Date().toLocaleDateString(L()==="fr"?"fr-FR":"en-GB",{weekday:"long",day:"numeric",month:"long"})}</span></h2>
     <div class="sum">
       <div class="card"><div class="lbl">${t("sold")}</div><div class="val num">${money(sold)}</div></div>
@@ -1492,6 +1492,11 @@ async function pushOn(){ try{ if(!pushOk()) return false; const c=S.shop.cat||{}
   const ok=await window.__pushSave(c.slug,sub,S.shop.lang||"fr"); if(ok){ try{ localStorage.setItem("ecrici-push","on"); }catch(_){} } return ok; }catch(e){ return false; } }
 function pushSync(){ try{ if(!pushOk()||!isOwner()||!catOn()) return; if(typeof Notification==="undefined"||Notification.permission!=="granted") return; if(ui._pushSynced) return; ui._pushSynced=1; const c=S.shop.cat||{}; if(!c.slug) return;
   navigator.serviceWorker.ready.then(reg=>reg.pushManager.getSubscription()).then(sub=>{ if(sub) window.__pushSave(c.slug,sub,S.shop.lang||"fr"); }).catch(()=>{}); }catch(e){} }
+function instIos(){ try{ return /iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1); }catch(e){ return false; } }
+function instOn(){ try{ return isOwner()&&catOn()&&!!(S.shop.cat||{}).slug; }catch(e){ return false; } }
+function instCard(){ try{ if(!instOn()||!canInstall()) return ""; let sn=0,n=0; try{ sn=+localStorage.getItem("ecrici-inst-snooze")||0; n=+localStorage.getItem("ecrici-inst-n")||0; }catch(_){} if(Date.now()<sn||ui.instNo) return "";
+  const ios=instIos(); const body=ios?lx("Touchez Partager (le carré avec la flèche), puis « Sur l’écran d’accueil », puis Ajouter.","Tap Share (the square with an arrow), then “Add to Home Screen”, then Add."):lx("Ouvrez Ecrici d’un seul geste et recevez les alertes de commande.","Open Ecrici in one tap and get your order alerts.");
+  return `<div class="card" style="display:flex;gap:12px;align-items:center"><div style="font-size:26px" aria-hidden="true">📲</div><div style="flex:1;min-width:0"><b>${lx("Ajoutez Ecrici à votre écran d’accueil","Add Ecrici to your home screen")}</b><div class="note" style="margin:2px 0 8px">${body}</div><div style="display:flex;gap:8px">${deferredInstall?`<button class="btn primary small" data-act="install-app">${lx("Installer","Install")}</button>`:""}<button class="btn small" data-act="inst-later">${n>=2?lx("Non merci","No thanks"):lx("Plus tard","Later")}</button></div></div></div>`; }catch(e){ return ""; } }
 function pushCard(){ try{ if(!pushOk()||!isOwner()||!catOn()||!(S.shop.cat||{}).slug) return ""; if(Notification.permission==="granted"||Notification.permission==="denied") return ""; let d=0; try{ d=+localStorage.getItem("ecrici-push-snooze")||0; }catch(_){} if(Date.now()<d||ui.pushNo) return "";
   return `<div class="card" style="display:flex;gap:12px;align-items:center"><div style="font-size:26px" aria-hidden="true">🔔</div><div style="flex:1;min-width:0"><b>${lx("Être alerté des commandes","Get alerts for new orders")}</b><div class="note" style="margin:2px 0 8px">${lx("Votre téléphone sonne dès qu’un client commande, même si l’application est fermée.","Your phone rings as soon as a customer orders, even when the app is closed.")}</div><div style="display:flex;gap:8px"><button class="btn primary small" data-act="push-on">${lx("Activer","Turn on")}</button><button class="btn small" data-act="push-no">${lx("Plus tard","Not now")}</button></div></div></div>`; }catch(e){ return ""; } }
 function ordCard(){
@@ -3264,6 +3269,7 @@ document.addEventListener("click",e=>{
     case "job-start": { const j=(S.jobs||[]).find(z=>z.id===id); if(j){ j.st="prog"; j.u=Date.now(); save(); render(); } break; }
     case "job-cost": ui.modal={type:"jobcost",id}; renderModal(); break;
     case "push-on": { pushOn().then(ok=>{ if(!ok&&Notification.permission==="denied") ui.pushNo=1; render(); if(ok) toast(lx("Alertes activées ✓","Alerts on ✓")); }); break; }
+      case "inst-later": { ui.instNo=1; try{ const n=(+localStorage.getItem("ecrici-inst-n")||0)+1; localStorage.setItem("ecrici-inst-n",String(n)); if(n>=3) localStorage.setItem("ecrici-install-off","1"); else localStorage.setItem("ecrici-inst-snooze",String(Date.now()+3*864e5)); }catch(_){} render(); break; }
       case "push-no": { ui.pushNo=1; try{ localStorage.setItem("ecrici-push-snooze",String(Date.now()+3*864e5)); }catch(_){} render(); break; }
       case "orders-open": ui.modal={type:"orders"}; renderModal(); ordPoll(true); break;
     case "order-sale": { const o=(ui.orders||[]).find(z=>String(z.id)===String(id)); if(!o) break; const dr=newDraft();
