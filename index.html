@@ -241,6 +241,7 @@ input[type=number]{font-family:var(--font-mono)}
 .chk{display:flex;gap:10px;align-items:center;font-size:.95rem}.chk input{width:20px;height:20px}
 .msg{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.92rem}
 a.btn{text-decoration:none;display:inline-flex;align-items:center;color:inherit}
+.ordb{margin-top:10px;display:flex;flex-direction:column;gap:8px}.ordb .btn{width:100%;min-height:46px;text-align:center;justify-content:center;display:flex;align-items:center;text-decoration:none}.ordb2{display:flex;gap:8px}.ordb2 .btn{flex:1;min-width:0}
 .askv{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:20px;z-index:90}.askb{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:20px;max-width:340px;width:100%;box-shadow:0 12px 40px rgba(0,0,0,.35)}.askb p{margin:0 0 18px;font-size:1.02rem;line-height:1.4}.askx{display:flex;gap:10px;justify-content:flex-end}.askx .btn{min-height:44px}
 .phn{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:0 8px 28px rgba(0,0,0,.22);padding:10px 12px;border-radius:14px;font-size:.88rem;line-height:1.35;z-index:31;width:max-content;max-width:min(92vw,380px);display:flex;align-items:center;gap:10px}.phn[hidden]{display:none}.phn span{flex:1}.phn .btn{min-height:38px;padding:6px 12px;font-size:.85rem}.phn .phq{border:0;background:transparent;color:var(--muted,inherit);font-size:1.3rem;line-height:1;padding:4px 8px;min-height:38px;cursor:pointer}
 @media(min-width:900px){.phn{bottom:28px;left:calc(50% + 116px)}}
@@ -1473,7 +1474,7 @@ function ordPoll(force){ try{ if(!window.__ordersGet||!isOwner()||!catOn()) retu
 function ordWa(o){ try{ const m=/^\s*Tel\s*:\s*([+0-9 ()\-.]{7,22})\s*$/m.exec(String(o.extra||"")); if(!m) return ""; const ph=intlPhone(m[1]); if(!ph||String(ph).length<8) return "";
   const nm=String(o.cust||"").trim(), ls=(o.lines||[]).map(x=>"• "+x.q+" × "+x.n).join("\n");
   const msg=lx("Bonjour"+(nm?" "+nm:"")+", merci pour votre commande chez "+S.shop.name+" ✅\n"+ls+(+o.total>0?"\nTotal : "+money(+o.total):"")+"\nNous la préparons.","Hello"+(nm?" "+nm:"")+", thank you for your order at "+S.shop.name+" ✅\n"+ls+(+o.total>0?"\nTotal: "+money(+o.total):"")+"\nWe are preparing it.");
-  return `<a class="btn small" href="https://wa.me/${ph}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">${lx("Confirmer au client","Confirm to customer")}</a>`; }catch(e){ return ""; } }
+  return `<a class="btn" href="https://wa.me/${ph}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">${lx("Confirmer au client","Confirm to customer")}</a>`; }catch(e){ return ""; } }
 function ordAgo(iso){ const m=Math.max(0,Math.round((Date.now()-new Date(iso).getTime())/60000)); if(m<2) return lx("à l'instant","just now"); if(m<60) return lx("il y a "+m+" min",""+m+" min ago"); const h=Math.round(m/60); if(h<48) return lx("il y a "+h+" h","" +h+" h ago"); const d=Math.round(h/24); return lx("il y a "+d+" j",d+" days ago"); }
 function ordCard(){
   const l=(ui.orders||[]); if(!l.length||!isOwner()||!catOn()) return "";
@@ -3001,7 +3002,7 @@ function _renderModal(){
         <div style="margin:6px 0;white-space:pre-wrap;word-break:break-word">${(o.lines||[]).map(x=>"• "+esc(String(x.q))+" × "+esc(x.n)+(+x.p>0?" ("+money(x.q*x.p)+")":"")).join("<br>")}</div>
         ${+o.total>0?`<div><b>${lx("Total : ","Total: ")}${money(+o.total)}</b></div>`:""}
         ${o.extra?`<div class="note" style="white-space:pre-wrap;word-break:break-word;margin-top:4px">${esc(o.extra)}</div>`:""}
-        <div class="actions" style="margin-top:8px">${ordWa(o)}<button class="btn primary small" data-act="order-sale" data-id="${esc(o.id)}">${lx("Enregistrer la vente","Record the sale")}</button><button class="btn small" data-act="order-skip" data-id="${esc(o.id)}">${lx("Ignorer","Dismiss")}</button></div></div>`).join(""):`<p class="note">${lx("Aucune commande en attente.","No orders waiting.")}</p>`}
+        <div class="ordb"><button class="btn primary" data-act="order-sale" data-id="${esc(o.id)}">${lx("Enregistrer la vente","Record the sale")}</button><div class="ordb2">${ordWa(o)}<button class="btn" data-act="order-skip" data-id="${esc(o.id)}">${lx("Ignorer","Dismiss")}</button></div></div></div>`).join(""):`<p class="note">${lx("Aucune commande en attente.","No orders waiting.")}</p>`}
       <div class="actions"><button class="btn" data-act="close-modal">${lx("Fermer","Close")}</button></div></div>`;
   }else if(m.type==="jobgoods"){
     const j=(S.jobs||[]).find(z=>z.id===m.id);
