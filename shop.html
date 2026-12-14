@@ -17,7 +17,7 @@ a{color:inherit}button{font:inherit;color:inherit}svg{width:18px;height:18px;fle
 .w{max-width:1000px;margin:0 auto;padding:0 16px}
 #hd{height:148px;background-color:var(--hd,#0E1A4F);background-image:linear-gradient(135deg,var(--hd,#0E1A4F),#0E1A4F);background-size:cover;background-position:center;position:relative}
 #hd .w{display:flex;justify-content:space-between;padding-top:12px}
-.back,.sh{display:inline-flex;align-items:center;gap:6px;background:rgba(10,15,44,.45);color:#fff;border:1px solid rgba(255,255,255,.28);border-radius:99px;padding:7px 13px;font-size:13px;font-weight:650;text-decoration:none;cursor:pointer;backdrop-filter:blur(6px);min-height:36px}
+.back[hidden]{display:none}.hl{display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap}.hl .back{white-space:nowrap}.back,.sh{display:inline-flex;align-items:center;gap:6px;background:rgba(10,15,44,.45);color:#fff;border:1px solid rgba(255,255,255,.28);border-radius:99px;padding:7px 13px;font-size:13px;font-weight:650;text-decoration:none;cursor:pointer;backdrop-filter:blur(6px);min-height:36px}
 .sh[hidden]{display:none}.hr{display:flex;gap:8px}
 .id{margin-top:-38px;position:relative}
 .lgw{width:80px;height:80px;border-radius:22px;border:4px solid var(--bg);overflow:hidden;background:var(--card);box-shadow:var(--sh)}
@@ -130,7 +130,7 @@ h2{font-size:18px;letter-spacing:-.3px;margin:18px 0 4px}
 </style>
 </head>
 <body>
-<header id="hd"><div class="w"><a class="back" href="/market.html">‹ Market</a><span class="hr"><span class="lgs2" id="lgb" role="group"></span><button class="sh" id="sh" type="button" hidden></button></span></div></header>
+<header id="hd"><div class="w"><span class="hl"><a class="back" href="/market.html">‹ Market</a><a class="back" id="mylg" href="/" hidden></a></span><span class="hr"><span class="lgs2" id="lgb" role="group"></span><button class="sh" id="sh" type="button" hidden></button></span></div></header>
 <section class="w id"><div class="lgw" id="lgw"><img class="lg" id="lgo" alt="" hidden><div class="lgi" id="lgi" hidden></div></div><h1 id="nm">&nbsp;</h1><p class="tag" id="tg" hidden></p><div class="qa" id="qa" hidden></div><div class="so" id="so" hidden></div><div class="chp" id="chp"></div></section>
 <main class="w" id="m"><div class="pg"><div class="sk" style="aspect-ratio:3/4"></div><div class="sk" style="aspect-ratio:3/4"></div></div></main>
 <script src="/config.js"></script>
@@ -338,7 +338,7 @@ function svSetup(){ document.body.classList.add("svm"); const f=$("fm"); if(f) f
   pfRender(); }
 function draw(){
   SVM=SVB.includes(D.biz); _pg=null; document.body.classList.toggle("svm",SVM);
-  document.title=D.name; $("nm").textContent=nice(D.name); $("sh").textContent="↗ "+tx.share; $("sh").hidden=false; $("sh").onclick=share;
+  document.title=D.name; $("nm").textContent=nice(D.name); $("sh").textContent="↗ "+tx.share; $("sh").hidden=false; $("sh").onclick=share; try{ const ml=$("mylg"); if(ml&&isOwn()){ ml.textContent=(dl==="fr"?"← Mon espace":"← My ledger"); ml.hidden=false; } }catch(e){ console.error("mylg",e.message); }
   if(/^#[0-9a-f]{6}$/i.test(D.col||"")){ document.documentElement.style.setProperty("--hd",D.col); document.querySelector('meta[name=theme-color]').content=D.col; }
   if(okU(D.cover)) $("hd").style.backgroundImage="linear-gradient(180deg,rgba(10,15,44,.72) 0,rgba(10,15,44,0) 96px),linear-gradient(rgba(10,15,44,.25),rgba(10,15,44,.55)),url('"+encodeURI(D.cover).replace(/'/g,"%27")+"')";
   if(okU(D.logo)){ $("lgo").onerror=function(){ this.hidden=true; this.style.display="none"; $("lgi").textContent=(D.name||"?").trim().slice(0,2).toUpperCase(); $("lgi").hidden=false; }; $("lgo").src=D.logo; $("lgo").hidden=false; } else { $("lgi").textContent=(D.name||"?").trim().slice(0,2).toUpperCase(); $("lgi").hidden=false; }
