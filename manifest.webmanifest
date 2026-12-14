@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "Ecrici: business ledger",
+  "name": "Ecrici",
   "short_name": "Ecrici",
-  "description": "Sales, credit, stock and PDF receipts for your business. Works offline. Ventes, crédits, stock et reçus pour votre activité.",
+  "description": "Your shop, sales and orders in one app. Votre boutique, vos ventes et vos commandes dans une seule application.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -37,18 +37,39 @@
   ],
   "screenshots": [
     {
-      "src": "shot-sale.png",
-      "sizes": "780x1688",
-      "type": "image/png",
-      "form_factor": "narrow",
-      "label": "New sale"
-    },
-    {
       "src": "shot-home.png",
       "sizes": "780x1688",
       "type": "image/png",
       "form_factor": "narrow",
-      "label": "Home"
+      "label": "Your sales and who owes you"
+    },
+    {
+      "src": "shot-orders.png",
+      "sizes": "780x1688",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Online orders, one tap"
+    },
+    {
+      "src": "shot-shop.png",
+      "sizes": "780x1688",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Your own online shop"
+    },
+    {
+      "src": "shot-market.png",
+      "sizes": "780x1688",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Found on the Ecrici Market"
+    },
+    {
+      "src": "shot-products.png",
+      "sizes": "780x1688",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Popular products near you"
     }
   ]
 }
