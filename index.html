@@ -241,6 +241,7 @@ input[type=number]{font-family:var(--font-mono)}
 .chk{display:flex;gap:10px;align-items:center;font-size:.95rem}.chk input{width:20px;height:20px}
 .msg{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.92rem}
 a.btn{text-decoration:none;display:inline-flex;align-items:center;color:inherit}
+.askv{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:20px;z-index:90}.askb{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:20px;max-width:340px;width:100%;box-shadow:0 12px 40px rgba(0,0,0,.35)}.askb p{margin:0 0 18px;font-size:1.02rem;line-height:1.4}.askx{display:flex;gap:10px;justify-content:flex-end}.askx .btn{min-height:44px}
 .phn{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:0 8px 28px rgba(0,0,0,.22);padding:10px 12px;border-radius:14px;font-size:.88rem;line-height:1.35;z-index:31;width:max-content;max-width:min(92vw,380px);display:flex;align-items:center;gap:10px}.phn[hidden]{display:none}.phn span{flex:1}.phn .btn{min-height:38px;padding:6px 12px;font-size:.85rem}.phn .phq{border:0;background:transparent;color:var(--muted,inherit);font-size:1.3rem;line-height:1;padding:4px 8px;min-height:38px;cursor:pointer}
 @media(min-width:900px){.phn{bottom:28px;left:calc(50% + 116px)}}
 .toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:9px 16px;border-radius:14px;font-size:.88rem;line-height:1.35;text-align:center;z-index:30;width:max-content;max-width:min(92vw,360px)}
@@ -1458,6 +1459,10 @@ const jobCosts=j=>(S.expenses||[]).filter(e=>e.job===j.id).reduce((a,e)=>a+e.amo
 const AVH=4*3600*1000;
 const avTr=c=>trSel(c).some(k=>k==="courier"||k==="shopper");
 /* ---- online orders from the public shop page: "awaiting payment" ---- */
+function ask(msg,okLabel,fn){ try{ const old=document.getElementById("askv"); if(old) old.remove(); const v=document.createElement("div"); v.id="askv"; v.className="askv"; v.setAttribute("role","alertdialog"); v.setAttribute("aria-modal","true");
+  v.innerHTML=`<div class="askb"><p>${esc(msg)}</p><div class="askx"><button class="btn" data-k="n">${lx("Retour","Back")}</button><button class="btn primary" data-k="y">${esc(okLabel||lx("Confirmer","Confirm"))}</button></div></div>`;
+  v.addEventListener("click",e=>{ const bt=e.target.closest("button[data-k]"); if(bt||e.target===v){ v.remove(); if(bt&&bt.dataset.k==="y"){ try{ fn(); }catch(_){} } } });
+  document.body.appendChild(v); const nb=v.querySelector('[data-k="n"]'); if(nb) nb.focus(); }catch(e){ if(confirm(msg)) fn(); } }
 function ordQ(){ try{ const q=JSON.parse(localStorage.getItem("ecrici-ord-q")||"[]"); return Array.isArray(q)?q:[]; }catch(e){ return []; } }
 function ordQs(q){ try{ localStorage.setItem("ecrici-ord-q",JSON.stringify(q.slice(-30))); }catch(e){} }
 function ordDone(id,st,sale){ try{ if(!window.__orderSet) return; Promise.resolve(window.__orderSet(id,st,sale)).then(ok=>{ if(!ok){ const q=ordQ(); if(!q.some(z=>z.id===id)){ q.push({id,st,sale:sale||""}); ordQs(q); } } }).catch(()=>{ const q=ordQ(); q.push({id,st,sale:sale||""}); ordQs(q); }); }catch(e){} }
@@ -1465,6 +1470,10 @@ function ordPoll(force){ try{ if(!window.__ordersGet||!isOwner()||!catOn()) retu
   const fl=ordQ(); if(fl.length){ ordQs([]); fl.forEach(z=>ordDone(z.id,z.st,z.sale)); }
   window.__ordersGet().then(r=>{ if(!Array.isArray(r)) return; const skip=ordQ().map(z=>z.id); const mine=r.filter(o=>o.slug===c.slug&&!skip.includes(o.id)); const sig=mine.map(o=>o.id).join(","); const ch=sig!==ui._ordSig; ui._ordSig=sig; ui.orders=mine;
     if(ch){ if(ui.modal&&ui.modal.type==="orders") renderModal(); else if(!ui.modal&&ui.view==="home") render(); } }).catch(()=>{}); }catch(e){} }
+function ordWa(o){ try{ const m=/^\s*Tel\s*:\s*([+0-9 ()\-.]{7,22})\s*$/m.exec(String(o.extra||"")); if(!m) return ""; const ph=intlPhone(m[1]); if(!ph||String(ph).length<8) return "";
+  const nm=String(o.cust||"").trim(), ls=(o.lines||[]).map(x=>"• "+x.q+" × "+x.n).join("\n");
+  const msg=lx("Bonjour"+(nm?" "+nm:"")+", merci pour votre commande chez "+S.shop.name+" ✅\n"+ls+(+o.total>0?"\nTotal : "+money(+o.total):"")+"\nNous la préparons.","Hello"+(nm?" "+nm:"")+", thank you for your order at "+S.shop.name+" ✅\n"+ls+(+o.total>0?"\nTotal: "+money(+o.total):"")+"\nWe are preparing it.");
+  return `<a class="btn small" href="https://wa.me/${ph}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">${lx("Confirmer au client","Confirm to customer")}</a>`; }catch(e){ return ""; } }
 function ordAgo(iso){ const m=Math.max(0,Math.round((Date.now()-new Date(iso).getTime())/60000)); if(m<2) return lx("à l'instant","just now"); if(m<60) return lx("il y a "+m+" min",""+m+" min ago"); const h=Math.round(m/60); if(h<48) return lx("il y a "+h+" h","" +h+" h ago"); const d=Math.round(h/24); return lx("il y a "+d+" j",d+" days ago"); }
 function ordCard(){
   const l=(ui.orders||[]); if(!l.length||!isOwner()||!catOn()) return "";
@@ -2992,7 +3001,7 @@ function _renderModal(){
         <div style="margin:6px 0;white-space:pre-wrap;word-break:break-word">${(o.lines||[]).map(x=>"• "+esc(String(x.q))+" × "+esc(x.n)+(+x.p>0?" ("+money(x.q*x.p)+")":"")).join("<br>")}</div>
         ${+o.total>0?`<div><b>${lx("Total : ","Total: ")}${money(+o.total)}</b></div>`:""}
         ${o.extra?`<div class="note" style="white-space:pre-wrap;word-break:break-word;margin-top:4px">${esc(o.extra)}</div>`:""}
-        <div class="actions" style="margin-top:8px"><button class="btn primary small" data-act="order-sale" data-id="${esc(o.id)}">${lx("Enregistrer la vente","Record the sale")}</button><button class="btn small" data-act="order-skip" data-id="${esc(o.id)}">${lx("Ignorer","Dismiss")}</button></div></div>`).join(""):`<p class="note">${lx("Aucune commande en attente.","No orders waiting.")}</p>`}
+        <div class="actions" style="margin-top:8px">${ordWa(o)}<button class="btn primary small" data-act="order-sale" data-id="${esc(o.id)}">${lx("Enregistrer la vente","Record the sale")}</button><button class="btn small" data-act="order-skip" data-id="${esc(o.id)}">${lx("Ignorer","Dismiss")}</button></div></div>`).join(""):`<p class="note">${lx("Aucune commande en attente.","No orders waiting.")}</p>`}
       <div class="actions"><button class="btn" data-act="close-modal">${lx("Fermer","Close")}</button></div></div>`;
   }else if(m.type==="jobgoods"){
     const j=(S.jobs||[]).find(z=>z.id===m.id);
@@ -3215,8 +3224,8 @@ document.addEventListener("click",e=>{
     case "copy-statement": { const c=custById(id); if(c) copyText(statementText(c)); break; }
     case "add-expense": ui.modal={type:"expense"}; renderModal(); break;
     case "save-expense": saveExpense(); break;
-    case "stop-rule": if(confirm(t("exp_stop_q"))){ S.expRules=(S.expRules||[]).filter(r=>r.id!==id); save(); render(); } break;
-    case "del-expense": if(confirm(t("exp_del_q"))){ S.expenses=(S.expenses||[]).filter(e=>e.id!==id); save(); render(); } break;
+    case "stop-rule": ask(t("exp_stop_q"),lx("Arrêter","Stop"),()=>{ S.expRules=(S.expRules||[]).filter(r=>r.id!==id); save(); render(); }); break;
+    case "del-expense": ask(t("exp_del_q"),lx("Supprimer","Delete"),()=>{ S.expenses=(S.expenses||[]).filter(e=>e.id!==id); save(); render(); }); break;
     case "open-cust": ui.custId=id; render(); window.scrollTo(0,0); break;
     case "back-cust": ui.custId=null; render(); break;
     case "add-cust": ui.modal={type:"newcust"}; renderModal(); break;
@@ -3242,7 +3251,7 @@ document.addEventListener("click",e=>{
       const cn=String(o.cust||"").trim(), cc=cn&&S.customers.find(c=>String(c.name||"").trim().toLowerCase()===cn.toLowerCase()); if(cc) dr.cust=cc.id;
       dr.note=(lx("Commande en ligne","Online order")+(cn?" — "+cn:"")+(o.extra?" — "+String(o.extra).replace(/\s*\n\s*/g,", "):"")).slice(0,200);
       dr.order=o.id; ui.draft=dr; ui.modal=null; ui.view="sale"; ui.custId=null; render(); window.scrollTo(0,0); break; }
-    case "order-skip": { if(!confirm(lx("Ignorer cette commande ? Elle disparaît de la liste.","Dismiss this order? It will disappear from the list."))) break; ordDone(id,"skipped",""); ui.orders=(ui.orders||[]).filter(z=>String(z.id)!==String(id)); ui._ordSig=ui.orders.map(z=>z.id).join(","); if(ui.orders.length) renderModal(); else { ui.modal=null; render(); } break; }
+    case "order-skip": { ask(lx("Ignorer cette commande ? Elle disparaît de la liste.","Dismiss this order? It will disappear from the list."),lx("Ignorer","Dismiss"),()=>{ ordDone(id,"skipped",""); ui.orders=(ui.orders||[]).filter(z=>String(z.id)!==String(id)); ui._ordSig=ui.orders.map(z=>z.id).join(","); if(ui.orders.length) renderModal(); else { ui.modal=null; render(); } }); break; }
     case "job-goods": ui.modal={type:"jobgoods",id}; renderModal(); break;
     case "jobgoods-save": { const j=(S.jobs||[]).find(z=>z.id===id), er=$("#jg-err"); if(!j){ ui.modal=null; render(); break; }
       const r=parseAmt($("#jg-r").value)||0, sp=parseAmt($("#jg-s").value)||0; if(r<0||sp<0){ er.textContent=t("err_exp"); break; }
@@ -3252,7 +3261,7 @@ document.addEventListener("click",e=>{
       if(!lab||!(amt>0)){ er.textContent=t("err_exp"); break; }
       (S.expenses=S.expenses||[]).push({id:uid(),date:new Date().toISOString(),amount:amt,label:(j.title+" - "+lab).slice(0,100),job:j.id}); j.u=Date.now(); save(); ui.modal=null; render(); toast(t("created")); break; }
     case "job-done": { const j=(S.jobs||[]).find(z=>z.id===id); if(!j) break; ui.draft=newDraft(j.cust); ui.draft.lines=[{d:j.title,q:"1",p:(+j.price>0?String(j.price):""),pid:null,auto:false}]; ui.draft.job=j.id; ui.view="sale"; ui.custId=null; render(); window.scrollTo(0,0); break; }
-    case "job-del": { const j=(S.jobs||[]).find(z=>z.id===id); if(j&&confirm(lx("Supprimer ce chantier ? Les coûts déjà notés restent dans vos dépenses.","Delete this job? Costs already recorded stay in your expenses."))){ j.gone=true; j.u=Date.now(); save(); render(); } break; }
+    case "job-del": { const j=(S.jobs||[]).find(z=>z.id===id); if(j) ask(lx("Supprimer ce chantier ? Les coûts déjà notés restent dans vos dépenses.","Delete this job? Costs already recorded stay in your expenses."),lx("Supprimer","Delete"),()=>{ j.gone=true; j.u=Date.now(); save(); render(); }); break; }
     case "appt-new": ui.modal={type:"appt"}; renderModal(); break;
     case "appt-save": { const er=$("#ap-err"); let cid=$("#ap-cust").value, nm=$("#ap-name").value.trim(), ph=$("#ap-phone").value.trim(), dt=$("#ap-date").value;
       if(!cid&&!nm){ er.textContent=lx("Choisissez un client ou écrivez son nom.","Choose a client or type their name."); break; }
@@ -3263,7 +3272,7 @@ document.addEventListener("click",e=>{
       if(!cid){ const c={id:uid(),name:nm,phone:ph,created:new Date().toISOString()}; S.customers.push(c); cid=c.id; }
       (S.appts=S.appts||[]).push({id:uid(),cust:cid,date:dt,time:$("#ap-time").value||"",what:$("#ap-what").value.trim(),created:new Date().toISOString()}); save(); ui.modal=null; render(); toast(t("saved")||"Saved"); break; }
     case "appt-done": { const a=(S.appts||[]).find(z=>z.id===id); if(a){ a.done=true; save(); ui.draft=newDraft(a.cust); ui.view="sale"; ui.custId=null; render(); window.scrollTo(0,0); } break; }
-    case "appt-del": if(confirm(lx("Annuler ce rendez-vous ?","Cancel this appointment?"))){ const a=(S.appts||[]).find(z=>z.id===id); if(a){ a.gone=true; save(); render(); } } break;
+    case "appt-del": ask(lx("Annuler ce rendez-vous ?","Cancel this appointment?"),lx("Annuler le rendez-vous","Cancel it"),()=>{ const a=(S.appts||[]).find(z=>z.id===id); if(a){ a.gone=true; save(); render(); } }); break;
     case "appt-wa": { const a=(S.appts||[]).find(z=>z.id===id), c=a&&a.cust&&custById(a.cust); if(a&&c&&c.phone) { window.open("https://wa.me/"+intlPhone(c.phone)+"?text="+encodeURIComponent(apptMsg(a)),"_blank","noopener"); a.reminded=true; save(); if(ui.modal&&ui.modal.type==="apptremind") renderModal(); else render(); } break; }
     case "guests-open": ui.modal={type:"guests"}; renderModal(); break;
     case "slip-open": ui.modal={type:"slip",id,i:+el.dataset.i}; renderModal(); break;
