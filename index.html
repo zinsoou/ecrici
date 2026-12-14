@@ -529,7 +529,7 @@ const T = {
     store_acct:"Enregistré dans votre compte",store_dev:"Enregistré sur cet appareil seulement",
     created:"Reçu créé",pay_saved:"Paiement enregistré",cust_saved:"Client ajouté",examples_gone:"Exemples effacés",
     default_footer:"Merci de votre confiance !",goods:"Marchandises",
-    wa_note:"Le lien WhatsApp ouvre la conversation avec le numéro du client.",
+    wa_note:"Envoie le reçu en PDF. Dans WhatsApp, choisissez la conversation du client.",
     walk:"Client de passage",unpaid_sales:"Ventes non soldées",
     appearance:"Apparence",th_auto:"Auto (comme le téléphone)",th_light:"Clair",th_dark:"Sombre",
     country_note:"Changer de pays change seulement le symbole de la monnaie. Les montants déjà saisis ne sont pas convertis.",
@@ -603,7 +603,7 @@ const T = {
     store_acct:"Saved to your account",store_dev:"Saved on this device only",
     created:"Receipt created",pay_saved:"Payment saved",cust_saved:"Customer added",examples_gone:"Examples cleared",
     default_footer:"Thank you for your business!",goods:"Goods",
-    wa_note:"The WhatsApp link opens a chat with the customer's number.",
+    wa_note:"Sends the receipt as a PDF. In WhatsApp, pick the customer's chat.",
     walk:"Walk-in customer",unpaid_sales:"Unpaid sales",
     appearance:"Appearance",th_auto:"Auto (like the phone)",th_light:"Light",th_dark:"Dark",
     country_note:"Changing the country only changes the currency symbol. Amounts already entered are not converted.",
@@ -2863,16 +2863,19 @@ function docPdfBuild(m,W,HP,fit){
 }
 /* short documents: one compact A5-width page fitted to the content; long ones (or fmt "a4"): standard A4 pages */
 function docPdf(m,fmt){ if(fmt!=="a4"){ const r=docPdfBuild(m,419.53,595.28,true); if(r.blob) return r.blob; } return docPdfBuild(m,595.28,841.89,false).blob; }
-async function receiptPdf(id,share,fmt){
+async function receiptPdf(id,share,fmt,opt){
   const x=S.txs.find(y=>y.id===id); if(!x) return; const k=ui.modal&&ui.modal.kind;
   const kind=(k==="invoice"&&x.type==="sale")?"invoice":"receipt";
   const name=docFile(x,kind,"pdf");
   let blob; try{ blob=docPdf(docModel(x,kind),fmt); }catch(e){ try{ logErr("pdf",e); }catch(_){} toast(lx("Impossible de créer le PDF.","Could not create the PDF.")); return; }
   const file=new File([blob],name,{type:"application/pdf"});
   if(share&&navigator.canShare&&navigator.canShare({files:[file]})){
-    try{ await navigator.share({files:[file],title:name}); return; }catch(e){ if(e&&e.name==="AbortError") return; }
+    const cap=opt?(kind==="invoice"?lx("Facture de ","Invoice from "):lx("Reçu de ","Receipt from "))+(S.shop.name||"Ecrici"):"";
+    try{ await navigator.share(opt?{files:[file],title:name,text:cap}:{files:[file],title:name}); return; }catch(e){ if(e&&e.name==="AbortError") return; }
   }
-  browserDownload(name,blob); toast(t("pdf_saved"));
+  browserDownload(name,blob);
+  if(opt&&opt.wa){ toast(lx("PDF enregistré. Joignez-le dans WhatsApp.","PDF saved. Attach it in WhatsApp.")); setTimeout(()=>{ try{ window.open(opt.wa,"_blank","noopener"); }catch(_){} },900); }
+  else toast(t("pdf_saved"));
 }
 function printDoc(id){
   const x=S.txs.find(y=>y.id===id); if(!x) return; const k=ui.modal&&ui.modal.kind, kind=(k==="invoice"&&x.type==="sale")?"invoice":"receipt";
@@ -2926,9 +2929,9 @@ function _renderModal(){
         ${x.type==="sale"?`<div class="seg" role="group"><button class="pill" data-act="set-doc" data-k="receipt" ${kind==="receipt"?'aria-pressed="true"':""}>${t("receipt")}</button><button class="pill" data-act="set-doc" data-k="invoice" ${kind==="invoice"?'aria-pressed="true"':""}>${t("invoice")}</button></div>`:`<b class="rv-t">${esc(dm.title)}</b>`}<span class="rv-sp"></span></div>
       <div class="rv-body" tabindex="-1">${docHtml(dm)}<p class="note rv-n">${t("wa_note")}</p></div>
       <div class="rv-foot"><div class="in">
-        ${more?`<div class="rv-more"><a class="btn" href="${sms}">${t("sms")}</a><button class="btn" data-act="copy-receipt" data-id="${x.id}">${t("copy")}</button>${dvOk(x)?`<button class="btn" data-act="dv-open" data-id="${x.id}">🛵 ${x.ds?dvSt()[x.ds]:lx("Livraison","Delivery")}</button>`:""}${(!x.void&&canCancel(x))?`<button class="btn danger" data-act="ask-cancel" data-id="${x.id}">${t("cancel_entry")}</button>`:""}</div>`:""}
-        <a class="btn primary wa" href="${wa}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 2.5A9.5 9.5 0 0 0 3.9 16.9L2.6 21.4l4.6-1.2A9.5 9.5 0 1 0 12 2.5zm0 2a7.500 7.500 0 1 1-3.900 13.900l-.3-.2-2.200.6.600-2.100-.2-.3A7.500 7.500 0 0 1 12 4.500z"/></svg>${lx("Envoyer sur WhatsApp","Send on WhatsApp")}</a>
-        <div class="rv-row"><button class="btn" data-act="pdf-share" data-id="${x.id}">PDF</button>${window.print?`<button class="btn" data-act="doc-print" data-id="${x.id}">${lx("Imprimer","Print")}</button>`:""}<button class="btn" data-act="rv-more" aria-expanded="${more}">${lx("Plus","More")} ${more?"▾":"▴"}</button></div>
+        ${more?`<div class="rv-more"><a class="btn" href="${wa}" target="_blank" rel="noopener">${lx("WhatsApp en texte","WhatsApp as text")}</a><a class="btn" href="${sms}">${t("sms")}</a><button class="btn" data-act="copy-receipt" data-id="${x.id}">${t("copy")}</button>${dvOk(x)?`<button class="btn" data-act="dv-open" data-id="${x.id}">🛵 ${x.ds?dvSt()[x.ds]:lx("Livraison","Delivery")}</button>`:""}${(!x.void&&canCancel(x))?`<button class="btn danger" data-act="ask-cancel" data-id="${x.id}">${t("cancel_entry")}</button>`:""}</div>`:""}
+        <button class="btn primary wa" data-act="wa-pdf" data-id="${x.id}" data-wa="${esc(wa)}"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 2.5A9.5 9.5 0 0 0 3.9 16.9L2.6 21.4l4.6-1.2A9.5 9.5 0 1 0 12 2.5zm0 2a7.500 7.500 0 1 1-3.900 13.900l-.3-.2-2.200.6.600-2.100-.2-.3A7.500 7.500 0 0 1 12 4.500z"/></svg>${lx("Envoyer sur WhatsApp","Send on WhatsApp")}</button>
+        <div class="rv-row"><button class="btn" data-act="pdf-save" data-id="${x.id}">PDF</button>${window.print?`<button class="btn" data-act="doc-print" data-id="${x.id}">${lx("Imprimer","Print")}</button>`:""}<button class="btn" data-act="rv-more" aria-expanded="${more}">${lx("Plus","More")} ${more?"▾":"▴"}</button></div>
       </div></div></div>`;
     const nb=layer.querySelector(".rv-body"); if(nb&&keep) nb.scrollTop=keep;
     _after(); return;
@@ -3348,6 +3351,8 @@ document.addEventListener("click",e=>{
     case "toggle-doc": ui.modal.kind=ui.modal.kind==="invoice"?"receipt":"invoice"; renderModal(); break;
     case "set-accent": { const c=el.dataset.c; if(ACCENTS.includes(c)){ S.shop.accent=c; save(); document.querySelectorAll("[data-act=set-accent]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.c===c))); } break; }
     case "pdf-share": receiptPdf(id,true); break;
+    case "pdf-save": receiptPdf(id,false); break;
+    case "wa-pdf": receiptPdf(id,true,undefined,{wa:el.dataset.wa||""}); break;
     case "pdf-a4": receiptPdf(id,true,"a4"); break;
     case "doc-print": printDoc(id); break;
     case "rv-more": ui.modal.more=!ui.modal.more; renderModal(); break;
