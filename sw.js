@@ -1,5 +1,5 @@
 /* Offline cache. Bump VERSION whenever you upload a new index.html. */
-const VERSION = "ecrici-v261";
+const VERSION = "ecrici-v264";
 const FILES = ["./", "index.html", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png", "config.js", "hosted.js", "privacy.html", "terms.html", "qr.js"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(VERSION).then(c => Promise.all(FILES.map(f => c.add(new Request(f,{cache:'reload'})).catch(() => {})))).then(() => self.skipWaiting()));
@@ -19,4 +19,16 @@ self.addEventListener("fetch", e => {
   }
   e.respondWith(fetch(req,{cache:'no-cache'}).then(r => { const cp = r.clone(); caches.open(VERSION).then(c => c.put(req, cp)); return r; })
     .catch(() => caches.match(req).then(m => m || caches.match("index.html"))));
+});
+
+self.addEventListener("push", e => {
+  let d = {}; try { d = e.data ? e.data.json() : {}; } catch (_) {}
+  e.waitUntil(self.registration.showNotification(d.title || "Ecrici", { body: d.body || "", icon: "icon-192.png", badge: "icon-192.png", tag: "ecrici-order", renotify: true, data: { url: d.url || "/" } }));
+});
+self.addEventListener("notificationclick", e => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(cs => {
+    for (const c of cs) { if ("focus" in c) return c.focus(); }
+    return self.clients.openWindow((e.notification.data && e.notification.data.url) || "/");
+  }));
 });

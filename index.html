@@ -242,6 +242,7 @@ input[type=number]{font-family:var(--font-mono)}
 .msg{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.92rem}
 a.btn{text-decoration:none;display:inline-flex;align-items:center;color:inherit}
 .ordb{margin-top:10px;display:flex;flex-direction:column;gap:8px}.ordb .btn{width:100%;min-height:46px;text-align:center;justify-content:center;display:flex;align-items:center;text-decoration:none}.ordb2{display:flex;gap:8px}.ordb2 .btn{flex:1;min-width:0}
+.dlg>.btn.bk{width:max-content!important;max-width:calc(100% - 56px)!important}.actions.stk{flex-direction:column}.actions.stk .btn{width:100%;justify-content:center;text-align:center}.actions.stk .note{text-align:center}
 .askv{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:20px;z-index:90}.askb{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:20px;max-width:340px;width:100%;box-shadow:0 12px 40px rgba(0,0,0,.35)}.askb p{margin:0 0 18px;font-size:1.02rem;line-height:1.4}.askx{display:flex;gap:10px;justify-content:flex-end}.askx .btn{min-height:44px}
 .phn{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:0 8px 28px rgba(0,0,0,.22);padding:10px 12px;border-radius:14px;font-size:.88rem;line-height:1.35;z-index:31;width:max-content;max-width:min(92vw,380px);display:flex;align-items:center;gap:10px}.phn[hidden]{display:none}.phn span{flex:1}.phn .btn{min-height:38px;padding:6px 12px;font-size:.85rem}.phn .phq{border:0;background:transparent;color:var(--muted,inherit);font-size:1.3rem;line-height:1;padding:4px 8px;min-height:38px;cursor:pointer}
 @media(min-width:900px){.phn{bottom:28px;left:calc(50% + 116px)}}
@@ -1221,7 +1222,7 @@ function viewHome(){
   if(!S.customers.length&&!S.txs.length&&!S.products.length) bn.push(`<div class="banner"><span>${t("empty_home")}</span><button class="btn small" data-act="load-examples">${t("load_examples")}</button></div>`);
   const _setup=lnCard(); const _bn=bn.filter(x=>!(/ln-open/.test(_setup)&&/install-off/.test(x)));
   if(_bn.length) h+=_bn[0];
-  h+=_setup+(_setup&&/ln-open/.test(_setup)?"":homeGuide()+riderCard())+ordCard()+availCard()+bcMonthCard()+rentCard()+hotelCard()+memCard()+apptCard()+jobCard()+expiryCard();
+  h+=_setup+(_setup&&/ln-open/.test(_setup)?"":homeGuide()+riderCard())+ordCard()+pushCard()+availCard()+bcMonthCard()+rentCard()+hotelCard()+memCard()+apptCard()+jobCard()+expiryCard();
   h+=`<section class="sec"><h2>${t("today")}<span>${new Date().toLocaleDateString(L()==="fr"?"fr-FR":"en-GB",{weekday:"long",day:"numeric",month:"long"})}</span></h2>
     <div class="sum">
       <div class="card"><div class="lbl">${t("sold")}</div><div class="val num">${money(sold)}</div></div>
@@ -1469,13 +1470,30 @@ function ordQs(q){ try{ localStorage.setItem("ecrici-ord-q",JSON.stringify(q.sli
 function ordDone(id,st,sale){ try{ if(!window.__orderSet) return; Promise.resolve(window.__orderSet(id,st,sale)).then(ok=>{ if(!ok){ const q=ordQ(); if(!q.some(z=>z.id===id)){ q.push({id,st,sale:sale||""}); ordQs(q); } } }).catch(()=>{ const q=ordQ(); q.push({id,st,sale:sale||""}); ordQs(q); }); }catch(e){} }
 function ordPoll(force){ try{ if(!window.__ordersGet||!isOwner()||!catOn()) return; const c=S.shop.cat||{}; if(!c.slug) return; const n=Date.now(); if(!force&&ui._ordT&&n-ui._ordT<90000) return; ui._ordT=n;
   const fl=ordQ(); if(fl.length){ ordQs([]); fl.forEach(z=>ordDone(z.id,z.st,z.sale)); }
-  window.__ordersGet().then(r=>{ if(!Array.isArray(r)) return; const skip=ordQ().map(z=>z.id); const mine=r.filter(o=>o.slug===c.slug&&!skip.includes(o.id)); const sig=mine.map(o=>o.id).join(","); const ch=sig!==ui._ordSig; ui._ordSig=sig; ui.orders=mine;
+  window.__ordersGet().then(r=>{ if(!Array.isArray(r)) return; const skip=ordQ().map(z=>z.id); const mine=r.filter(o=>o.slug===c.slug&&!skip.includes(o.id)); const sig=mine.map(o=>o.id).join(","); const ch=sig!==ui._ordSig; ui._ordSig=sig; ui.orders=mine; ordAlert(mine); pushSync();
     if(ch){ if(ui.modal&&ui.modal.type==="orders") renderModal(); else if(!ui.modal&&ui.view==="home") render(); } }).catch(()=>{}); }catch(e){} }
+function ordAlert(list){ try{ const n=list.length; try{ if(n>0){ navigator.setAppBadge&&navigator.setAppBadge(n); } else { navigator.clearAppBadge&&navigator.clearAppBadge(); } }catch(_){}
+  try{ const bt=document.title.replace(/^\(\d+\) /,""); document.title=(n>0?"("+n+") ":"")+bt; }catch(_){}
+  let seen=[]; try{ seen=JSON.parse(localStorage.getItem("ecrici-ord-seen")||"[]"); }catch(_){}
+  const fresh=list.filter(o=>!seen.includes(o.id)); if(!fresh.length) return;
+  try{ localStorage.setItem("ecrici-ord-seen",JSON.stringify(list.map(o=>o.id).concat(seen).slice(0,100))); }catch(_){}
+  try{ const AC=window.AudioContext||window.webkitAudioContext; if(AC){ const a=new AC(); const t=a.currentTime; [[880,0],[1175,.16]].forEach(([f,d])=>{ const o=a.createOscillator(), g=a.createGain(); o.type="sine"; o.frequency.value=f; g.gain.setValueAtTime(0,t+d); g.gain.linearRampToValueAtTime(.25,t+d+.02); g.gain.exponentialRampToValueAtTime(.001,t+d+.3); o.connect(g); g.connect(a.destination); o.start(t+d); o.stop(t+d+.32); }); setTimeout(()=>{ try{ a.close(); }catch(_){} },900); } }catch(_){}
+  try{ navigator.vibrate&&navigator.vibrate([120,60,120]); }catch(_){} }catch(e){} }
 function ordWa(o){ try{ const m=/^\s*Tel\s*:\s*([+0-9 ()\-.]{7,22})\s*$/m.exec(String(o.extra||"")); if(!m) return ""; const ph=intlPhone(m[1]); if(!ph||String(ph).length<8) return "";
   const nm=String(o.cust||"").trim(), ls=(o.lines||[]).map(x=>"• "+x.q+" × "+x.n).join("\n");
   const msg=lx("Bonjour"+(nm?" "+nm:"")+", merci pour votre commande chez "+S.shop.name+" ✅\n"+ls+(+o.total>0?"\nTotal : "+money(+o.total):"")+"\nNous la préparons.","Hello"+(nm?" "+nm:"")+", thank you for your order at "+S.shop.name+" ✅\n"+ls+(+o.total>0?"\nTotal: "+money(+o.total):"")+"\nWe are preparing it.");
   return `<a class="btn" href="https://wa.me/${ph}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">${lx("Confirmer au client","Confirm to customer")}</a>`; }catch(e){ return ""; } }
 function ordAgo(iso){ const m=Math.max(0,Math.round((Date.now()-new Date(iso).getTime())/60000)); if(m<2) return lx("à l'instant","just now"); if(m<60) return lx("il y a "+m+" min",""+m+" min ago"); const h=Math.round(m/60); if(h<48) return lx("il y a "+h+" h","" +h+" h ago"); const d=Math.round(h/24); return lx("il y a "+d+" j",d+" days ago"); }
+const VAPID_PUB="BG5xbXbSxZDM2uNyUwQ8o4V2cPp_fE-L1mg0c0lSpyGRIyuqNKs6Xv3OWoTFlUo3gz6Dl-Qx1fnx7vclmd-qV4U";
+function pushOk(){ return !!(window.__pushSave&&"serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window); }
+function pushKey(k){ const p="=".repeat((4-k.length%4)%4), b=(k+p).replace(/-/g,"+").replace(/_/g,"/"), r=atob(b), u=new Uint8Array(r.length); for(let i=0;i<r.length;i++) u[i]=r.charCodeAt(i); return u; }
+async function pushOn(){ try{ if(!pushOk()) return false; const c=S.shop.cat||{}; if(!c.slug) return false; const perm=await Notification.requestPermission(); if(perm!=="granted"){ ui.pushNo=1; return false; }
+  const reg=await navigator.serviceWorker.ready; let sub=await reg.pushManager.getSubscription(); if(!sub) sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:pushKey(VAPID_PUB)});
+  const ok=await window.__pushSave(c.slug,sub,S.shop.lang||"fr"); if(ok){ try{ localStorage.setItem("ecrici-push","on"); }catch(_){} } return ok; }catch(e){ return false; } }
+function pushSync(){ try{ if(!pushOk()||!isOwner()||!catOn()) return; if(typeof Notification==="undefined"||Notification.permission!=="granted") return; if(ui._pushSynced) return; ui._pushSynced=1; const c=S.shop.cat||{}; if(!c.slug) return;
+  navigator.serviceWorker.ready.then(reg=>reg.pushManager.getSubscription()).then(sub=>{ if(sub) window.__pushSave(c.slug,sub,S.shop.lang||"fr"); }).catch(()=>{}); }catch(e){} }
+function pushCard(){ try{ if(!pushOk()||!isOwner()||!catOn()||!(S.shop.cat||{}).slug) return ""; if(Notification.permission==="granted"||Notification.permission==="denied") return ""; let d=0; try{ d=+localStorage.getItem("ecrici-push-snooze")||0; }catch(_){} if(Date.now()<d||ui.pushNo) return "";
+  return `<div class="card" style="display:flex;gap:12px;align-items:center"><div style="font-size:26px" aria-hidden="true">🔔</div><div style="flex:1;min-width:0"><b>${lx("Être alerté des commandes","Get alerts for new orders")}</b><div class="note" style="margin:2px 0 8px">${lx("Votre téléphone sonne dès qu’un client commande, même si l’application est fermée.","Your phone rings as soon as a customer orders, even when the app is closed.")}</div><div style="display:flex;gap:8px"><button class="btn primary small" data-act="push-on">${lx("Activer","Turn on")}</button><button class="btn small" data-act="push-no">${lx("Plus tard","Not now")}</button></div></div></div>`; }catch(e){ return ""; } }
 function ordCard(){
   const l=(ui.orders||[]); if(!l.length||!isOwner()||!catOn()) return "";
   return `<div class="card" style="display:flex;gap:12px;align-items:center"><div style="font-size:26px" aria-hidden="true">🛒</div><div style="flex:1;min-width:0"><b>${l.length>1?lx(l.length+" commandes en ligne à confirmer",l.length+" online orders to confirm"):lx("1 commande en ligne à confirmer","1 online order to confirm")}</b><div class="note" style="margin:2px 0 8px">${lx("Des clients ont commandé depuis votre page. Enregistrez la vente quand ils ont payé.","Customers ordered from your page. Record the sale when they have paid.")}</div><button class="btn small primary" data-act="orders-open">${lx("Voir les commandes","See the orders")}</button></div></div>`; }
@@ -2367,7 +2385,7 @@ function lnModal(m){
     const n=s.items, add=ppOn()?`<button class="btn primary wide" data-act="ln-pp">${n?lx("Ajouter d'autres produits","Add more products"):lx("Choisir mes produits dans une liste","Choose my products from a list")}</button>`:spOn()?`<button class="btn primary wide" data-act="ln-add">${lx("Choisir mes services","Choose my services")}</button>`:`<button class="btn primary wide" data-act="ln-add">${n?lx("Ajouter un autre","Add another"):lx("Ajouter le premier","Add the first one")}</button>`;
     return `<div class="dlg">${lnHead(2,lx("Ajoutez ","Add ")+lnWord(),lnItemHint())}
     <div class="card" style="text-align:center"><div style="font-size:1.6rem;font-weight:700">${n}</div><div class="note" style="margin:0">${lx("affiché(s) sur votre page","shown on your page")}${n<3?" · "+lx("3 ou plus, c'est mieux","3 or more is better"):""}</div></div>
-    <div class="actions">${add}${n?`<button class="btn wide" data-act="ln-next">${lx("Continuer","Continue")}</button>`:`<p class="note" style="margin:6px 0 0">${lx("Au moins 1 est obligatoire pour publier.","At least 1 is required to publish.")}</p>`}</div></div>`;
+    <div class="actions stk">${add}${n?`<button class="btn wide" data-act="ln-next">${lx("Continuer","Continue")}</button>`:`<p class="note" style="margin:6px 0 0">${lx("Au moins 1 est obligatoire pour publier.","At least 1 is required to publish.")}</p>`}</div></div>`;
   }
   if(i===3){
     const img=(k,lab,w)=>`<div class="field"><label>${lab}</label><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">${c[k]?`<img alt="" src="${esc(c[k])}" style="width:${w}px;height:56px;object-fit:cover;border-radius:${k==="logo"?"50%":"10px"}">`:""}<label class="btn small" style="cursor:pointer;margin:0">${c[k]?lx("Changer","Change"):lx("Choisir","Choose")}<input type="file" id="c-${k}" accept="image/*" style="display:none"></label></div></div>`;
@@ -3245,7 +3263,9 @@ document.addEventListener("click",e=>{
       (S.jobs=S.jobs||[]).push({id:uid(),cust:cid,title:title.slice(0,80),price,...(gr>0?{gr}:{}),st:$("#jb-st").value==="quote"?"quote":"prog",created:new Date().toISOString(),u:Date.now()}); save(); ui.modal=null; render(); toast(t("created")); break; }
     case "job-start": { const j=(S.jobs||[]).find(z=>z.id===id); if(j){ j.st="prog"; j.u=Date.now(); save(); render(); } break; }
     case "job-cost": ui.modal={type:"jobcost",id}; renderModal(); break;
-    case "orders-open": ui.modal={type:"orders"}; renderModal(); ordPoll(true); break;
+    case "push-on": { pushOn().then(ok=>{ if(!ok&&Notification.permission==="denied") ui.pushNo=1; render(); if(ok) toast(lx("Alertes activées ✓","Alerts on ✓")); }); break; }
+      case "push-no": { ui.pushNo=1; try{ localStorage.setItem("ecrici-push-snooze",String(Date.now()+3*864e5)); }catch(_){} render(); break; }
+      case "orders-open": ui.modal={type:"orders"}; renderModal(); ordPoll(true); break;
     case "order-sale": { const o=(ui.orders||[]).find(z=>String(z.id)===String(id)); if(!o) break; const dr=newDraft();
       dr.lines=(o.lines||[]).map(l=>{ const nm=String(l.n||""), pr=S.products.find(p=>!p.gone&&String(p.name||"").trim().toLowerCase()===nm.trim().toLowerCase()); const pv=+l.p>0?+l.p:(pr&&+pr.price>0?+pr.price:""); return {d:nm,q:String(l.q),p:pv===""?"":String(pv),pid:pr?pr.id:null,auto:false}; });
       if(!dr.lines.length) dr.lines=newDraft().lines;
