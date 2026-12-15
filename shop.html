@@ -422,11 +422,11 @@ function jumpItem(){ try{ const want=String(new URLSearchParams(location.search)
   const k=D.items.findIndex(x=>String(x.n||"").trim().toLowerCase()===want); if(k<0) return; const z=$("l")&&$("l").querySelector('[data-it="'+k+'"]'); if(!z) return;
   setTimeout(()=>{ try{ z.scrollIntoView({block:"center",behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"}); z.classList.add("hlp"); setTimeout(()=>z.classList.remove("hlp"),2800); }catch(e){} },400); }catch(e){} }
 function ownPh(){ if(SVM||!isOwn()||!D||!Array.isArray(D.items)) return; const fr=lg==="fr"; let miss=[];
-  document.querySelectorAll("#l [data-it]").forEach(el=>{ const x=D.items[+el.dataset.it]; if(!x||imgs(x).length||el.querySelector(".addph")) return; const a=document.createElement("a"); a.className="addph"; a.href="/?photo="+encodeURIComponent(x.n); a.textContent="📷 + Photo"; a.addEventListener("click",e=>e.stopPropagation()); el.appendChild(a); });
+  document.querySelectorAll("#l [data-it]").forEach(el=>{ const x=D.items[+el.dataset.it]; if(!x||imgs(x).length||el.querySelector(".addph")) return; const a=document.createElement("a"); a.className="addph"; a.href="/?photo="+encodeURIComponent(x.n)+"#photo="+encodeURIComponent(x.n); a.textContent="📷 + Photo"; a.addEventListener("click",e=>e.stopPropagation()); el.appendChild(a); });
   D.items.forEach(x=>{ if(x&&x.n&&!imgs(x).length) miss.push(x); });
-  const rows=[]; if(miss.length) rows.push('<div class="phr"><span>'+(fr?(miss.length+" produit"+(miss.length>1?"s":"")+" sans photo"):(miss.length+" product"+(miss.length>1?"s":"")+" without a photo"))+'</span><a href="/?photo='+encodeURIComponent(miss[0].n)+'">'+(fr?"Ajouter":"Add")+'</a></div>');
-  if(!okU(D.logo)) rows.push('<div class="phr"><span>'+(fr?"Pas de logo":"No logo yet")+'</span><a href="/?photo=%40logo">'+(fr?"Ajouter":"Add")+'</a></div>');
-  if(!okU(D.cover)) rows.push('<div class="phr"><span>'+(fr?"Pas de bannière":"No banner yet")+'</span><a href="/?photo=%40cover">'+(fr?"Ajouter":"Add")+'</a></div>');
+  const rows=[]; if(miss.length) rows.push('<div class="phr"><span>'+(fr?(miss.length+" produit"+(miss.length>1?"s":"")+" sans photo"):(miss.length+" product"+(miss.length>1?"s":"")+" without a photo"))+'</span><a href="/?photo='+encodeURIComponent(miss[0].n)+'#photo='+encodeURIComponent(miss[0].n)+'">'+(fr?"Ajouter":"Add")+'</a></div>');
+  if(!okU(D.logo)) rows.push('<div class="phr"><span>'+(fr?"Pas de logo":"No logo yet")+'</span><a href="/?photo=%40logo#photo=%40logo">'+(fr?"Ajouter":"Add")+'</a></div>');
+  if(!okU(D.cover)) rows.push('<div class="phr"><span>'+(fr?"Pas de bannière":"No banner yet")+'</span><a href="/?photo=%40cover#photo=%40cover">'+(fr?"Ajouter":"Add")+'</a></div>');
   let b=document.getElementById("phbn"); if(!rows.length){ if(b) b.remove(); return; }
   if(!b){ b=document.createElement("div"); b.id="phbn"; b.className="phbn"; const l=$("l"); l.parentNode.insertBefore(b,l); }
   b.innerHTML='<div class="pht0">'+(fr?"Pour vous seul(e) · complétez votre boutique":"Only you see this · finish your shop")+'</div>'+rows.join(""); }

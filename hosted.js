@@ -423,6 +423,7 @@ function replaceLocal(d) {
   S = migrate(d); lastSynced = S.updated || 0; lsSet(K.sync, String(lastSynced)); saveBase();
   try { localStorage.setItem(LS_KEY, JSON.stringify(S)); } catch (e) {}
   ui.view = "home"; ui.modal = null; ui.draft = null; render();
+  try { if (window.__phReapply) window.__phReapply(); } catch (e) {}
 }
 function freshBlank(shop) {
   const keepLang = lang(); S = blank(); S.shop.name = shop.name || S.shop.name; S.shop.phone = shop.phone || ""; S.shop.country = shop.country || "BJ"; S.shop.lang = keepLang; try { const bz = localStorage.getItem("ecrici-biz"); if (bz) S.shop.biz = bz; } catch (e) {} try { if (localStorage.getItem("ecrici-biz-pending") === "1") S.shop.bizPending = true; } catch (e) {}
