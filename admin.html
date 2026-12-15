@@ -111,8 +111,8 @@ function welcomeLink(s){
   let dt=""; if(s.paid_until){ const p=String(s.paid_until).slice(0,10).split("-"); dt=fr?p[2]+"/"+p[1]+"/"+p[0]:new Date(s.paid_until+"T00:00:00Z").toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"}); }
   const ph=s.biz==="pharmacy", live=pgReal(s);
   const t=fr?
-    "Bonjour "+nm+" 👋\n\nBienvenue sur Ecrici ! Votre compte est actif"+(dt?" jusqu'au "+dt:"")+". ✅\n\n*Pour commencer :*\n1️⃣ Ouvrez ecrici.com et connectez-vous\n2️⃣ "+(ph?"Ajoutez vos produits, puis enregistrez une vente":live?"Ajoutez une photo à chaque produit":"Touchez la carte « "+lnT(s,1)+" » pour créer votre page gratuite")+"\n3️⃣ Installez l'application :\n• Android : Chrome, menu ⋮, « Installer l'application »\n• iPhone : Safari, Partager, « Sur l'écran d'accueil »\n\nUn doute ? Touchez *? Aide* dans l'application, ou répondez ici.\n— L'équipe Ecrici"
-   :"Hello "+nm+" 👋\n\nWelcome to Ecrici! Your account is active"+(dt?" until "+dt:"")+". ✅\n\n*To get started:*\n1️⃣ Open ecrici.com and log in\n2️⃣ "+(ph?"Add your products, then record a sale":live?"Add a photo to each product":"Tap the “"+lnT(s,0)+"” card to create your free page")+"\n3️⃣ Install the app:\n• Android: Chrome, ⋮ menu, “Install app”\n• iPhone: Safari, Share, “Add to Home Screen”\n\nNot sure? Tap *? Help* in the app, or reply here.\n— The Ecrici team";
+    "Bonjour "+nm+" 👋\n\nBienvenue sur Ecrici ! Votre compte est actif"+(dt?" jusqu'au "+dt:"")+". ✅\n\n1️⃣ Ouvrez ecrici.com et connectez-vous\n2️⃣ "+(ph?"Ajoutez vos produits, puis enregistrez une vente":live?"Ajoutez une photo à chaque produit":"Touchez la carte « "+lnT(s,1)+" » pour créer votre page gratuite")+"\n3️⃣ Installez l'application et activez les notifications\n\n✏️ Nom de boutique trop long ? Modifiez-le quand vous voulez : ⚙️ Réglages, Nom de la boutique.\n\nUn doute ? Répondez ici.\n— L'équipe Ecrici"
+   :"Hello "+nm+" 👋\n\nWelcome to Ecrici! Your account is active"+(dt?" until "+dt:"")+". ✅\n\n1️⃣ Open ecrici.com and log in\n2️⃣ "+(ph?"Add your products, then record a sale":live?"Add a photo to each product":"Tap the “"+lnT(s,0)+"” card to create your free page")+"\n3️⃣ Install the app and turn on notifications\n\n✏️ Shop name too long? Change it anytime: ⚙️ Settings, Shop name.\n\nNot sure? Reply here.\n— The Ecrici team";
   return "https://wa.me/"+String(s.phone).replace(/\D/g,"")+"?text="+encodeURIComponent(t);
 }
 function pageLink(s){
@@ -120,8 +120,8 @@ function pageLink(s){
   const pg=pages.find(p=>p.shop_id===s.id); if(!pg||!pg.slug) return "";
   const fr=FRC.includes(String(s.country||"").toUpperCase()), nm=(s.name||"").trim()||(fr?"":"there"), u=subLink(pg.slug);
   const t=fr?
-    "Bonjour "+nm+" 👋\n\nVotre boutique est maintenant sur le Market Ecrici ✅\n"+u+"\n\nPartagez ce lien sur votre statut WhatsApp, Facebook et Instagram. 📲\n\n*2 gestes pour avoir plus de clients :*\n📷 *Une photo par produit* (seuls les produits avec photo apparaissent dans « Produits populaires »)\nArticles, touchez le produit, Photos, « + Photo », Enregistrer\n🔔 *Alertes de commande* : touchez « Activer » sur votre écran d'accueil, et votre téléphone sonne dès qu'un client commande\n\n*Badge Vérifié ✔ (facultatif)* : Réglages, Ma page en ligne, « Demander le badge Vérifié ». Réponse sous 24 h.\n\nUne question ? Répondez ici.\n— L'équipe Ecrici"
-   :"Hello "+nm+" 👋\n\nYour shop is now on the Ecrici Market ✅\n"+u+"\n\nShare this link on your WhatsApp status, Facebook and Instagram. 📲\n\n*2 quick things to get more customers:*\n📷 *One photo per product* (only products with a photo show in “Popular products”)\nItems, tap the product, Photos, “+ Photo”, Save\n🔔 *Order alerts*: tap “Turn on” on your home screen, and your phone rings when a customer orders\n\n*Verified badge ✔ (optional)*: Settings, My online page, “Ask for the Verified badge”. We reply within 24 h.\n\nAny question? Reply here.\n— The Ecrici team";
+    "Bonjour "+nm+" 👋\n\nVotre boutique est en ligne sur le Market Ecrici ✅\n"+u+"\n\n📲 Partagez ce lien sur WhatsApp, Facebook et Instagram.\n📷 Ajoutez une photo à chaque produit pour apparaître dans « Produits populaires ».\n\n— L'équipe Ecrici"
+   :"Hello "+nm+" 👋\n\nYour shop is live on the Ecrici Market ✅\n"+u+"\n\n📲 Share this link on WhatsApp, Facebook and Instagram.\n📷 Add a photo to each product to show in “Popular products”.\n\n— The Ecrici team";
   return "https://wa.me/"+String(s.phone).replace(/\D/g,"")+"?text="+encodeURIComponent(t);
 }
 async function pvOpen(slug){
@@ -193,9 +193,9 @@ function nudgeList(){
   const sent=ndGet(), out=[];
   shops.forEach(s=>{
     if(!s.phone||s.status==="suspended"||state(s)==="pending"||!s.created_at) return;
-    const age=Math.floor((Date.now()-new Date(s.created_at).getTime())/864e5); if(age<1||age>30) return;
+    const age=Math.floor((Date.now()-new Date(s.created_at).getTime())/864e5); if(age<2||age>30) return;
     const a=actv[String(s.id)]||{}, pr=+a.products||0, sl=+a.sales||0; if(sl>0) return;
-    const step=age>=7?7:age>=3?3:1; if((+sent[s.id]||0)>=step) return;
+    const step=age>=7?7:2; if((+sent[s.id]||0)>=step) return;
     out.push({s,age,step,pr});
   });
   return out.sort((x,y)=>y.age-x.age);
@@ -204,16 +204,13 @@ function nudgeLink(s,step,pr){
   const fr=FRC.includes(String(s.country||"").toUpperCase()), nm=(s.name||"").trim()||(fr?"":"there"), vid=VIDX[fr?"fr":"en"];
   let dt=""; if(s.paid_until){ const p=String(s.paid_until).slice(0,10).split("-"); dt=fr?p[2]+"/"+p[1]+"/"+p[0]:new Date(s.paid_until+"T00:00:00Z").toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"}); }
   const live=pgLive(s), real=pgReal(s); let t;
-  if(step===1){
+  if(step===2){
     const nx=fr?(live?(pr>0?"Prochaine étape : enregistrez votre première vente (1 minute).":real?"Votre page est en ligne. Prochaine étape : ajoutez vos produits, puis enregistrez une vente.":"Prochaine étape : touchez Ajouter et entrez votre premier produit ou service (1 minute)."):(pr>0?"Prochaine étape : publiez votre page gratuite (carte « "+lnT(s,1)+" » sur l'accueil), puis enregistrez une vente.":"Prochaine étape : touchez la carte « "+lnT(s,1)+" » sur l'accueil. Ajoutez votre WhatsApp, vos produits et une photo (3 minutes). Vous pouvez passer des étapes.")):(live?(pr>0?"Next step: record your first sale (1 minute).":real?"Your page is live. Next step: add your products, then record a sale.":"Next step: tap Add and enter your first product or service (1 minute)."):(pr>0?"Next step: publish your free page (the “"+lnT(s,0)+"” card on the home screen), then record a sale.":"Next step: tap the “"+lnT(s,0)+"” card on the home screen. Add your WhatsApp, products and a photo (3 minutes). You can skip steps."));
-    t=fr?"Bonjour "+nm+" 👋\n\nMerci d'avoir rejoint Ecrici ! 🙏\n\n"+nx+"\n\nUn doute ? Touchez « ? Aide » dans l'application, ou répondez ici. 😊\n— L'équipe Ecrici"
-        :"Hello "+nm+" 👋\n\nThanks for joining Ecrici! 🙏\n\n"+nx+"\n\nNot sure? Tap “? Help” in the app, or reply here. 😊\n— The Ecrici team";
-  } else if(step===3) t=fr?
-    "Bonjour "+nm+" 👋\n\nVidéo d'1 minute pour voir comment tout fonctionne :\n"+vid+"\n\nEnsuite, enregistrez une vente : le reçu et la liste de qui vous doit se font tout seuls.\nUn doute ? Touchez « ? Aide ».\n— L'équipe Ecrici"
-   :"Hello "+nm+" 👋\n\nA 1-minute video to see how everything works:\n"+vid+"\n\nThen record a sale: the receipt and the list of who owes you are made for you.\nNot sure? Tap “? Help”.\n— The Ecrici team";
-  else t=fr?
-    "Bonjour "+nm+" 👋\n\nVotre essai gratuit Ecrici "+(dt?"se termine le "+dt:"se termine bientôt")+". Puis-je vous aider à tout configurer ?\n\nDites-moi ce qui n'est pas clair, on le règle ici."+(live?"":" Pensez aussi à créer votre page gratuite pour être trouvé sur Ecrici Market.")+"\n— L'équipe Ecrici"
-   :"Hello "+nm+" 👋\n\nYour free Ecrici trial "+(dt?"ends on "+dt:"ends soon")+". Can I help you get set up?\n\nTell me what is unclear and we'll sort it out here."+(live?"":" Also consider creating your free page so customers can find you on Ecrici Market.")+"\n— The Ecrici team";
+    t=fr?"Bonjour "+nm+" 👋\n\n"+nx+"\n\nUn doute ? Répondez ici. 😊\n— L'équipe Ecrici"
+        :"Hello "+nm+" 👋\n\n"+nx+"\n\nNot sure? Reply here. 😊\n— The Ecrici team";
+  } else t=fr?
+    "Bonjour "+nm+" 👋\n\nVotre essai gratuit Ecrici "+(dt?"se termine le "+dt:"se termine bientôt")+". Besoin d'aide pour tout configurer ?\nRépondez ici, on le règle ensemble.\n— L'équipe Ecrici"
+   :"Hello "+nm+" 👋\n\nYour free Ecrici trial "+(dt?"ends on "+dt:"ends soon")+". Need help getting set up?\nReply here and we'll sort it out together.\n— The Ecrici team";
   return "https://wa.me/"+String(s.phone).replace(/\D/g,"")+"?text="+encodeURIComponent(t);
 }
 function vNudge(){
@@ -285,7 +282,7 @@ function vToday(){
   if(t.rv) out.push(`<div class="card"><div class="sec"><div><div class="name">⚠ ${t.rv} review${t.rv>1?"s":""} reported or hidden</div><div class="muted">Keep the honest ones, delete the rest.</div></div><button class="p" data-go="reviews">Open</button></div></div>`);
   const cnt={pending:0,active:0,expired:0,suspended:0}; shops.forEach(s=>cnt[state(s)]++);
   const kp=`<div class="kpi">${["active","pending","expired","suspended"].map(k=>`<button data-go="shops" data-f="${k}"><b>${cnt[k]}</b><span>${k}</span></button>`).join("")}</div>`;
-  return kp+(out.length?out.join(""):`<div class="card"><div class="empty"><b>✓</b>All clear. Nothing needs you right now.</div></div>`)+vAnn()+vNudge()+vTips();
+  return kp+(out.length?out.join(""):`<div class="card"><div class="empty"><b>✓</b>All clear. Nothing needs you right now.</div></div>`)+vAnn()+vNudge();
 }
 /* ---- SHOPS ---- */
 function refLine(s){
