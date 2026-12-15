@@ -1,7 +1,14 @@
 <!doctype html>
 <html lang="fr" translate="no">
 <head>
+
 <meta charset="utf-8">
+<script>
+/* shop address: <name>.ecrici.com opens that shop */
+(function(){ try{ var m=/^([a-z0-9-]{1,30})\.ecrici\.com$/.exec(location.hostname); if(!m) return; var n=m[1], R=","+"www,admin,market,app,api,mail,email,shop,shops,s,blog,help,support,ecrici,static,cdn,test,dev,staging,status,docs,ftp,smtp,webmail,login,auth,pay,billing,dashboard,my,go"+",";
+  if(R.indexOf(","+n+",")>-1){ if(n!=="www") location.replace("https://www.ecrici.com"+location.pathname+location.search+location.hash); return; }
+  location.replace("/shop.html?s="+n+(location.search?"&"+location.search.slice(1):"")+location.hash); }catch(e){} })();
+</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="google" content="notranslate">
 <title>Ecrici: business ledger app for sales, credit, stock and receipts</title>
@@ -2244,7 +2251,7 @@ const revAutoOn=()=>S.shop.revAuto!==false;
 const rvEligible=(x,kind)=>!!(x&&x.type==="sale"&&x.cust&&kind==="receipt"&&revOn()&&revAutoOn());
 const rvLine=u=>lx("⭐ Votre avis nous aide : ","⭐ Your opinion helps us: ")+u;
 function rvFetch(x){ const slug=S.shop.cat&&S.shop.cat.slug; if(!slug||!window.__revReq) return;
-  Promise.race([window.__revReq(slug),new Promise(r=>setTimeout(()=>r(null),8000))]).then(tk=>{ if(!tk) return; x.rvUrl=location.origin+(shortOk()?"/s/"+slug+"?r="+tk:"/shop.html?s="+slug+"&r="+tk); try{ save(); }catch(_){} if(ui.modal&&ui.modal.type==="receipt"&&ui.modal.id===x.id) renderModal(); }).catch(()=>{}); }
+  Promise.race([window.__revReq(slug),new Promise(r=>setTimeout(()=>r(null),8000))]).then(tk=>{ if(!tk) return; x.rvUrl=shopLink(slug,"r="+tk); try{ save(); }catch(_){} if(ui.modal&&ui.modal.type==="receipt"&&ui.modal.id===x.id) renderModal(); }).catch(()=>{}); }
 function pfBlock(c){ if(!workOn()) return ""; const g=c.gal||[], gm=c.gm||[];
   return `<details class="field" ${(c.about||c.yrs||c.zones||c.certs)?"open":""}><summary style="font-weight:700;cursor:pointer">${lx("Ma présentation professionnelle (facultatif)","My professional profile (optional)")}</summary><div class="form" style="margin-top:8px">
     <div class="field"><label for="c-about">${lx("À propos de moi","About me")}</label><textarea id="c-about" maxlength="400" rows="4" placeholder="${lx("Qui êtes-vous ? Votre parcours, ce qui vous distingue…","Who are you? Your background, what makes your work special…")}">${esc(c.about||"")}</textarea></div>
@@ -2286,7 +2293,10 @@ const CATRES=["admin","administrator","support","help","official","security","ve
 const catReserved=v=>CATRES.includes(v)||v.includes("ecrici");
 const catSlugOk=v=>/^[a-z0-9][a-z0-9-]{2,29}$/.test(v)&&!/--/.test(v)&&!/-$/.test(v);
 const shortOk=()=>{ try{ return localStorage.getItem("ecrici-short")==="1"; }catch(e){ return false; } };
-const catUrl=()=>{ const c=S.shop.cat; return c&&c.slug?location.origin+(shortOk()?"/s/"+c.slug:"/shop.html?s="+c.slug):""; };
+const SUBRES=",www,admin,market,app,api,mail,email,shop,shops,s,blog,help,support,ecrici,static,cdn,test,dev,staging,status,docs,ftp,smtp,webmail,login,auth,pay,billing,dashboard,my,go,";
+function shopBase(slug){ slug=String(slug||"").toLowerCase(); try{ if(/(^|\.)ecrici\.com$/.test(location.hostname)&&/^[a-z0-9]([a-z0-9-]{0,28}[a-z0-9])?$/.test(slug)&&SUBRES.indexOf(","+slug+",")<0) return "https://"+slug+".ecrici.com"; }catch(e){} return location.origin+(shortOk()?"/s/"+slug:"/shop.html?s="+slug); }
+function shopLink(slug,q){ const b=shopBase(slug); if(!q) return b; return b+(b.indexOf("?")>-1?"&":(b.slice(-1)==="m"&&/\.ecrici\.com$/.test(b)?"/?":"?"))+q; }
+const catUrl=()=>{ const c=S.shop.cat; return c&&c.slug?shopBase(c.slug):""; };
 function shortCheck(){ try{ const t0=Number(localStorage.getItem("ecrici-short-t")||0), ok=localStorage.getItem("ecrici-short")==="1"; if(t0&&Date.now()-t0<(ok?864e5:6e5)) return; localStorage.setItem("ecrici-short-t",String(Date.now())); fetch("/s/check-link",{cache:"no-store"}).then(r=>r.ok?r.text():"").then(x=>{ localStorage.setItem("ecrici-short",x.includes("ecrici-shop-page")?"1":"0"); }).catch(()=>{}); }catch(e){} }
 function qrDraw(url){
   const go=()=>{ try{ const q=qrcode(0,"M"); q.addData(url); q.make(); const n=q.getModuleCount(), cs=10, m=4, W=(n+2*m)*cs, c=document.createElement("canvas"); c.width=c.height=W; const g=c.getContext("2d"); g.fillStyle="#fff"; g.fillRect(0,0,W,W); g.fillStyle="#000"; for(let r=0;r<n;r++)for(let k=0;k<n;k++) if(q.isDark(r,k)) g.fillRect((k+m)*cs,(r+m)*cs,cs,cs); const im=$("#qr-img"); if(im) im.src=c.toDataURL("image/png"); }catch(e){ toast(lx("QR indisponible","QR unavailable")); } };
@@ -3259,7 +3269,7 @@ document.addEventListener("click",e=>{
     case "sell-again": { const ls=lastSaleOf(id); if(!ls) break; const d=newDraft(id); ui.draft=d; prefillFor(id); d.lines=ls.lines.map(l=>({d:l.d,q:String(l.q),p:String(l.p),pid:l.pid||null,auto:!!l.pid})); d.mode="full"; d.af=JSON.stringify(d.lines); ui.view="sale"; ui.custId=null; render(); window.scrollTo(0,0); break; }
     case "remind": ui.modal={type:"remind",id}; renderModal(); break;
     case "rev-ask": { const c=custById(id), slug=S.shop.cat&&S.shop.cat.slug; if(!c||!slug||!window.__revReq) break; toast(lx("Création du lien…","Creating the link…"));
-      window.__revReq(slug).then(tk=>{ if(!tk){ toast(lx("Impossible de créer le lien. Vérifiez la connexion.","Could not create the link. Check your connection.")); return; } const url=location.origin+(shortOk()?"/s/"+slug+"?r="+tk:"/shop.html?s="+slug+"&r="+tk); ui.modal={type:"revask",id:c.id,text:revText(c,url)}; renderModal(); }); break; }
+      window.__revReq(slug).then(tk=>{ if(!tk){ toast(lx("Impossible de créer le lien. Vérifiez la connexion.","Could not create the link. Check your connection.")); return; } const url=shopLink(slug,"r="+tk); ui.modal={type:"revask",id:c.id,text:revText(c,url)}; renderModal(); }); break; }
     case "promo-open": ui.modal={type:"promo",kind:"feat",days:14,sel:[],items:S.products.filter(p=>!p.hide&&!(p.qty<=0&&!p.svc&&false)).map(p=>p.name).slice(0,40)}; renderModal(); break;
     case "promo-kind": if(ui.modal){ ui.modal.kind=id; renderModal(); } break;
     case "promo-days": if(ui.modal){ ui.modal.days=Number(id); renderModal(); } break;

@@ -49,6 +49,8 @@ details>summary{cursor:pointer;font-weight:650;color:var(--muted);font-size:14px
 <div id="app"></div>
 <script src="config.js"></script>
 <script>
+function subLink(slug){ slug=String(slug||"").toLowerCase(); const R=",www,admin,market,app,api,mail,email,shop,shops,s,blog,help,support,ecrici,static,cdn,test,dev,staging,status,docs,ftp,smtp,webmail,login,auth,pay,billing,dashboard,my,go,"; if(/(^|\.)ecrici\.com$/.test(location.hostname)&&/^[a-z0-9]([a-z0-9-]{0,28}[a-z0-9])?$/.test(slug)&&R.indexOf(","+slug+",")<0) return "https://"+slug+".ecrici.com"; return location.origin+"/s/"+encodeURIComponent(slug); }
+
 (function(){
 "use strict";
 const CFG=window.ECRICI||{}, BASE=String(CFG.url||"").replace(/\/+$/,""), SK="ecrici-admin-session";
@@ -116,7 +118,7 @@ function welcomeLink(s){
 function pageLink(s){
   if(!s||!s.phone) return "";
   const pg=pages.find(p=>p.shop_id===s.id); if(!pg||!pg.slug) return "";
-  const fr=FRC.includes(String(s.country||"").toUpperCase()), nm=(s.name||"").trim()||(fr?"":"there"), u=location.origin+"/s/"+encodeURIComponent(pg.slug);
+  const fr=FRC.includes(String(s.country||"").toUpperCase()), nm=(s.name||"").trim()||(fr?"":"there"), u=subLink(pg.slug);
   const t=fr?
     "Bonjour "+nm+" 👋\n\nVotre boutique est maintenant sur le Market Ecrici ✅\n"+u+"\n\nPartagez ce lien sur votre statut WhatsApp, Facebook et Instagram. 📲\n\n*2 gestes pour avoir plus de clients :*\n📷 *Une photo par produit* (seuls les produits avec photo apparaissent dans « Produits populaires »)\nArticles, touchez le produit, Photos, « + Photo », Enregistrer\n🔔 *Alertes de commande* : touchez « Activer » sur votre écran d'accueil, et votre téléphone sonne dès qu'un client commande\n\n*Badge Vérifié ✔ (facultatif)* : Réglages, Ma page en ligne, « Demander le badge Vérifié ». Réponse sous 24 h.\n\nUne question ? Répondez ici.\n— L'équipe Ecrici"
    :"Hello "+nm+" 👋\n\nYour shop is now on the Ecrici Market ✅\n"+u+"\n\nShare this link on your WhatsApp status, Facebook and Instagram. 📲\n\n*2 quick things to get more customers:*\n📷 *One photo per product* (only products with a photo show in “Popular products”)\nItems, tap the product, Photos, “+ Photo”, Save\n🔔 *Order alerts*: tap “Turn on” on your home screen, and your phone rings when a customer orders\n\n*Verified badge ✔ (optional)*: Settings, My online page, “Ask for the Verified badge”. We reply within 24 h.\n\nAny question? Reply here.\n— The Ecrici team";
@@ -153,7 +155,7 @@ function tipList(){
 }
 const TPN={items0:["no products or services yet","aucun produit ou service"],items:["only a few items","très peu d'articles"],photos:["no photos","pas de photos"],photos2:["many items without photos","beaucoup d'articles sans photo"],logo:["no logo","pas de logo"],city:["no city set","ville non choisie"],cover:["no cover photo","pas de photo de couverture"],tag:["no short message","pas de petit message"],hrs:["no opening hours","pas d'horaires"]};
 function tipLink(p,gaps){
-  const fr=FRC.includes(String(p.country||"").toUpperCase()), nm=(p.name||"").trim()||(fr?"":"there"), u=location.origin+"/s/"+encodeURIComponent(p.slug);
+  const fr=FRC.includes(String(p.country||"").toUpperCase()), nm=(p.name||"").trim()||(fr?"":"there"), u=subLink(p.slug);
   const L=g=>{ const k=g[0]; return fr?({items0:"Ajoutez vos premiers produits ou services : nom, prix et une photo",items:"Ajoutez plus d'articles : vous en avez "+g[1]+", visez 10 ou plus",photos:"Ajoutez une photo à chaque produit : vos clients voient ce qu'ils achètent, et seuls les produits avec photo apparaissent dans « Produits populaires » sur le Market",photos2:"Ajoutez une photo à chaque article : seuls les produits avec photo apparaissent dans « Produits populaires » sur le Market",logo:"Ajoutez votre logo",city:"Choisissez votre ville pour apparaître dans « Près de moi »",cover:"Ajoutez une photo de couverture",tag:"Écrivez un petit message d'accroche",hrs:"Indiquez vos horaires"})[k]:({items0:"Add your first products or services: name, price and a photo",items:"Add more items: you have "+g[1]+", aim for 10 or more",photos:"Add a photo to each product: customers see what they are buying, and only products with a photo appear in “Popular products” on the Market",photos2:"Add a photo to each item: only products with a photo appear in “Popular products” on the Market",logo:"Add your logo",city:"Choose your city so you show up in \"Near me\"",cover:"Add a cover photo",tag:"Write a short welcome message",hrs:"Add your opening hours"})[k]; };
   const lines=gaps.slice(0,6).map(g=>"✅ "+L(g)).join("\n");
   const hp=gaps.slice(0,6).some(g=>g[0]==="photos"||g[0]==="photos2");
@@ -162,6 +164,21 @@ function tipLink(p,gaps){
     "Bonjour "+nm+" 👋\n\nNous avons regardé votre page :\n"+u+"\n\nPour recevoir plus de clients :\n"+lines+"\n\n"+phf+"Cela prend 5 minutes. Besoin d'aide ? Répondez ici. 😊\n— L'équipe Ecrici"
    :"Hello "+nm+" 👋\n\nWe had a look at your page:\n"+u+"\n\nTo get more customers:\n"+lines+"\n\n"+phe+"It takes 5 minutes. Need help? Reply here. 😊\n— The Ecrici team";
   return "https://wa.me/"+String(p.phone).replace(/\D/g,"")+"?text="+encodeURIComponent(t);
+}
+const anGet=()=>{ try{ return JSON.parse(lsGet("ecrici-ann1")||"{}"); }catch(e){ return {}; } };
+const anMark=k=>{ const o=anGet(); o[k]=Date.now(); lsSet("ecrici-ann1",JSON.stringify(o)); };
+function annLink(p){
+  const fr=FRC.includes(String(p.country||"").toUpperCase()), nm=(p.name||"").trim()||(fr?"":"there"), u=subLink(p.slug);
+  const t=fr?
+    "Bonjour "+nm+" 👋\n\nBonne nouvelle de la part d'Ecrici ! 🎉\n\n🌐 *Votre boutique a maintenant sa propre adresse :*\n"+u+"\nPartagez-la sur votre statut WhatsApp, Facebook, Instagram et TikTok. 📲\n\n🔔 Ouvrez ecrici.com, *installez l'application* et *activez les notifications* pour ne manquer aucune commande.\n\n🧾 *Le reçu est maintenant plus rapide :* quand un client commande sur votre site, touchez « Enregistrer la vente », puis envoyez le reçu en PDF sur WhatsApp en un geste.\n\n📷 *N'oubliez pas d'ajouter de vrais produits, avec leurs prix et leurs photos.* Sans produit, personne ne peut commander, et vos produits n'apparaîtront pas sur le Market Ecrici.\n\nMerci d'avoir choisi Ecrici ! 🙏"
+   :"Hello "+nm+" 👋\n\nGood news from Ecrici! 🎉\n\n🌐 *Your shop now has its own address:*\n"+u+"\nShare it on your WhatsApp status, Facebook, Instagram and TikTok. 📲\n\n🔔 Open ecrici.com, *install the app* and *turn on notifications* so you never miss an order.\n\n🧾 *Receipts are now faster:* when a customer orders from your website, tap “Record the sale”, then send the receipt as a PDF on WhatsApp in one tap.\n\n📷 *Don't forget to add real products, with prices and pictures.* Without products there is nothing to order, and your products won't show on the Ecrici Market.\n\nThanks for choosing Ecrici! 🙏";
+  return "https://wa.me/"+String(p.phone).replace(/\D/g,"")+"?text="+encodeURIComponent(t);
+}
+function vAnn(){
+  const sent=anGet(), L=pages.filter(p=>p.slug&&p.active&&!p.blocked&&p.phone&&!sent[p.slug]);
+  if(!L.length) return "";
+  const row=p=>`<div class="card"><div class="item"><div class="av">${esc(ini(p.name||p.slug))}</div><div class="grow"><div class="name">${esc(p.name||p.slug)}</div><div class="muted">${esc(subLink(p.slug).replace("https://",""))}</div></div></div><div class="row"><a class="b p" data-an="${esc(p.slug)}" href="${esc(annLink(p))}" target="_blank" rel="noopener">Send on WhatsApp</a><button data-ans="${esc(p.slug)}">Skip</button></div></div>`;
+  return `<h2>Announcement: new shop address (${L.length})</h2><div class="muted">One tap per shop. WhatsApp opens with the message ready: new address, install the app, turn on notifications, share on social media, faster receipts. A shop disappears from this list once you tap it.</div>`+L.slice(0,4).map(row).join("")+(L.length>4?`<details><summary>Show ${L.length-4} more</summary>${L.slice(4).map(row).join("")}</details>`:"");
 }
 function vTips(){
   if(!pgqOk) return "";
@@ -239,6 +256,8 @@ document.addEventListener("click",e=>{
   if(d.nd){ ndMark(d.nd,d.step); setTimeout(draw,400); return; }
   if(d.tp){ tpMark(d.tp,Date.now()); setTimeout(draw,400); return; }
   if(d.tn){ tpMark(d.tn,Date.now()); draw(); return; }
+  if(d.an){ anMark(d.an); setTimeout(draw,400); return; }
+  if(d.ans){ anMark(d.ans); draw(); return; }
   if(d.ns){ ndMark(d.ns,99); draw(); return; }
   if(d.an){ annAct(d.an); return; }
   if(d.tab){ tab=d.tab; lsSet("ecrici-admin-tab",tab); err=""; msg=""; draw(); window.scrollTo(0,0); }
@@ -266,7 +285,7 @@ function vToday(){
   if(t.rv) out.push(`<div class="card"><div class="sec"><div><div class="name">⚠ ${t.rv} review${t.rv>1?"s":""} reported or hidden</div><div class="muted">Keep the honest ones, delete the rest.</div></div><button class="p" data-go="reviews">Open</button></div></div>`);
   const cnt={pending:0,active:0,expired:0,suspended:0}; shops.forEach(s=>cnt[state(s)]++);
   const kp=`<div class="kpi">${["active","pending","expired","suspended"].map(k=>`<button data-go="shops" data-f="${k}"><b>${cnt[k]}</b><span>${k}</span></button>`).join("")}</div>`;
-  return kp+(out.length?out.join(""):`<div class="card"><div class="empty"><b>✓</b>All clear. Nothing needs you right now.</div></div>`)+vNudge()+vTips();
+  return kp+(out.length?out.join(""):`<div class="card"><div class="empty"><b>✓</b>All clear. Nothing needs you right now.</div></div>`)+vAnn()+vNudge()+vTips();
 }
 /* ---- SHOPS ---- */
 function refLine(s){
