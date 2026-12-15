@@ -122,7 +122,7 @@ const G = {
     faq_h: "Questions fréquentes",
     faq: [["Ecrici marche-t-il sans internet ?", "Oui. Vous continuez à vendre sans réseau. Tout est enregistré sur le téléphone puis synchronisé avec votre compte dès que vous avez internet."], ["Puis-je envoyer les reçus sur WhatsApp ?", "Oui, chaque vente produit un reçu ou une facture PDF que vous envoyez en un geste."], ["Combien coûte Ecrici ?", "À partir de 1 000 FCFA par mois, avec un essai gratuit de 30 jours. Chaque boutique en plus coûte un peu plus."], ["Puis-je gérer plusieurs boutiques et des employés ?", "Oui. Chaque boutique a ses propres livres et chaque employé a sa propre connexion."], ["Puis-je supprimer mon compte ?", "Oui, à tout moment. Dans l'application : Réglages, Compte, « Supprimer mon compte ». Votre compte et toutes vos données sont effacés de nos serveurs. Faites une sauvegarde avant."]],
     biz_l: "Choisissez votre type d'activité", biz_h: "Choisissez la catégorie qui décrit le mieux votre activité. Toute l'application s'adapte.", e_biz: "Touchez votre activité ci-dessus pour continuer.", biz_shop: "Boutique / supermarché / commerce", biz_electronics: "Électronique (téléphones, ordinateurs, TV, groupes électrogènes)", biz_pharmacy: "Pharmacie", biz_food: "Restaurant / bar / alimentation", biz_beauty: "Salon / coiffure / beauté", biz_health: "Clinique / hôpital / laboratoire", biz_school: "École / formation", biz_repair: "Artisans et réparations (plombier, électricien, garage, couture…)", biz_travel: "Voyages & tourisme", biz_services: "Autres services", biz_rent: "Location (propriétaire)", biz_hotel: "Hôtel / auberge",
-    inst: "Installer l'application", f_plan: "Abonnement :", f_help: "Besoin d'aide ? WhatsApp", f_priv: "Confidentialité", f_terms: "Conditions d'utilisation", f_mkt: "Vous cherchez à acheter ? Parcourir Ecrici Market", ios_t: "Sur iPhone : ouvrez ce site dans Safari, touchez ••• (en bas à droite) ou le bouton Partager (carré avec flèche), touchez Partager, puis faites défiler et touchez « Sur l'écran d'accueil ».",  rf_t: "Parrainez un ami", rf_p: g => `Présentez Ecrici à un commerçant. Quand il fait son premier paiement, vous recevez ${g}. Il écrit votre numéro dans « Recommandé par » ou ouvre votre lien.`, rf_copy: "Copier mon lien", rf_wa: "Envoyer sur WhatsApp", rf_msg: (l) => `Bonjour 😊 J'utilise Ecrici pour gérer mes ventes, mes crédits et mon stock. Essayez-le gratuitement pendant 30 jours : ${l}`, pay_btn: "Abonnement : payer ou renouveler", pay_t: "Abonnement Ecrici", pay_len: "Choisissez la durée", pay_m1: "1 mois", pay_m3: "3 mois", pay_m12: "12 mois", pay_to: a => `Envoyez ${a} à :`, pay_nodet: "Écrivez-nous sur WhatsApp pour recevoir les détails de paiement.", pay_ref: "Référence du paiement ou nom de l'expéditeur", pay_go: "J'ai payé", pay_cp: "Copier les détails", pay_cpd: "Copié", pay_wa: "Écrire sur WhatsApp", pay_ok_t: "Merci !", pay_ok_p: "Nous vérifions votre paiement. Votre abonnement sera activé dans les 24 heures, souvent bien plus vite.", pay_chk: "Actualiser", pay_cls: "Fermer", pay_fail: "Envoi impossible. Vérifiez la connexion et réessayez.", pay_msg: (n, p, a, m) => `Bonjour, j'ai payé mon abonnement Ecrici (${m} mois, ${a}) pour la boutique ${n} (${p}).`, ref_l: "Recommandé par (facultatif)", ref_h: "Nom ou numéro de la personne qui vous a présenté Ecrici.", hint_name: "Écrivez en MAJUSCULES, ex : KOFI FASHION", hint_phone: "Chiffres seulement, sans le +. Ex :",  forgot: "Mot de passe oublié ? WhatsApp", terms_a: "En créant un compte, vous acceptez les", terms_b: "conditions d'utilisation", terms_d: "et la", terms_e: "politique de confidentialité", terms_c: ": pas d'arnaque ni d'articles illégaux. Ecrici peut désactiver une page signalée.", wa_pw: p => `Bonjour, j'ai oublié mon mot de passe Ecrici. Mon numéro : ${p}`,
+    inst: "Installer l'application", f_plan: "Abonnement :", f_help: "Besoin d'aide ? WhatsApp", f_priv: "Confidentialité", f_terms: "Conditions d'utilisation", f_mkt: "Vous cherchez à acheter ? Parcourir Ecrici Market", ios_t: "Sur iPhone : ouvrez ce site dans Safari, touchez ••• (en bas à droite) ou le bouton Partager (carré avec flèche), touchez Partager, puis faites défiler et touchez « Sur l'écran d'accueil ».",  rf_t: "Parrainez un ami", rf_p: g => `Présentez Ecrici à un commerçant. Quand il fait son premier paiement, vous recevez ${g}. Il écrit votre numéro dans « Recommandé par » ou ouvre votre lien.`, rf_copy: "Copier mon lien", rf_wa: "Envoyer sur WhatsApp", rf_msg: (l) => `Bonjour 😊 J'utilise Ecrici pour gérer mes ventes, mes crédits et mon stock. Essayez-le gratuitement pendant 30 jours : ${l}`, pay_btn: "Abonnement : payer ou renouveler", pay_t: "Abonnement Ecrici", pay_len: "Choisissez la durée", pay_m1: "1 mois", pay_m3: "3 mois", pay_m12: "12 mois", pay_to: a => `Envoyez ${a} à :`, pay_nodet: "Écrivez-nous sur WhatsApp pour recevoir les détails de paiement.", pay_ref: "Référence du paiement ou nom de l'expéditeur", pay_go: "J'ai payé", pay_cp: "Copier les détails", pay_cpd: "Copié", pay_wa: "Écrire sur WhatsApp", pay_fp: a => "Payer " + a + " par Mobile Money", pay_oth: "Autre façon de payer", fp_ok_t: "Paiement reçu ✓", fp_ok_p: d => "Votre Ecrici est actif jusqu'au " + d + ". Merci !", fp_wait_t: "Paiement pas encore confirmé", fp_wait_p: "Si vous avez payé, votre compte s'active automatiquement en quelques minutes. Rouvrez Ecrici dans un instant.", fp_no_t: "Paiement non terminé", fp_no_p: "Aucun argent n'a été prélevé. Vous pouvez réessayer quand vous voulez.", pay_ok_t: "Merci !", pay_ok_p: "Nous vérifions votre paiement. Votre abonnement sera activé dans les 24 heures, souvent bien plus vite.", pay_chk: "Actualiser", pay_cls: "Fermer", pay_fail: "Envoi impossible. Vérifiez la connexion et réessayez.", pay_msg: (n, p, a, m) => `Bonjour, j'ai payé mon abonnement Ecrici (${m} mois, ${a}) pour la boutique ${n} (${p}).`, ref_l: "Recommandé par (facultatif)", ref_h: "Nom ou numéro de la personne qui vous a présenté Ecrici.", hint_name: "Écrivez en MAJUSCULES, ex : KOFI FASHION", hint_phone: "Chiffres seulement, sans le +. Ex :",  forgot: "Mot de passe oublié ? WhatsApp", terms_a: "En créant un compte, vous acceptez les", terms_b: "conditions d'utilisation", terms_d: "et la", terms_e: "politique de confidentialité", terms_c: ": pas d'arnaque ni d'articles illégaux. Ecrici peut désactiver une page signalée.", wa_pw: p => `Bonjour, j'ai oublié mon mot de passe Ecrici. Mon numéro : ${p}`,
     wa_new: (n, p) => `Bonjour, je viens de créer mon compte Ecrici pour la boutique ${n} (${p}). Merci de l'activer.`,
     wa_renew: (n, p) => `Bonjour, je souhaite renouveler mon abonnement Ecrici pour la boutique ${n} (${p}).`,
     acct: "Compte", until: d => `Actif jusqu'au ${d}`, sync_ok: "Synchronisé", sync_wait: "En attente de connexion", logout_q: "Se déconnecter ? Les données de cette boutique seront retirées de ce téléphone (elles restent dans votre compte).",
@@ -151,7 +151,7 @@ const G = {
     ab_li: ["Sales and PDF receipts named after the customer", "Customer credit and debts with WhatsApp reminders", "Stock of products and services", "Daily and monthly report: sales, expenses, profit", "Several shops and employees, each with their own login", "Works on phone, tablet and computer"],
     faq_h: "Frequently asked questions",
     faq: [["Does Ecrici work without internet?", "Yes. You keep selling when the network is down. Everything saves on the phone and syncs to your account when you are back online."], ["Can I send receipts on WhatsApp?", "Yes. Every sale makes a PDF receipt or invoice you can send in one tap."], ["How much does Ecrici cost?", "It starts from a low monthly price per shop, with a 30-day free trial. Extra shops cost a little more. The price for your country is shown at the bottom of this page."], ["Can I manage several shops and employees?", "Yes. Each shop has its own books and each employee has their own login."], ["Can I delete my account?", "Yes, at any time. In the app: Settings, Account, \"Delete my account\". Your account and all your data are erased from our servers. Make a backup first."]],
-    biz_l: "Choose your business type", biz_h: "Select the category that best describes your business. The whole app adapts to it.", e_biz: "Tap your type of business above to continue.", biz_shop: "Shop / supermarket / general trade", biz_electronics: "Electronics (phones, laptops, TVs, generators)", biz_pharmacy: "Pharmacy / chemist", biz_food: "Restaurant / bar / food", biz_beauty: "Salon / barber / beauty", biz_health: "Clinic / hospital / lab", biz_school: "School / training", biz_repair: "Artisans & repairs (plumber, electrician, garage, tailoring…)", biz_travel: "Travel & tours", biz_services: "Other services", biz_rent: "Rentals (landlord)", biz_hotel: "Hotel / guesthouse", rf_t: "Refer a friend", rf_p: g => `Introduce Ecrici to a shop owner. When they make their first payment, you get ${g}. They write your number under "Referred by" or open your link.`, rf_copy: "Copy my link", rf_wa: "Send on WhatsApp", rf_msg: (l) => `Hello 😊 I use Ecrici to manage my sales, credit and stock. Try it free for 30 days: ${l}`, pay_btn: "Subscription: pay or renew", pay_t: "Ecrici subscription", pay_len: "Choose how long", pay_m1: "1 month", pay_m3: "3 months", pay_m12: "12 months", pay_to: a => `Send ${a} to:`, pay_nodet: "Message us on WhatsApp to get the payment details.", pay_ref: "Payment reference or sender name", pay_go: "I have paid", pay_cp: "Copy details", pay_cpd: "Copied", pay_wa: "Message us on WhatsApp", pay_ok_t: "Thank you!", pay_ok_p: "We are checking your payment. Your subscription will be active within 24 hours, often much sooner.", pay_chk: "Refresh", pay_cls: "Close", pay_fail: "Could not send. Check your connection and try again.", pay_msg: (n, p, a, m) => `Hello, I paid my Ecrici subscription (${m} months, ${a}) for the shop ${n} (${p}).`, ref_l: "Referred by (optional)", ref_h: "Name or number of the person who introduced you to Ecrici.", inst: "Install the app", f_plan: "Plan:", f_help: "Need help? WhatsApp", f_priv: "Privacy", f_terms: "Terms of use", f_mkt: "Looking to buy? Browse Ecrici Market", ios_t: "On iPhone: open this site in Safari, tap ••• (bottom right) or the Share button (square with an arrow), tap Share, then scroll and tap \"Add to Home Screen\".",  hint_name: "Write in CAPITAL letters, e.g. KOFI FASHION", hint_phone: "Digits only, no + sign. Example:",  forgot: "Forgot password? WhatsApp", terms_a: "By creating an account you accept the", terms_b: "terms of use", terms_d: "and the", terms_e: "privacy policy", terms_c: ": no scams or illegal items. Ecrici can turn off a reported page.", wa_pw: p => `Hello, I forgot my Ecrici password. My number: ${p}`,
+    biz_l: "Choose your business type", biz_h: "Select the category that best describes your business. The whole app adapts to it.", e_biz: "Tap your type of business above to continue.", biz_shop: "Shop / supermarket / general trade", biz_electronics: "Electronics (phones, laptops, TVs, generators)", biz_pharmacy: "Pharmacy / chemist", biz_food: "Restaurant / bar / food", biz_beauty: "Salon / barber / beauty", biz_health: "Clinic / hospital / lab", biz_school: "School / training", biz_repair: "Artisans & repairs (plumber, electrician, garage, tailoring…)", biz_travel: "Travel & tours", biz_services: "Other services", biz_rent: "Rentals (landlord)", biz_hotel: "Hotel / guesthouse", rf_t: "Refer a friend", rf_p: g => `Introduce Ecrici to a shop owner. When they make their first payment, you get ${g}. They write your number under "Referred by" or open your link.`, rf_copy: "Copy my link", rf_wa: "Send on WhatsApp", rf_msg: (l) => `Hello 😊 I use Ecrici to manage my sales, credit and stock. Try it free for 30 days: ${l}`, pay_btn: "Subscription: pay or renew", pay_t: "Ecrici subscription", pay_len: "Choose how long", pay_m1: "1 month", pay_m3: "3 months", pay_m12: "12 months", pay_to: a => `Send ${a} to:`, pay_nodet: "Message us on WhatsApp to get the payment details.", pay_ref: "Payment reference or sender name", pay_go: "I have paid", pay_cp: "Copy details", pay_cpd: "Copied", pay_wa: "Message us on WhatsApp", pay_fp: a => "Pay " + a + " by mobile money", pay_oth: "Other way to pay", fp_ok_t: "Payment received ✓", fp_ok_p: d => "Your Ecrici is active until " + d + ". Thank you!", fp_wait_t: "Payment not confirmed yet", fp_wait_p: "If you paid, your account activates automatically within a few minutes. Open Ecrici again shortly.", fp_no_t: "Payment not completed", fp_no_p: "No money was taken. You can try again anytime.", pay_ok_t: "Thank you!", pay_ok_p: "We are checking your payment. Your subscription will be active within 24 hours, often much sooner.", pay_chk: "Refresh", pay_cls: "Close", pay_fail: "Could not send. Check your connection and try again.", pay_msg: (n, p, a, m) => `Hello, I paid my Ecrici subscription (${m} months, ${a}) for the shop ${n} (${p}).`, ref_l: "Referred by (optional)", ref_h: "Name or number of the person who introduced you to Ecrici.", inst: "Install the app", f_plan: "Plan:", f_help: "Need help? WhatsApp", f_priv: "Privacy", f_terms: "Terms of use", f_mkt: "Looking to buy? Browse Ecrici Market", ios_t: "On iPhone: open this site in Safari, tap ••• (bottom right) or the Share button (square with an arrow), tap Share, then scroll and tap \"Add to Home Screen\".",  hint_name: "Write in CAPITAL letters, e.g. KOFI FASHION", hint_phone: "Digits only, no + sign. Example:",  forgot: "Forgot password? WhatsApp", terms_a: "By creating an account you accept the", terms_b: "terms of use", terms_d: "and the", terms_e: "privacy policy", terms_c: ": no scams or illegal items. Ecrici can turn off a reported page.", wa_pw: p => `Hello, I forgot my Ecrici password. My number: ${p}`,
     wa_new: (n, p) => `Hello, I just created my Ecrici account for the shop ${n} (${p}). Please activate it.`,
     wa_renew: (n, p) => `Hello, I would like to renew my Ecrici subscription for the shop ${n} (${p}).`,
     acct: "Account", until: d => `Active until ${d}`, sync_ok: "Synced", sync_wait: "Waiting for connection", logout_q: "Log out? This shop's data will be removed from this phone (it stays in your account).",
@@ -375,6 +375,7 @@ async function loadMe() {
 async function enter() {
   if (!sess) { showGate("auth"); return; }
   showGate("loading");
+  try { await fpReturn(); } catch (e) {}
   let shop;
   try {
     const info = await loadMe();
@@ -405,10 +406,10 @@ async function enter() {
   if (!shop) { showGate("error"); return; }
   const a = { uid: sess.uid, shopId, lid, ledgerName, branches: member || !multiOk ? undefined : branches, role: member ? "employee" : "owner", mname: member ? member.name : "", status: shop.status, paid_until: shop.paid_until, name: shop.name, phone: shop.phone, country: shop.country, checked: Date.now() };
   lsSet(K.acct, JSON.stringify(a));
-  if (!valid(a) || branchBlocked) { active = false; showGate(member ? "blocked" : a.status === "pending" ? "pending" : "blocked"); return; }
+  if (!valid(a) || branchBlocked) { active = false; showGate(member ? "blocked" : a.status === "pending" ? "pending" : "blocked"); fpShow(); return; }
   try { await reconcile(ledShop(shop)); } catch (e) { if (e.auth) { showGate("auth"); return; } }
   lsDel("ecrici-join"); form.code = ""; if (mode === "join") mode = "login";
-  active = true; lastCheck = Date.now(); hideGate(); updateStatus(); render(); loadAnn();
+  active = true; lastCheck = Date.now(); hideGate(); updateStatus(); render(); loadAnn(); fpShow();
 }
 async function loadAnn() {
   try { const r = await api("/rest/v1/announcements?select=id,fr,en,link&order=created_at.desc&limit=1"); const x = r && r.ok && Array.isArray(r.json) ? r.json[0] : null;
@@ -758,6 +759,7 @@ document.addEventListener("click", e => {
   else if (b.dataset.lgAct === "pay-close" || (b.dataset.lgAct === "pay-veil" && e.target === b)) { if (!py.busy) { py.open = false; drawPay(); } }
   else if (b.dataset.lgAct === "pay-m") { py.months = Number(b.dataset.m) || 1; drawPay(); }
   else if (b.dataset.lgAct === "pay-go") sendClaim();
+  else if (b.dataset.lgAct === "pay-fp") startFp();
   else if (b.dataset.lgAct === "pay-cp") { try { navigator.clipboard.writeText(payLines().join("\n")); py.copied = true; drawPay(); setTimeout(() => { py.copied = false; drawPay(); }, 1500); } catch (x) {} }
   else if (b.dataset.lgAct === "pay-chk") { py.open = false; drawPay(); enter(); }
   else if (b.dataset.lgAct === "chpw") changePassword();
@@ -768,11 +770,12 @@ document.addEventListener("click", e => {
 }, true);
 
 /* ---------- subscription payment (customer says "I have paid", admin confirms) ---------- */
-const py = { open: false, months: 1, err: "", busy: false, sent: false, copied: false };
+const py = { open: false, months: 1, err: "", busy: false, sent: false, copied: false, fpr: "", fpd: "" };
+const FPC = ["BJ", "TG", "CI", "SN", "BF", "ML", "NE"];
 const payLines = () => { const t = CFG.payTo || {}, cc = curCountry(); const v = t[cc] || t.default || []; return (Array.isArray(v) ? v : [String(v)]).filter(Boolean); };
 async function openPay() {
   if (member) return;
-  py.open = true; py.err = ""; py.busy = false; py.sent = false; py.copied = false; py.months = 1; drawPay();
+  py.open = true; py.err = ""; py.busy = false; py.sent = false; py.copied = false; py.months = 1; py.fpr = ""; drawPay();
   try { const r = await api("/rest/v1/pay_claims?select=months&status=eq.pending&limit=1"); if (r && r.ok && Array.isArray(r.json) && r.json.length) { py.sent = true; if (py.open) drawPay(); } } catch (x) {}
 }
 function drawPay() {
@@ -783,22 +786,55 @@ function drawPay() {
   const cc = curCountry(), l = lang(), base = priceOf(cc).base, amt = fmtMoney(base * py.months, cc, l), lines = payLines();
   const opt = m => `<button class="btn${py.months === m ? " primary" : ""}" data-lg-act="pay-m" data-m="${m}" style="flex:1;padding:10px 4px">${esc(g("pay_m" + m))}<br><small>${esc(fmtMoney(base * m, cc, l))}</small></button>`;
   let body;
-  if (py.sent) body = `<h2>${esc(g("pay_ok_t"))}</h2><p class="note" style="margin:0">${esc(g("pay_ok_p"))}</p>
+  if (py.fpr) {
+    const k = py.fpr === "paid" ? "ok" : (py.fpr === "declined" || py.fpr === "canceled") ? "no" : "wait";
+    const d = py.fpd ? new Date(py.fpd + "T12:00:00").toLocaleDateString(l === "fr" ? "fr-FR" : "en-GB", { day: "numeric", month: "long", year: "numeric" }) : "";
+    body = `<h2>${esc(g("fp_" + k + "_t"))}</h2><p class="note" style="margin:0">${esc(k === "ok" ? g("fp_ok_p", d) : g("fp_" + k + "_p"))}</p>
+    <div class="actions"><button class="btn primary" data-lg-act="pay-close">${esc(g("pay_cls"))}</button></div>`;
+  } else if (py.sent) body = `<h2>${esc(g("pay_ok_t"))}</h2><p class="note" style="margin:0">${esc(g("pay_ok_p"))}</p>
     <div class="actions"><button class="btn primary" data-lg-act="pay-chk">${esc(g("pay_chk"))}</button><button class="btn" data-lg-act="pay-close">${esc(g("pay_cls"))}</button></div>`;
   else {
-    const a = shopRow(), wa = waLink(g("pay_msg", a.name || "", a.phone || "", amt, py.months));
-    body = `<h2>${esc(g("pay_t"))}</h2><p class="note" style="margin:0">${esc(g("pay_len"))}</p>
-    <div style="display:flex;gap:8px">${opt(1)}${opt(3)}${opt(12)}</div>
-    ${lines.length ? `<div class="note" style="margin:0"><b>${esc(g("pay_to", amt))}</b><br>${lines.map(x => esc(x)).join("<br>")}</div>
+    const a = shopRow(), wa = waLink(g("pay_msg", a.name || "", a.phone || "", amt, py.months)), fpOk = FPC.includes(cc);
+    const manual = `${lines.length ? `<div class="note" style="margin:0"><b>${esc(g("pay_to", amt))}</b><br>${lines.map(x => esc(x)).join("<br>")}</div>
     <button class="btn" data-lg-act="pay-cp">${esc(py.copied ? g("pay_cpd") : g("pay_cp"))}</button>` : `<div class="note" style="margin:0">${esc(g("pay_nodet"))}</div>`}
-    <div class="field"><label for="pay-ref">${esc(g("pay_ref"))}</label><input id="pay-ref" autocomplete="off" maxlength="80" value="${esc(keep)}"></div>
-    ${py.err ? `<div class="err" role="alert">${esc(py.err)}</div>` : ""}
-    <div class="actions"><button class="btn primary" data-lg-act="pay-go" ${py.busy ? "disabled" : ""}>${esc(py.busy ? g("wait") : g("pay_go"))}</button>
-    ${wa ? `<a class="btn" href="${wa}" target="_blank" rel="noopener" style="text-decoration:none;text-align:center">${esc(g("pay_wa"))}</a>` : ""}
-    <button class="btn" data-lg-act="pay-close" ${py.busy ? "disabled" : ""}>${esc(g("pay_cls"))}</button></div>`;
+    <div class="field"><label for="pay-ref">${esc(g("pay_ref"))}</label><input id="pay-ref" autocomplete="off" maxlength="80" value="${esc(keep)}"></div>`;
+    const err = py.err ? `<div class="err" role="alert">${esc(py.err)}</div>` : "";
+    const go = `<button class="btn primary" data-lg-act="pay-go" ${py.busy ? "disabled" : ""}>${esc(py.busy ? g("wait") : g("pay_go"))}</button>
+    ${wa ? `<a class="btn" href="${wa}" target="_blank" rel="noopener" style="text-decoration:none;text-align:center">${esc(g("pay_wa"))}</a>` : ""}`;
+    const cls = `<button class="btn" data-lg-act="pay-close" ${py.busy ? "disabled" : ""}>${esc(g("pay_cls"))}</button>`;
+    const head = `<h2>${esc(g("pay_t"))}</h2><p class="note" style="margin:0">${esc(g("pay_len"))}</p>
+    <div style="display:flex;gap:8px">${opt(1)}${opt(3)}${opt(12)}</div>`;
+    if (fpOk) body = `${head}<button class="btn primary" data-lg-act="pay-fp" ${py.busy ? "disabled" : ""} style="padding:14px">${esc(py.busy ? g("wait") : g("pay_fp", amt))}</button>${err}
+    <details style="margin:4px 0"><summary style="cursor:pointer;padding:8px 0">${esc(g("pay_oth"))}</summary><div style="display:grid;gap:10px">${manual}<div class="actions">${go}</div></div></details>
+    <div class="actions">${cls}</div>`;
+    else body = `${head}${manual}${err}<div class="actions">${go}${cls}</div>`;
   }
   el.innerHTML = `<div class="veil" data-lg-act="pay-veil"><div class="sheet" role="dialog" aria-modal="true"><div class="dlg">${body}</div></div></div>`;
 }
+async function startFp() {
+  if (py.busy || member) return;
+  py.busy = true; py.err = ""; drawPay();
+  try {
+    const r = await api("/functions/v1/fedapay", { method: "POST", body: { action: "create", shop_id: shopId || sess.uid, months: py.months, origin: location.origin } });
+    if (r.ok && r.json && /^https:\/\//.test(r.json.url || "")) { location.href = r.json.url; return; }
+    py.err = g("pay_fail");
+  } catch (x) { py.err = g("pay_fail"); }
+  py.busy = false; drawPay();
+}
+/* back from the FedaPay page: ?fp=<payment id>. We ask the server, which asks FedaPay. */
+async function fpReturn() {
+  let id = ""; try { id = new URLSearchParams(location.search).get("fp") || ""; } catch (e) {}
+  if (!/^[0-9a-f-]{36}$/i.test(id) || !sess) return;
+  try { const sp = new URLSearchParams(location.search); sp.delete("fp"); sp.delete("id"); sp.delete("status"); const q = sp.toString(); history.replaceState(null, "", location.pathname + (q ? "?" + q : "") + location.hash); } catch (e) {}
+  let st = "pending", until = "";
+  for (let i = 0; i < 4; i++) {
+    try { const r = await api("/functions/v1/fedapay", { method: "POST", body: { action: "check", pay_id: id } }); if (r.ok && r.json) { st = r.json.status || "pending"; until = r.json.paid_until || ""; } } catch (e) { break; }
+    if (st !== "pending") break;
+    await new Promise(r => setTimeout(r, 2500));
+  }
+  window.__fpRes = { st, until };
+}
+function fpShow() { const x = window.__fpRes; if (!x) return; window.__fpRes = null; py.open = true; py.fpr = x.st; py.fpd = x.until; drawPay(); }
 async function sendClaim() {
   if (py.busy || member) return;
   const ref = ((document.getElementById("pay-ref") || {}).value || "").trim().slice(0, 80);
