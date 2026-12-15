@@ -71,5 +71,11 @@
       "form_factor": "narrow",
       "label": "Popular products near you"
     }
+  ],
+  "related_applications": [
+    {
+      "platform": "webapp",
+      "url": "https://www.ecrici.com/manifest.webmanifest"
+    }
   ]
 }
