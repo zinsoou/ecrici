@@ -61,7 +61,7 @@ const lsGet=k=>{try{return localStorage.getItem(k);}catch(e){return null;}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,v);}catch(e){}};
 const lsDel=k=>{try{localStorage.removeItem(k);}catch(e){}};
 let sess=null; try{ sess=JSON.parse(lsGet(SK)); }catch(e){}
-let pgq={}, pgqOk=false, actv={}, actOk=false, ann=[], annNoSql=false, annF={fr:"",en:"",link:"",until:""}, shops=[], fpays=[], fpOk=false, claims=[], branches=[], reps=[], pages=[], rvs=[], rvrep={}, promos={}, pmOpen="", pmItems=[], pmSel=[], pmNoSql=false, q="", pq="", filter="all", rf="reported", tab=lsGet("ecrici-admin-tab")||"today", err="", msg="", msgLink="", lastEmail="";
+let pgq={}, pgqOk=false, actv={}, actOk=false, ann=[], annNoSql=false, annF={fr:"",en:"",link:"",until:""}, shops=[], fpays=[], fpOk=false, fpAll=false, fpUnf=false, claims=[], branches=[], reps=[], pages=[], rvs=[], rvrep={}, promos={}, pmOpen="", pmItems=[], pmSel=[], pmNoSql=false, q="", pq="", filter="all", rf="reported", tab=lsGet("ecrici-admin-tab")||"today", err="", msg="", msgLink="", lastEmail="";
 
 async function http(path,o){
   o=o||{};
@@ -176,13 +176,25 @@ function annLink(p){
 }
 function vPays(){
   if(!fpOk) return "";
-  const paid=fpays.filter(p=>p.status==="paid"), m0=new Date().toISOString().slice(0,7);
+  const paid=fpays.filter(p=>p.status==="paid"), unf=fpays.filter(p=>p.status!=="paid"), m0=new Date().toISOString().slice(0,7);
   const mon=paid.filter(p=>String(p.paid_at||p.created_at).slice(0,7)===m0).reduce((a,p)=>a+Number(p.amount||0),0);
-  const rows=fpays.slice(0,15).map(p=>{ const s=shops.find(x=>x.id===p.shop_id)||{}; const d=new Date(p.paid_at||p.created_at);
+  const row=p=>{ const s=shops.find(x=>x.id===p.shop_id)||{}; const d=new Date(p.paid_at||p.created_at);
     const st=p.status==="paid"?`<span class="chip active">paid</span>`:`<span class="chip pending">${esc(p.status==="pending"?"not finished":p.status)}</span>`;
-    return `<div class="item" style="padding:8px 0"><div class="grow"><div class="name" style="font-size:15px">${esc(s.name||s.phone||"Unknown")}</div><div class="muted">${p.months} month${p.months>1?"s":""} · ${esc(fmtAmt(p.amount,s.country))} · ${esc(d.toLocaleDateString("en-GB",{day:"numeric",month:"short"}))} ${esc(d.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"}))}</div></div>${st}</div>`; }).join("");
-  return `<h2>Online payments</h2><div class="card"><div class="muted">This month: <b>${esc(fmtAmt(mon,"BJ"))}</b> · ${paid.length} paid in total</div>${rows||`<div class="muted">No online payment yet.</div>`}</div>`;
+    return `<div class="item" style="padding:8px 0"><div class="grow"><div class="name" style="font-size:15px">${esc(s.name||s.phone||"Unknown")}</div><div class="muted">${p.months} month${p.months>1?"s":""} · ${esc(fmtAmt(p.amount,s.country))} · ${esc(d.toLocaleDateString("en-GB",{day:"numeric",month:"short"}))} ${esc(d.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"}))}</div></div>${st}</div>`; };
+  const shown=fpAll?paid:paid.slice(0,5);
+  let h=`<h2>Online payments</h2><div class="card"><div class="muted">This month: <b>${esc(fmtAmt(mon,"BJ"))}</b> · ${paid.length} paid in total</div>${shown.map(row).join("")||`<div class="muted">No online payment yet.</div>`}`;
+  if(paid.length>5) h+=`<div class="row"><button data-fpt="all">${fpAll?"Show fewer":"Show all "+paid.length+" paid"}</button></div>`;
+  if(unf.length) h+=`<div class="muted" style="margin-top:6px">${unf.length} unfinished attempt${unf.length>1?"s":""} (someone tapped Pay, then closed it). <a href="#" data-fpt="unf" style="color:inherit;text-decoration:underline">${fpUnf?"Hide":"Show"}</a></div>`+(fpUnf?unf.slice(0,20).map(row).join(""):"");
+  return h+`</div>`;
 }
+function vMoney(){
+  const t=todoCounts(), out=[];
+  if(claims.length) out.push(`<h2>Payments to check (${claims.length})</h2>`+claims.map(c=>{ const s=shops.find(x=>x.id===c.shop_id)||{}; const amt=fmtAmt(P(s.country).base*c.months,s.country);
+    return `<div class="card"><div class="item"><div class="av">₣</div><div class="grow"><div class="name">${esc(s.name||s.phone||"Unknown")}</div><div class="muted">${c.months} month${c.months>1?"s":""} · ${esc(amt)} · ref: ${esc(c.ref||"none")}</div></div></div><div class="muted">Check the money arrived, then confirm.</div><div class="row"><button class="p" data-id="${esc(c.shop_id)}" data-cid="${esc(c.id)}" data-a="claim-ok">Confirm</button><button data-id="${esc(c.shop_id)}" data-cid="${esc(c.id)}" data-a="claim-no">Reject</button></div></div>`; }).join(""));
+  const due=shops.filter(s=>s.ref_status==="due"); if(due.length) out.push(`<h2>Rewards to pay (${due.length})</h2>`+due.map(s=>`<div class="card"><div class="item"><div class="av">★</div><div class="grow"><div class="name">${esc(s.referred_by)} · ${esc(fmtAmt(rew(s.country),s.country))}</div><div class="muted">for ${esc(s.name||s.phone)}</div></div><button class="p" data-id="${esc(s.id)}" data-a="refpaid">Mark paid</button></div></div>`).join(""));
+  return (out.length?out.join(""):`<div class="card"><div class="empty"><b>✓</b>No payment to check and no reward to pay.</div></div>`)+vPays();
+}
+function vMsgs(){ return vAnn()+vNudge(); }
 function vAnn(){
   const sent=anGet(), L=pages.filter(p=>p.slug&&p.active&&!p.blocked&&p.phone&&!sent[p.slug]);
   if(!L.length) return "";
@@ -234,7 +246,7 @@ const stars=n=>"★".repeat(n)+"☆".repeat(5-n);
 const dshort=d=>{ try{ return new Date(d).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}); }catch(e){ return ""; } };
 function frame(inner){
   const t=todoCounts();
-  const T=[["today","Today",t.total],["shops","Shops",0],["pages","Pages",t.pg],["reviews","Reviews",t.rv],["notice","Notice",0],["stats","Stats",0]];
+  const T=[["today","Today",t.total],["money","Money",t.money],["shops","Shops",0],["pages","Pages",t.pg],["reviews","Reviews",t.rv],["notice","Notice",0],["stats","Stats",0]];
   app.innerHTML=`<header class="bar"><div class="wrap"><div class="top"><div class="brand"><i>E</i><span>Ecrici <small>Admin</small></span></div><button id="out">Log out</button></div>
     <nav class="tabs" role="tablist">${T.map(([k,l,n])=>`<button role="tab" aria-selected="${tab===k}" data-tab="${k}">${l}${n?`<span class="n">${n}</span>`:""}</button>`).join("")}</nav></div></header>
     <main>${err?`<div class="err" id="er" style="background:var(--bad-bg);padding:10px 12px;border-radius:12px">${esc(err)}</div>`:""}${msg?`<div class="ok">${esc(msg)}${msgLink?` · <a href="${esc(msgLink)}" target="_blank" rel="noopener">Send on WhatsApp</a>`:""}</div>`:""}${inner}</main>`;
@@ -242,13 +254,13 @@ function frame(inner){
 function todoCounts(){
   const pend=shops.filter(s=>state(s)==="pending").length, br=branches.filter(b=>b.status==="pending").length, mk=shops.filter(s=>s.market_ok===false&&s.market_asked).length, rw=shops.filter(s=>s.ref_status==="due").length;
   const gp=Object.keys(repsBy()).length, rrep=rvFlag().length;
-  return {pend,br,mk,rw,claims:claims.length,pg:gp,rv:rrep,total:pend+br+mk+rw+claims.length+gp+rrep};
+  return {pend,br,mk,rw,claims:claims.length,pg:gp,rv:rrep,money:rw+claims.length,total:pend+br+mk+gp+rrep+((rw+claims.length)?1:0)};
 }
 const repsBy=()=>{ const g={}; reps.forEach(r=>{ (g[r.slug]=g[r.slug]||{slug:r.slug,n:0,why:{}}).n++; g[r.slug].why[r.reason]=(g[r.slug].why[r.reason]||0)+1; }); return g; };
 const rvFlag=()=>rvs.filter(r=>(rvrep[r.id]||0)>0||r.hidden);
 function draw(){ draw0(); const sg=err+"|"+msg; if((err||msg)&&sg!==window.__sg) window.scrollTo(0,0); window.__sg=sg; }
 function draw0(){
-  const v={today:vToday,shops:vShops,pages:vPages,reviews:vReviews,notice:vNotice,stats:vStats}[tab]||vToday;
+  const v={today:vToday,shops:vShops,pages:vPages,reviews:vReviews,notice:vNotice,stats:vStats,money:vMoney}[tab]||vToday;
   frame(v());
   const keep=document.activeElement&&document.activeElement.id;
   $("#out").onclick=()=>{ sess=null; lsDel(SK); err=""; login(); };
@@ -266,6 +278,7 @@ document.addEventListener("click",e=>{
   if(d.ans){ anMark(d.ans); draw(); return; }
   if(d.ns){ ndMark(d.ns,99); draw(); return; }
   if(d.an){ annAct(d.an); return; }
+  if(d.fpt){ if(d.fpt==="all") fpAll=!fpAll; else fpUnf=!fpUnf; draw(); e.preventDefault(); return; }
   if(d.tab){ tab=d.tab; lsSet("ecrici-admin-tab",tab); err=""; msg=""; draw(); window.scrollTo(0,0); }
   else if(d.go){ tab=d.go; if(d.f) filter=d.f; if(d.rf) rf=d.rf; lsSet("ecrici-admin-tab",tab); err=""; msg=""; draw(); window.scrollTo(0,0); }
   else if(d.f!==undefined&&!d.go){ filter=d.f; draw(); }
@@ -281,17 +294,15 @@ document.addEventListener("click",e=>{
 /* ---- TODAY ---- */
 function vToday(){
   const t=todoCounts(), out=[];
-  if(claims.length) out.push(`<h2>Payments to check (${claims.length})</h2>`+claims.map(c=>{ const s=shops.find(x=>x.id===c.shop_id)||{}; const amt=fmtAmt(P(s.country).base*c.months,s.country);
-    return `<div class="card"><div class="item"><div class="av">₣</div><div class="grow"><div class="name">${esc(s.name||s.phone||"Unknown")}</div><div class="muted">${c.months} month${c.months>1?"s":""} · ${esc(amt)} · ref: ${esc(c.ref||"none")}</div></div></div><div class="muted">Check the money arrived, then confirm.</div><div class="row"><button class="p" data-id="${esc(c.shop_id)}" data-cid="${esc(c.id)}" data-a="claim-ok">Confirm</button><button data-id="${esc(c.shop_id)}" data-cid="${esc(c.id)}" data-a="claim-no">Reject</button></div></div>`; }).join(""));
   const pend=shops.filter(s=>state(s)==="pending"); if(pend.length) out.push(`<h2>New shops waiting (${pend.length})</h2>`+pend.map(s=>shopCard(s)).join(""));
   const mk=shops.filter(s=>s.market_ok===false&&s.market_asked); if(mk.length) out.push(`<h2>Market requests (${mk.length})</h2>`+mk.map(s=>`<div class="card"><div class="item"><div class="av">${esc(ini(s.name))}</div><div class="grow"><div class="name">${esc(s.name||s.phone)}</div><div class="muted">${esc(bizOf(s))} · wants a public page</div></div></div><div class="row"><button class="p" data-id="${esc(s.id)}" data-a="mkt-on">Allow in Market</button>${pvBtn(s)}${s.phone?`<a class="b" href="${esc(waOf(s.phone))}" target="_blank" rel="noopener">WhatsApp</a>`:""}</div></div>`).join(""));
   const br=branches.filter(b=>b.status==="pending"); if(br.length) out.push(`<h2>Extra shop requests (${br.length})</h2>`+br.map(b=>{ const o=shops.find(x=>x.id===b.owner_id)||{}; return `<div class="card"><div class="item"><div class="av">${esc(ini(b.name))}</div><div class="grow"><div class="name">${esc(b.name)}</div><div class="muted">Owner: ${esc(o.name||o.phone||"")}</div></div></div><div class="row"><button class="p" data-bid="${esc(b.id)}" data-ba="on">Activate (+${esc(fmtAmt(P(o.country).extra,o.country))})</button></div></div>`; }).join(""));
-  const due=shops.filter(s=>s.ref_status==="due"); if(due.length) out.push(`<h2>Rewards to pay (${due.length})</h2>`+due.map(s=>`<div class="card"><div class="item"><div class="av">★</div><div class="grow"><div class="name">${esc(s.referred_by)} · ${esc(fmtAmt(rew(s.country),s.country))}</div><div class="muted">for ${esc(s.name||s.phone)}</div></div><button class="p" data-id="${esc(s.id)}" data-a="refpaid">Mark paid</button></div></div>`).join(""));
+  if(t.claims||t.rw) out.push(`<div class="card"><div class="sec"><div><div class="name">💳 ${t.claims?t.claims+" payment"+(t.claims>1?"s":"")+" to confirm":""}${t.claims&&t.rw?" · ":""}${t.rw?t.rw+" reward"+(t.rw>1?"s":"")+" to pay":""}</div><div class="muted">Open the Money tab.</div></div><button class="p" data-go="money">Open</button></div></div>`);
   if(t.pg) out.push(`<div class="card"><div class="sec"><div><div class="name">⚠ ${t.pg} reported page${t.pg>1?"s":""}</div><div class="muted">Check them and keep or turn off.</div></div><button class="p" data-go="pages">Open</button></div></div>`);
   if(t.rv) out.push(`<div class="card"><div class="sec"><div><div class="name">⚠ ${t.rv} review${t.rv>1?"s":""} reported or hidden</div><div class="muted">Keep the honest ones, delete the rest.</div></div><button class="p" data-go="reviews">Open</button></div></div>`);
   const cnt={pending:0,active:0,expired:0,suspended:0}; shops.forEach(s=>cnt[state(s)]++);
   const kp=`<div class="kpi">${["active","pending","expired","suspended"].map(k=>`<button data-go="shops" data-f="${k}"><b>${cnt[k]}</b><span>${k}</span></button>`).join("")}</div>`;
-  return kp+(out.length?out.join(""):`<div class="card"><div class="empty"><b>✓</b>All clear. Nothing needs you right now.</div></div>`)+vPays()+vAnn()+vNudge();
+  return kp+(out.length?out.join(""):`<div class="card"><div class="empty"><b>✓</b>All clear. Nothing needs you right now.</div></div>`); 
 }
 /* ---- SHOPS ---- */
 function refLine(s){
@@ -379,7 +390,8 @@ async function pmAct(slug,a,days){
 function pmTog(i){ i=Number(i); const k=pmSel.indexOf(i); if(k>=0) pmSel.splice(k,1); else if(pmSel.length<3) pmSel.push(i); draw(); }
 /* ---- NOTICE (one message shown to every shop) ---- */
 const annLive=()=>ann.find(x=>x.active&&(!x.until||x.until>=today()));
-function vNotice(){
+function vNotice(){ return vNotice0()+vMsgs(); }
+function vNotice0(){
   if(annNoSql) return `<h2>Notice</h2><div class="card"><div class="muted">Run the file <b>upgrade-v160-announcements.sql</b> in Supabase (SQL Editor) once, then reload this page.</div></div>`;
   const cur=annLive();
   const now=cur?`<div class="card"><div class="name">Showing now</div><div class="muted">FR: ${esc(cur.fr)}</div><div class="muted">EN: ${esc(cur.en)}</div>${cur.link?`<div class="muted">Link: ${esc(cur.link)}</div>`:""}<div class="muted">${cur.until?"Until "+esc(cur.until):"No end date"}</div><div class="row"><button class="d" data-an="stop">Stop this notice</button></div></div>`:`<div class="card"><div class="muted">No notice is showing right now.</div></div>`;
