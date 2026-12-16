@@ -1,5 +1,5 @@
 /* Offline cache. Bump VERSION whenever you upload a new index.html. */
-const VERSION = "ecrici-v286";
+const VERSION = "ecrici-v288";
 const FILES = ["./", "index.html", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png", "config.js", "hosted.js", "privacy.html", "terms.html", "qr.js"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(VERSION).then(c => Promise.all(FILES.map(f => c.add(new Request(f,{cache:'reload'})).catch(() => {})))).then(() => self.skipWaiting()));
@@ -27,6 +27,14 @@ self.addEventListener("push", e => {
 });
 self.addEventListener("notificationclick", e => {
   e.notification.close();
+  const goto = (e.notification.data && e.notification.data.url) || "/";
+  if (/[?&]pay=1/.test(goto)) {   // renewal reminder: open the pay screen
+    e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(async cs => {
+      for (const c of cs) { try { await c.focus(); if (c.navigate) { await c.navigate("/?pay=1"); return; } } catch (_) {} }
+      return self.clients.openWindow("/?pay=1");
+    }));
+    return;
+  }
   e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(cs => {
     const isApp = c => { try { const p = new URL(c.url).pathname; return p === "/" || p === "/index.html"; } catch (_) { return false; } };
     for (const c of cs) { if (isApp(c) && "focus" in c) { try { c.postMessage({ t: "order" }); } catch (_) {} return c.focus(); } }
