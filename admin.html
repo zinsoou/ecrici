@@ -61,7 +61,7 @@ const lsGet=k=>{try{return localStorage.getItem(k);}catch(e){return null;}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,v);}catch(e){}};
 const lsDel=k=>{try{localStorage.removeItem(k);}catch(e){}};
 let sess=null; try{ sess=JSON.parse(lsGet(SK)); }catch(e){}
-let pgq={}, pgqOk=false, actv={}, actOk=false, ann=[], annNoSql=false, annF={fr:"",en:"",link:"",until:""}, shops=[], claims=[], branches=[], reps=[], pages=[], rvs=[], rvrep={}, promos={}, pmOpen="", pmItems=[], pmSel=[], pmNoSql=false, q="", pq="", filter="all", rf="reported", tab=lsGet("ecrici-admin-tab")||"today", err="", msg="", msgLink="", lastEmail="";
+let pgq={}, pgqOk=false, actv={}, actOk=false, ann=[], annNoSql=false, annF={fr:"",en:"",link:"",until:""}, shops=[], fpays=[], fpOk=false, claims=[], branches=[], reps=[], pages=[], rvs=[], rvrep={}, promos={}, pmOpen="", pmItems=[], pmSel=[], pmNoSql=false, q="", pq="", filter="all", rf="reported", tab=lsGet("ecrici-admin-tab")||"today", err="", msg="", msgLink="", lastEmail="";
 
 async function http(path,o){
   o=o||{};
@@ -174,6 +174,15 @@ function annLink(p){
    :"Hello "+nm+" 👋\n\nGood news from Ecrici! 🎉\n\n🌐 *Your shop now has its own address:*\n"+u+"\nShare it on your WhatsApp status, Facebook, Instagram and TikTok. 📲\n\n🔔 Open ecrici.com, *install the app* and *turn on notifications* so you never miss an order.\n\n🧾 *Receipts are now faster:* when a customer orders from your website, tap “Record the sale”, then send the receipt as a PDF on WhatsApp in one tap.\n\n📷 *Don't forget to add real products, with prices and pictures.* Without products there is nothing to order, and your products won't show on the Ecrici Market.\n\nThanks for choosing Ecrici! 🙏";
   return "https://wa.me/"+String(p.phone).replace(/\D/g,"")+"?text="+encodeURIComponent(t);
 }
+function vPays(){
+  if(!fpOk) return "";
+  const paid=fpays.filter(p=>p.status==="paid"), m0=new Date().toISOString().slice(0,7);
+  const mon=paid.filter(p=>String(p.paid_at||p.created_at).slice(0,7)===m0).reduce((a,p)=>a+Number(p.amount||0),0);
+  const rows=fpays.slice(0,15).map(p=>{ const s=shops.find(x=>x.id===p.shop_id)||{}; const d=new Date(p.paid_at||p.created_at);
+    const st=p.status==="paid"?`<span class="chip active">paid</span>`:`<span class="chip pending">${esc(p.status==="pending"?"not finished":p.status)}</span>`;
+    return `<div class="item" style="padding:8px 0"><div class="grow"><div class="name" style="font-size:15px">${esc(s.name||s.phone||"Unknown")}</div><div class="muted">${p.months} month${p.months>1?"s":""} · ${esc(fmtAmt(p.amount,s.country))} · ${esc(d.toLocaleDateString("en-GB",{day:"numeric",month:"short"}))} ${esc(d.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"}))}</div></div>${st}</div>`; }).join("");
+  return `<h2>Online payments</h2><div class="card"><div class="muted">This month: <b>${esc(fmtAmt(mon,"BJ"))}</b> · ${paid.length} paid in total</div>${rows||`<div class="muted">No online payment yet.</div>`}</div>`;
+}
 function vAnn(){
   const sent=anGet(), L=pages.filter(p=>p.slug&&p.active&&!p.blocked&&p.phone&&!sent[p.slug]);
   if(!L.length) return "";
@@ -282,7 +291,7 @@ function vToday(){
   if(t.rv) out.push(`<div class="card"><div class="sec"><div><div class="name">⚠ ${t.rv} review${t.rv>1?"s":""} reported or hidden</div><div class="muted">Keep the honest ones, delete the rest.</div></div><button class="p" data-go="reviews">Open</button></div></div>`);
   const cnt={pending:0,active:0,expired:0,suspended:0}; shops.forEach(s=>cnt[state(s)]++);
   const kp=`<div class="kpi">${["active","pending","expired","suspended"].map(k=>`<button data-go="shops" data-f="${k}"><b>${cnt[k]}</b><span>${k}</span></button>`).join("")}</div>`;
-  return kp+(out.length?out.join(""):`<div class="card"><div class="empty"><b>✓</b>All clear. Nothing needs you right now.</div></div>`)+vAnn()+vNudge();
+  return kp+(out.length?out.join(""):`<div class="card"><div class="empty"><b>✓</b>All clear. Nothing needs you right now.</div></div>`)+vPays()+vAnn()+vNudge();
 }
 /* ---- SHOPS ---- */
 function refLine(s){
@@ -449,6 +458,7 @@ async function load(){
   try{ const rq2=await api("/rest/v1/catalogs?select=slug,items:data->items,gal:data->gal,cover:data->>cover,tag:data->>tag,hrs:data->>hrs,biz:data->>biz&active=eq.true&blocked=eq.false&limit=1000"); pgqOk=rq2.ok&&Array.isArray(rq2.json); pgq={}; if(pgqOk) rq2.json.forEach(x=>{ pgq[x.slug]=x; }); }catch(e){ pgqOk=false; }
   const rb=await api("/rest/v1/branches?select=*&order=created_at.asc"); branches=(rb.ok&&Array.isArray(rb.json))?rb.json:[];
   const rc=await api("/rest/v1/pay_claims?select=*&status=eq.pending&order=created_at.asc"); claims=(rc.ok&&Array.isArray(rc.json))?rc.json:[];
+  try{ const rf=await api("/rest/v1/fedapay_pay?select=*&order=created_at.desc&limit=100"); fpOk=rf.ok&&Array.isArray(rf.json); fpays=fpOk?rf.json:[]; }catch(e){ fpOk=false; fpays=[]; }
   const rr=await api("/rest/v1/catalog_reports?select=*&order=created_at.desc&limit=500"); reps=(rr.ok&&Array.isArray(rr.json))?rr.json:[];
   let rp=await api("/rest/v1/catalogs?select=slug,shop_id,active,blocked,listed,verified,created_at,city,country,logo:data->>logo,name:data->>name,phone:data->>phone&order=created_at.desc&limit=1000"); if(!rp.ok) rp=await api("/rest/v1/catalogs?select=slug,shop_id,active,blocked,listed,verified,created_at,name:data->>name,phone:data->>phone&order=created_at.desc&limit=1000"); if(!rp.ok) rp=await api("/rest/v1/catalogs?select=slug,shop_id,active,blocked,listed,name:data->>name&limit=1000"); pages=(rp.ok&&Array.isArray(rp.json))?rp.json:[];
   const rpm=await api("/rest/v1/catalog_promos?select=*&limit=1000"); promos={}; pmNoSql=!rpm.ok; if(rpm.ok&&Array.isArray(rpm.json)) rpm.json.forEach(x=>{ promos[x.slug]=x; });
