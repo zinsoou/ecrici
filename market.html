@@ -74,7 +74,7 @@ h2{display:flex;align-items:baseline;justify-content:space-between;font-size:18p
 </style>
 </head>
 <body>
-<div class="bar"><div class="w"><a class="brand" href="/"><img src="/icon.svg" alt="" onerror="this.style.display='none'">Ecrici <span>Market</span></a><a class="pill mback" id="mb" href="/" hidden>← <span id="mbt"></span></a><div class="lgs" id="lg" role="group"></div></div></div>
+<div class="bar"><div class="w"><a class="brand" href="/"><img src="/icon.svg" alt="" onerror="this.style.display='none'">Ecrici <span>Market</span></a><a class="pill mback" id="mlg" href="/" hidden>← <span id="mbt"></span></a><div class="lgs" id="lg" role="group"></div></div></div>
 <div class="w">
 <section class="hero"><h1 id="hl"></h1><p id="sb"></p>
 <div class="sr"><label class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="search" autocomplete="off" maxlength="60" enterkeyhint="search"></label><button class="fb" id="fs" type="button" aria-expanded="false" aria-controls="fg"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span class="fl"></span><i class="dot" hidden></i></button></div>
@@ -166,7 +166,7 @@ function chrome(){ document.documentElement.lang=lg; const t=tx();
 const VISB={shop:["Voir les produits","Browse products"],electronics:["Voir les produits","Browse products"],food:["Voir le menu","See the menu"],beauty:["Voir les services","See services"],health:["Voir les soins","See services"],hotel:["Voir les chambres","See rooms"],school:["Voir les frais","See fees"],repair:["Demander un devis","Get a quote"],travel:["Voir les offres","See offers"],rent:["Voir les annonces","See listings"],services:["Demander un devis","Get a quote"]};
 const PHB={shop:["Boutique, produit, marque…","Shop, product, brand…"],electronics:["Téléphone, marque, ordinateur…","Phone, brand, computer…"],food:["Restaurant, plat, quartier…","Restaurant, dish, area…"],beauty:["Coiffure, salon, soin…","Hairdresser, salon, treatment…"],health:["Clinique, dentiste, laboratoire…","Clinic, dentist, laboratory…"],hotel:["Hôtel, chambre, ville…","Hotel, room, city…"],school:["École, formation, auto-école…","School, training, driving school…"],repair:["Plombier, électricien, maçon…","Plumber, electrician, mason…"],travel:["Agence, billet, transport…","Agency, ticket, transport…"],rent:["Maison, terrain, salle…","House, land, hall…"],services:["Photographe, traiteur, cours…","Photographer, caterer, lessons…"]};
 const vis=b=>{ const r=VISB[b]; return r?(lg==="fr"?r[0]:r[1]):tx().visit; }, phb=b=>{ const r=PHB[b]; return r?(lg==="fr"?r[0]:r[1]):tx().ph; };
-const url=p=>{ let ok=false; try{ ok=localStorage.getItem("ecrici-short")==="1"; }catch(e){} return (ok?"/s/":"/shop.html?s=")+encodeURIComponent(p); };
+const url=p=>{ let ok=false; try{ ok=localStorage.getItem("ecrici-short")==="1"&&!((window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone); }catch(e){} return (ok?"/s/":"/shop.html?s=")+encodeURIComponent(p); };
 const place=r=>{ const c2=CO.find(c=>c[0]===r.country); return [r.city,c2?nm(c2):""].filter(Boolean).join(", "); };
 const SVB=new Set(["repair","services","beauty","health","school","travel","rent"]);
 const isSv=r=>SVB.has(r.biz);
@@ -225,6 +225,6 @@ $("lg").addEventListener("click",e=>{ const b=e.target.closest("button[data-l]")
 if(!co&&!sp.has("c")){ try{ co=localStorage.getItem("ecrici-market-co")||""; }catch(e){} }
 chrome(); near(); load();
 </script>
-<script>try{var sa=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone;if(sa){var mb=document.getElementById("mb");if(mb){mb.hidden=false;var fr=/[?&]l=fr/.test(location.search)||(document.documentElement.lang||"").slice(0,2)==="fr"||(localStorage.getItem("ecrici-lang")||"")==="fr";document.getElementById("mbt").textContent=fr?"Mon cahier":"My ledger";}}}catch(e){}</script>
+<script>try{var sa=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone;if(sa){var mb=document.getElementById("mlg");if(mb){mb.hidden=false;var fr=/[?&]l=fr/.test(location.search)||(document.documentElement.lang||"").slice(0,2)==="fr"||(localStorage.getItem("ecrici-lang")||"")==="fr";document.getElementById("mbt").textContent=fr?"Mon cahier":"My ledger";}}}catch(e){}</script>
 </body>
 </html>
