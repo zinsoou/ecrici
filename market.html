@@ -61,6 +61,7 @@ h2{display:flex;align-items:baseline;justify-content:space-between;font-size:18p
 
 .alt{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}.alt .pill{min-height:40px}
 .sg2{margin:-2px 0 10px;color:var(--mut);font-size:13px}.sg2 b{color:var(--ink)}
+.mback{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink,inherit);font-weight:700;font-size:13px;text-decoration:none;margin-left:auto;margin-right:8px}.mback[hidden]{display:none}
 .brand img{object-fit:contain}.brand{min-height:44px}
 .sr{display:flex;gap:10px;align-items:stretch;max-width:640px}.sr .search{flex:1;min-width:0}
 .fb{flex:none;min-width:52px;height:52px;padding:0 14px;gap:8px;grid-auto-flow:column;font:inherit;font-size:.9rem;font-weight:650;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;position:relative;cursor:pointer;box-shadow:var(--sh)}.fb svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}.fb.on{border-color:var(--acc)}.fb .dot{position:absolute;top:7px;right:7px;width:10px;height:10px;border-radius:50%;background:var(--cta);box-shadow:0 0 0 2px var(--card)}.fb .dot[hidden]{display:none}.fb[aria-expanded=true]{background:var(--on);color:var(--onf);border-color:var(--on)}
@@ -73,7 +74,7 @@ h2{display:flex;align-items:baseline;justify-content:space-between;font-size:18p
 </style>
 </head>
 <body>
-<div class="bar"><div class="w"><a class="brand" href="/"><img src="/icon.svg" alt="" onerror="this.style.display='none'">Ecrici <span>Market</span></a><div class="lgs" id="lg" role="group"></div></div></div>
+<div class="bar"><div class="w"><a class="brand" href="/"><img src="/icon.svg" alt="" onerror="this.style.display='none'">Ecrici <span>Market</span></a><a class="pill mback" id="mb" href="/" hidden>← <span id="mbt"></span></a><div class="lgs" id="lg" role="group"></div></div></div>
 <div class="w">
 <section class="hero"><h1 id="hl"></h1><p id="sb"></p>
 <div class="sr"><label class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="search" autocomplete="off" maxlength="60" enterkeyhint="search"></label><button class="fb" id="fs" type="button" aria-expanded="false" aria-controls="fg"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span class="fl"></span><i class="dot" hidden></i></button></div>
@@ -84,7 +85,7 @@ h2{display:flex;align-items:baseline;justify-content:space-between;font-size:18p
 <div id="ps" hidden><h2 id="ph"></h2><div class="pg" id="pg"></div><div id="pm"></div></div>
 <div id="ss" hidden><h2 id="sph"></h2><div class="pg" id="sg2"></div></div>
 <h2 id="sh"></h2><div class="sg" id="r"></div><div id="mr"></div>
-<div class="ban"><div><b id="bt"></b><span id="bs"></span></div><a class="cta" id="bc" href="https://ecrici.com/"></a></div>
+<div class="ban"><div><b id="bt"></b><span id="bs"></span></div><a class="cta" id="bc" href="/"></a></div>
 <div class="ft" id="ft"></div>
 </div>
 <script src="/config.js"></script>
@@ -161,7 +162,7 @@ function chrome(){ document.documentElement.lang=lg; const t=tx();
   $("hl").textContent=t.hl; $("sb").textContent=t.sb; $("q").placeholder=phb(bz); soFill(); $("q").value=q; qi(); fltMark(); $("lg").innerHTML=(lg==="en"?'<span class="on">EN</span>':'<button type="button" data-l="en" aria-label="English">EN</button>')+(lg==="fr"?'<span class="on">FR</span>':'<button type="button" data-l="fr" aria-label="Français">FR</button>'); $("ph").textContent=t.pop; $("sph").textContent=t.pops; $("sh").textContent=t.shops; $("bt").textContent=t.bt; $("bs").textContent=t.bs; $("bc").textContent=t.cta;
   $("co").innerHTML=`<option value="">${esc(t.all)}</option>`+CO.map(c=>`<option value="${c[0]}" ${c[0]===co?"selected":""}>${esc(nm(c))}</option>`).join("");
   $("ch").innerHTML=`<button class="cat" data-b="" aria-pressed="${bz===""}"><b>✨</b>${esc(t.cat)}</button>`+BZ.map(b=>`<button class="cat" data-b="${b[0]}" aria-pressed="${bz===b[0]}"><b>${ICON[b[0]]||"🏪"}</b>${esc(nm(b))}</button>`).join("");
-  trades(); $("ft").innerHTML=`${esc(t.ft)} <a href="https://ecrici.com/">Ecrici</a><br><a href="/terms.html">${esc(t.tm)}</a> · <a href="/privacy.html">${esc(t.pv)}</a>`; }
+  trades(); $("ft").innerHTML=`${esc(t.ft)} <a href="/">Ecrici</a><br><a href="/terms.html">${esc(t.tm)}</a> · <a href="/privacy.html">${esc(t.pv)}</a>`; }
 const VISB={shop:["Voir les produits","Browse products"],electronics:["Voir les produits","Browse products"],food:["Voir le menu","See the menu"],beauty:["Voir les services","See services"],health:["Voir les soins","See services"],hotel:["Voir les chambres","See rooms"],school:["Voir les frais","See fees"],repair:["Demander un devis","Get a quote"],travel:["Voir les offres","See offers"],rent:["Voir les annonces","See listings"],services:["Demander un devis","Get a quote"]};
 const PHB={shop:["Boutique, produit, marque…","Shop, product, brand…"],electronics:["Téléphone, marque, ordinateur…","Phone, brand, computer…"],food:["Restaurant, plat, quartier…","Restaurant, dish, area…"],beauty:["Coiffure, salon, soin…","Hairdresser, salon, treatment…"],health:["Clinique, dentiste, laboratoire…","Clinic, dentist, laboratory…"],hotel:["Hôtel, chambre, ville…","Hotel, room, city…"],school:["École, formation, auto-école…","School, training, driving school…"],repair:["Plombier, électricien, maçon…","Plumber, electrician, mason…"],travel:["Agence, billet, transport…","Agency, ticket, transport…"],rent:["Maison, terrain, salle…","House, land, hall…"],services:["Photographe, traiteur, cours…","Photographer, caterer, lessons…"]};
 const vis=b=>{ const r=VISB[b]; return r?(lg==="fr"?r[0]:r[1]):tx().visit; }, phb=b=>{ const r=PHB[b]; return r?(lg==="fr"?r[0]:r[1]):tx().ph; };
@@ -207,7 +208,7 @@ async function load(more){ const my=++seq;
     if(!more) $("r").innerHTML="";
     if(!j.length&&!more&&q.length>=5&&!load.fz){ load.fz=1; const q0=q; try{ const q2=q0.normalize("NFD").replace(/[\u0300-\u036f]/g,"").slice(0,Math.max(3,q0.length-2)); const r2=await call("market_search",{p_q:q2,p_country:co||null,p_biz:bz||null,p_limit:24,p_offset:0}); if(r2.ok){ const j2=await r2.json(); if(my!==seq){ load.fz=0; return; } if(j2.length){ load.fz=0; $("r").innerHTML=`<p class="sg2" style="grid-column:1/-1">${esc(tx().rg)} <b>${esc(q2)}</b></p>`+j2.map(card).join(""); off=j2.length; $("mr").innerHTML=""; return; } } }catch(e){} load.fz=0; }
     if(!j.length&&!more){ const alts=[`<button class="pill on" data-x="all" type="button">${esc(tx().rst)}</button>`,co?`<button class="pill" data-x="co" type="button">${esc(tx().all)}</button>`:"",bz?`<button class="pill" data-x="bz" type="button">${esc(tx().allc)}</button>`:"",q?`<button class="pill" data-x="q" type="button">${esc(tx().clr)}</button>`:""].join(""); const cs=BZ.filter(b=>b[0]!==bz).slice(0,4).map(b=>`<button class="pill" data-b2="${b[0]}" type="button">${ICON[b[0]]||""} ${esc(nm(b))}</button>`).join("");
-      const first=bz&&!q; $("r").innerHTML=`<div class="msg"><i>${first?"🚀":"🔎"}</i><b>${esc(first?tx().fb:tx().none)}</b>${esc(first?tx().fbs:tx().nones)}${first?`<div><a class="cta" href="https://ecrici.com/">${esc(tx().fbc)}</a></div>`:""}<div class="alt">${alts}</div><div class="nm" style="margin-top:14px">${esc(tx().tryc)}</div><div class="alt" style="margin-top:6px">${cs}</div>${first?"":`<a class="cta" href="https://ecrici.com/">${esc(tx().cta)}</a>`}</div>`; return; }
+      const first=bz&&!q; $("r").innerHTML=`<div class="msg"><i>${first?"🚀":"🔎"}</i><b>${esc(first?tx().fb:tx().none)}</b>${esc(first?tx().fbs:tx().nones)}${first?`<div><a class="cta" href="/">${esc(tx().fbc)}</a></div>`:""}<div class="alt">${alts}</div><div class="nm" style="margin-top:14px">${esc(tx().tryc)}</div><div class="alt" style="margin-top:6px">${cs}</div>${first?"":`<a class="cta" href="/">${esc(tx().cta)}</a>`}</div>`; return; }
     $("r").insertAdjacentHTML("beforeend",j.map(card).join("")); off+=j.length; if(!more&&!$("r").children.length) $("r").innerHTML=`<div class="msg"><i>🔎</i><b>${esc(tx().none)}</b>${esc(tx().nones)}</div>`; $("mr").innerHTML=j.length>=24?`<button class="more" id="mb" type="button">${esc(tx().more)}</button>`:""; if($("mb")) $("mb").onclick=()=>load(true);
   }catch(e){ if(my===seq){ $("r").innerHTML=`<div class="msg"><i>📡</i>${esc(tx().err)}</div>`; $("ps").hidden=true; } } }
 function sync(){ const p=new URLSearchParams(); if(q)p.set("q",q); if(co)p.set("c",co); if(bz)p.set("b",bz); if(sort)p.set("o",sort); if(lg==="fr")p.set("l","fr"); history.replaceState(null,"",location.pathname+(p.toString()?"?"+p:"")); try{ localStorage.setItem("ecrici-market-co",co); }catch(e){} }
@@ -224,5 +225,6 @@ $("lg").addEventListener("click",e=>{ const b=e.target.closest("button[data-l]")
 if(!co&&!sp.has("c")){ try{ co=localStorage.getItem("ecrici-market-co")||""; }catch(e){} }
 chrome(); near(); load();
 </script>
+<script>try{var sa=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone;if(sa){var mb=document.getElementById("mb");if(mb){mb.hidden=false;var fr=/[?&]l=fr/.test(location.search)||(document.documentElement.lang||"").slice(0,2)==="fr"||(localStorage.getItem("ecrici-lang")||"")==="fr";document.getElementById("mbt").textContent=fr?"Mon cahier":"My ledger";}}}catch(e){}</script>
 </body>
 </html>
