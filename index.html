@@ -1241,7 +1241,7 @@ function viewHome(){
   if(!S.customers.length&&!S.txs.length&&!S.products.length) bn.push(`<div class="banner"><span>${t("empty_home")}</span><button class="btn small" data-act="load-examples">${t("load_examples")}</button></div>`);
   const _setup=lnCard(); const _bn=bn.filter(x=>!(/ln-open/.test(_setup)&&/install-off/.test(x)));
   if(_bn.length) h+=_bn[0];
-  h+=_setup+(_setup&&/ln-open/.test(_setup)?"":homeGuide()+riderCard())+ordCard()+instCard()+pushCard()+availCard()+bcMonthCard()+rentCard()+hotelCard()+memCard()+apptCard()+jobCard()+expiryCard();
+  h+=_setup+(_setup&&/ln-open/.test(_setup)?"":homeGuide()+riderCard())+ordCard()+firstCard()+instCard()+pushCard()+availCard()+bcMonthCard()+rentCard()+hotelCard()+memCard()+apptCard()+jobCard()+expiryCard();
   h+=`<section class="sec"><h2>${t("today")}<span>${new Date().toLocaleDateString(L()==="fr"?"fr-FR":"en-GB",{weekday:"long",day:"numeric",month:"long"})}</span></h2>
     <div class="sum">
       <div class="card"><div class="lbl">${t("sold")}</div><div class="val num">${money(sold)}</div></div>
@@ -2389,6 +2389,10 @@ function lnState(){
   const blockers=st.filter(x=>x.req&&!x.ok&&x.k!=="go");
   return {st,live,items,blockers,done:st.filter(x=>x.ok).length,nextI:Math.max(0,st.findIndex(x=>!x.ok&&x.req)) };
 }
+function firstCard(){
+  try{ if(!isOwner()||S.shop.fsOff) return ""; const c=S.shop.cat||{}; if(!c.on||!c.slug) return "";
+    if(S.txs.some(x=>x.type==="sale"&&!x.example&&!x.void)) return "";
+    return `<section class="sec"><div class="card lnc" style="display:block"><b>🧾 ${lx("Votre premier reçu en 1 minute","Your first receipt in 1 minute")}</b><div class="note" style="margin:4px 0 10px">${lx("Envoyez le lien de votre boutique à un client. Il choisit ses articles, sa commande arrive ici et devient un reçu prêt à envoyer, sans rien écrire.","Send your shop link to a customer. They pick their items, the order arrives here and becomes a receipt ready to send, no writing.")}</div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" data-act="fs-share">${lx("Partager mon lien","Share my shop link")}</button><button class="btn" data-act="fs-off">${lx("Plus tard","Later")}</button></div></div></section>`; }catch(e){ return ""; } }
 function lnCard(){
   if(!lnOK()) return "";
   const s=lnState(), p=Math.round(s.done/6*100);
@@ -3500,6 +3504,8 @@ document.addEventListener("click",e=>{
     case "ln-tagfill": { const e=$("#ln-tag"); if(e) e.value=el.dataset.v; break; }
     case "ln-x": S.shop.lnOff=true; save(); render(); break;
     case "ln-grow": ui.modal={type:"grow"}; renderModal(); break;
+    case "fs-share": { const c=S.shop.cat||{}; if(c.slug){ const u=shopBase(c.slug), n=S.shop.name||""; window.open("https://wa.me/?text="+encodeURIComponent(lx("Bonjour 👋 Voici ma boutique "+n+" en ligne : "+u+"\nChoisissez vos articles et commandez directement sur WhatsApp.","Hello 👋 Here is my shop "+n+" online: "+u+"\nPick your items and order directly on WhatsApp.")),"_blank","noopener"); } break; }
+    case "fs-off": S.shop.fsOff=true; save(); render(); break;
     case "ln-growx": case "ln-growdone": S.shop.growOff=true; save(); ui.modal=null; render(); break;
     case "ln-sale": ui.modal=null; ui.view="sale"; render(); window.scrollTo(0,0); break;
     case "help": ui.modal={type:"help"}; renderModal(); break;

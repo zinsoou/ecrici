@@ -112,8 +112,8 @@ function welcomeLink(s){
   let dt=""; if(s.paid_until){ const p=String(s.paid_until).slice(0,10).split("-"); dt=fr?p[2]+"/"+p[1]+"/"+p[0]:new Date(s.paid_until+"T00:00:00Z").toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"}); }
   const ph=s.biz==="pharmacy", live=pgReal(s);
   const t=fr?
-    "Bonjour "+nm+" 👋\n\nBienvenue sur Ecrici ! Votre compte est actif"+(dt?" jusqu'au "+dt:"")+". ✅\n\n1️⃣ Ouvrez ecrici.com et connectez-vous\n2️⃣ "+(ph?"Ajoutez vos produits, puis enregistrez une vente":live?"Ajoutez une photo à chaque produit":"Touchez la carte « "+lnT(s,1)+" » pour créer votre page gratuite")+"\n3️⃣ Installez l'application et activez les notifications\n\n⏳ Vos jours gratuits sont déjà en cours : configurez votre page dès aujourd'hui.\n\nUn doute ? Répondez ici.\n— L'équipe Ecrici"
-   :"Hello "+nm+" 👋\n\nWelcome to Ecrici! Your account is active"+(dt?" until "+dt:"")+". ✅\n\n1️⃣ Open ecrici.com and log in\n2️⃣ "+(ph?"Add your products, then record a sale":live?"Add a photo to each product":"Tap the “"+lnT(s,0)+"” card to create your free page")+"\n3️⃣ Install the app and turn on notifications\n\n⏳ Your free days are already counting: set up your page today.\n\nNot sure? Reply here.\n— The Ecrici team";
+    "Bonjour "+nm+" 👋\n\nBienvenue sur Ecrici ! Votre compte est actif"+(dt?" jusqu'au "+dt:"")+". ✅\n\n1️⃣ Ouvrez ecrici.com et connectez-vous\n2️⃣ "+(ph?"Ajoutez vos produits, puis enregistrez une vente":live?"Ajoutez une photo à chaque produit":"Touchez la carte « "+lnT(s,1)+" » pour créer votre page gratuite")+"\n3️⃣ Installez l'application et activez les notifications\n\n🧾 Envoyez le lien de votre boutique à vos clients : leur commande devient votre reçu, sans rien écrire.\n\n⏳ Vos jours gratuits sont déjà en cours : configurez votre page dès aujourd'hui.\n\nUn doute ? Répondez ici.\n— L'équipe Ecrici"
+   :"Hello "+nm+" 👋\n\nWelcome to Ecrici! Your account is active"+(dt?" until "+dt:"")+". ✅\n\n1️⃣ Open ecrici.com and log in\n2️⃣ "+(ph?"Add your products, then record a sale":live?"Add a photo to each product":"Tap the “"+lnT(s,0)+"” card to create your free page")+"\n3️⃣ Install the app and turn on notifications\n\n🧾 Send your shop link to customers: their order becomes your receipt, no writing.\n\n⏳ Your free days are already counting: set up your page today.\n\nNot sure? Reply here.\n— The Ecrici team";
   return "https://wa.me/"+String(s.phone).replace(/\D/g,"")+"?text="+encodeURIComponent(t);
 }
 function pageLink(s){
@@ -252,7 +252,28 @@ function vDecide(){
   return (A.length?`<h2>Expired shops: decide now (${A.length})</h2><div class="muted">Send a renewal message, give 30 free days, suspend, or delete. Delete only appears after a shop is suspended and asks you to type the last 4 digits of their number. “Keep” hides a shop for 30 days.</div>`+blk(A,"exp"):"")
    +(B.length?`<h2>Not really using Ecrici (${B.length})</h2><div class="muted">Signed up at least a week ago, no logo, no banner, no products, no sales, and no visit for 14+ days.</div>`+blk(B,"inact"):"");
 }
-function vMsgs(){ return vDecide()+vAnn()+vNudge(); }
+
+const fsGet=()=>{ try{ return JSON.parse(lsGet("ecrici-first")||"{}"); }catch(e){ return {}; } };
+const fsMark=id=>{ const o=fsGet(); o[id]=Date.now(); lsSet("ecrici-first",JSON.stringify(o)); };
+function firstLink(s){
+  if(!s||!s.phone) return "";
+  const fr=FRC.includes(String(s.country||"").toUpperCase()), nm=(s.name||"").trim()||(fr?"":"there"), pg=pages.find(p=>p.shop_id===s.id), u=pg&&pg.slug?"https://"+pg.slug+".ecrici.com":"";
+  const t=fr?
+    "Bonjour "+nm+" 👋\n\nUn conseil pour gagner du temps chaque jour :\n\n"+(u?"🔗 Envoyez le lien de votre boutique à vos clients :\n"+u:"🔗 Créez votre page gratuite dans Ecrici, puis envoyez son lien à vos clients.")+"\n\n🛒 Ils choisissent leurs articles et commandent.\n🧾 La commande arrive dans votre Ecrici : un clic et le reçu est prêt à envoyer. Sans rien écrire.\n\n📒 Vous voyez aussi qui vous doit de l'argent et ce que vous gagnez vraiment.\n\nEssayez dès aujourd'hui avec un client. Besoin d'aide ? Répondez ici.\n— L'équipe Ecrici"
+   :"Hello "+nm+" 👋\n\nA tip to save you time every day:\n\n"+(u?"🔗 Send your shop link to your customers:\n"+u:"🔗 Create your free page in Ecrici, then send its link to your customers.")+"\n\n🛒 They pick their items and order.\n🧾 The order arrives in your Ecrici: one tap and the receipt is ready to send. No writing.\n\n📒 You also see who owes you money and what you really earn.\n\nTry it today with one customer. Need help? Reply here.\n— The Ecrici team";
+  return "https://wa.me/"+String(s.phone).replace(/\D/g,"")+"?text="+encodeURIComponent(t);
+}
+function firstList(){
+  if(!actOk) return [];
+  const sent=fsGet(), skip=new Set(inactList().map(s=>s.id));
+  return shops.filter(s=>{ if(state(s)!=="active"||!s.phone||skip.has(s.id)) return false; const age=daysAgo(s.created_at); if(age==null||age<3||age>45) return false; if(sent[s.id]&&Date.now()-sent[s.id]<7*864e5) return false; const ac=actv[String(s.id)]||{}; return !(+ac.sales>0); }).sort((x,y)=>(daysAgo(y.created_at)||0)-(daysAgo(x.created_at)||0));
+}
+function vFirst(){
+  const L=firstList(); if(!L.length) return "";
+  const row=s=>{ const ac=actv[String(s.id)]||{}, pg=pages.find(p=>p.shop_id===s.id); return `<div class="card"><div class="item"><div class="av">${esc(ini(s.name))}</div><div class="grow"><div class="name">${esc(s.name||s.phone)}</div><div class="muted">Joined ${agoTxt(daysAgo(s.created_at))} · ${+ac.products||0} products · 0 sales · ${pg&&pg.slug?"has a page":"no page yet"}</div></div></div><div class="row"><a class="b p" data-fs="${esc(s.id)}" href="${esc(firstLink(s))}" target="_blank" rel="noopener">Send "first receipt" tip</a>${pvBtn(s)}</div></div>`; };
+  return `<h2>Help them record a first sale (${L.length})</h2><div class="muted">Active shops, 3+ days old, with no sale recorded yet. The message explains: send your shop link, the order becomes your receipt. It disappears from this list for 7 days after you tap it.</div>`+L.slice(0,4).map(row).join("")+(L.length>4?`<details><summary>Show ${L.length-4} more</summary>${L.slice(4).map(row).join("")}</details>`:"");
+}
+function vMsgs(){ return vDecide()+vFirst()+vAnn()+vNudge(); }
 function vAnn(){
   const sent=anGet(), L=pages.filter(p=>p.slug&&p.active&&!p.blocked&&p.phone&&!sent[p.slug]);
   if(!L.length) return "";
@@ -337,6 +358,7 @@ document.addEventListener("click",e=>{
   if(d.ns){ ndMark(d.ns,99); draw(); return; }
   if(d.wb){ wbMark(d.wb); setTimeout(draw,400); return; }
   if(d.kp){ kpMark(d.kp); draw(); return; }
+  if(d.fs){ fsMark(d.fs); setTimeout(draw,400); return; }
   if(d.an){ annAct(d.an); return; }
   if(d.fpt){ if(d.fpt==="all") fpAll=!fpAll; else fpUnf=!fpUnf; draw(); e.preventDefault(); return; }
   if(d.tab){ tab=d.tab; lsSet("ecrici-admin-tab",tab); err=""; msg=""; draw(); window.scrollTo(0,0); }
