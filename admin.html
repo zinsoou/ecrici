@@ -81,7 +81,8 @@ async function api(path,o){
   return http(path,Object.assign({},o,{token:sess.access}));
 }
 const PRICES={BJ:["FCFA",1000,700],TG:["FCFA",1000,700],CI:["FCFA",1000,700],SN:["FCFA",1000,700],BF:["FCFA",1000,700],ML:["FCFA",1000,700],NE:["FCFA",1000,700],CM:["FCFA",1000,700],
-  NG:["\u20a6",2500,2000,1],GH:["GH\u20b5",20,15,1],KE:["KSh",250,150,1],ZA:["R",30,20,1],RW:["RWF",2500,1500],TZ:["TZS",4500,3000],UG:["UGX",6500,4500]};
+  NG:["\u20a6",2500,2000,1],GH:["GH\u20b5",20,15,1],KE:["KSh",250,150,1],ZA:["R",30,20,1],RW:["RWF",2500,1500],TZ:["TZS",4500,3000],UG:["UGX",6500,4500],
+  GA:["FCFA",1000,700],CG:["FCFA",1000,700],TD:["FCFA",1000,700],CF:["FCFA",1000,700],GQ:["FCFA",1000,700],CD:["FC",3800,2600],GN:["GNF",14500,10000],MR:["MRU",60,40],MA:["MAD",17,12],DZ:["DA",230,160],TN:["TND",5,4],EG:["EGP",90,60],MG:["Ar",7500,5200],ET:["ETB",270,190],ZM:["ZMW",35,25],ZW:["US$",2,1.5,1],SL:["Le",35,25,1],LR:["L$",260,180,1],GM:["D",120,85,1],BI:["FBu",5000,3500],DJ:["Fdj",290,200]};
 const P=cc=>{const o=(CFG.prices&&CFG.prices[cc])||{},d=PRICES[cc]||PRICES.BJ;return{cur:o.cur||d[0],base:Number(o.base)||d[1],extra:Number(o.extra)||d[2],pre:o.pre!=null?!!o.pre:!!d[3]};};
 const brOf=id=>branches.filter(b=>b.owner_id===id);
 const fmtAmt=(n,cc)=>{const p=P(cc),s=String(n).replace(/\B(?=(\d{3})+(?!\d))/g,",");return p.pre?p.cur+s:s+" "+p.cur;};
@@ -111,8 +112,8 @@ function welcomeLink(s){
   let dt=""; if(s.paid_until){ const p=String(s.paid_until).slice(0,10).split("-"); dt=fr?p[2]+"/"+p[1]+"/"+p[0]:new Date(s.paid_until+"T00:00:00Z").toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"}); }
   const ph=s.biz==="pharmacy", live=pgReal(s);
   const t=fr?
-    "Bonjour "+nm+" 👋\n\nBienvenue sur Ecrici ! Votre compte est actif"+(dt?" jusqu'au "+dt:"")+". ✅\n\n1️⃣ Ouvrez ecrici.com et connectez-vous\n2️⃣ "+(ph?"Ajoutez vos produits, puis enregistrez une vente":live?"Ajoutez une photo à chaque produit":"Touchez la carte « "+lnT(s,1)+" » pour créer votre page gratuite")+"\n3️⃣ Installez l'application et activez les notifications\n\n✏️ Nom de boutique trop long ? Modifiez-le quand vous voulez : ⚙️ Réglages, Nom de la boutique.\n\nUn doute ? Répondez ici.\n— L'équipe Ecrici"
-   :"Hello "+nm+" 👋\n\nWelcome to Ecrici! Your account is active"+(dt?" until "+dt:"")+". ✅\n\n1️⃣ Open ecrici.com and log in\n2️⃣ "+(ph?"Add your products, then record a sale":live?"Add a photo to each product":"Tap the “"+lnT(s,0)+"” card to create your free page")+"\n3️⃣ Install the app and turn on notifications\n\n✏️ Shop name too long? Change it anytime: ⚙️ Settings, Shop name.\n\nNot sure? Reply here.\n— The Ecrici team";
+    "Bonjour "+nm+" 👋\n\nBienvenue sur Ecrici ! Votre compte est actif"+(dt?" jusqu'au "+dt:"")+". ✅\n\n1️⃣ Ouvrez ecrici.com et connectez-vous\n2️⃣ "+(ph?"Ajoutez vos produits, puis enregistrez une vente":live?"Ajoutez une photo à chaque produit":"Touchez la carte « "+lnT(s,1)+" » pour créer votre page gratuite")+"\n3️⃣ Installez l'application et activez les notifications\n\n⏳ Vos jours gratuits sont déjà en cours : configurez votre page dès aujourd'hui.\n\nUn doute ? Répondez ici.\n— L'équipe Ecrici"
+   :"Hello "+nm+" 👋\n\nWelcome to Ecrici! Your account is active"+(dt?" until "+dt:"")+". ✅\n\n1️⃣ Open ecrici.com and log in\n2️⃣ "+(ph?"Add your products, then record a sale":live?"Add a photo to each product":"Tap the “"+lnT(s,0)+"” card to create your free page")+"\n3️⃣ Install the app and turn on notifications\n\n⏳ Your free days are already counting: set up your page today.\n\nNot sure? Reply here.\n— The Ecrici team";
   return "https://wa.me/"+String(s.phone).replace(/\D/g,"")+"?text="+encodeURIComponent(t);
 }
 function pageLink(s){
@@ -120,8 +121,8 @@ function pageLink(s){
   const pg=pages.find(p=>p.shop_id===s.id); if(!pg||!pg.slug) return "";
   const fr=FRC.includes(String(s.country||"").toUpperCase()), nm=(s.name||"").trim()||(fr?"":"there"), u=subLink(pg.slug);
   const t=fr?
-    "Bonjour "+nm+" 👋\n\nVotre boutique est en ligne sur le Market Ecrici ✅\n"+u+"\n\n📲 Partagez ce lien sur WhatsApp, Facebook et Instagram.\n📷 Ajoutez une photo à chaque produit pour apparaître dans « Produits populaires ».\n\n— L'équipe Ecrici"
-   :"Hello "+nm+" 👋\n\nYour shop is live on the Ecrici Market ✅\n"+u+"\n\n📲 Share this link on WhatsApp, Facebook and Instagram.\n📷 Add a photo to each product to show in “Popular products”.\n\n— The Ecrici team";
+    "Bonjour "+nm+" 👋\n\nVotre boutique est en ligne sur le Market Ecrici ✅\n"+u+"\n\n📲 Partagez ce lien sur WhatsApp, Facebook et Instagram.\n✏️ Adresse trop longue ? Raccourcissez-la sans changer le nom de votre boutique : ⚙️ Réglages, Ma page en ligne.\n📷 Ajoutez une photo à chaque produit pour apparaître dans « Produits populaires ».\n\n— L'équipe Ecrici"
+   :"Hello "+nm+" 👋\n\nYour shop is live on the Ecrici Market ✅\n"+u+"\n\n📲 Share this link on WhatsApp, Facebook and Instagram.\n✏️ Web address too long? Shorten it without changing your shop name: ⚙️ Settings, My online page.\n📷 Add a photo to each product to show in “Popular products”.\n\n— The Ecrici team";
   return "https://wa.me/"+String(s.phone).replace(/\D/g,"")+"?text="+encodeURIComponent(t);
 }
 async function pvOpen(slug){
