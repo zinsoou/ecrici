@@ -242,7 +242,8 @@ function decideRow(s,kind){
   else l1=(sus?"Suspended":(dl!=null?"Expired "+agoTxt(Math.abs(dl)):"Never paid"))+(use?" · "+use:"")+" · "+seenTxt(s);
   const hint=(kind!=="inact"&&dl!=null&&dl<-30&&!(+ac.sales||0)&&!(+ac.products||0))?`<div class="muted"><b>Long expired and empty: safe to delete.</b></div>`:"";
   const msgBtn=s.phone?(kind==="inact"?`<a class="b p" data-wb="${esc(s.id)}" href="${esc(inactLink(s))}" target="_blank" rel="noopener">Send message</a>`:`<a class="${sent?"b":"b p"}" data-wb="${esc(s.id)}" href="${esc(winLink(s))}" target="_blank" rel="noopener">${sent?"Message sent ✓ (again)":"Send renewal message"}</a>`):"";
-  return `<div class="card"><div class="item"><div class="av">${esc(ini(s.name))}</div><div class="grow"><div class="name">${esc(s.name||s.phone||"(no name)")}</div><div class="muted">${esc(l1)}</div></div><span class="chip ${sus?"suspended":"expired"}">${kind==="inact"?"inactive":sus?"suspended":"expired"}</span></div>${hint}
+  return `<div class="card"><div class="item"><div class="av">${esc(ini(s.name))}</div><div class="grow"><div class="name">${esc(s.name||s.phone||"(no name)")}</div><div class="muted">${esc(l1)}</div><div class="muted">+${esc(s.phone||"")} · ${esc(s.country||"")} · ${esc(bizOf(s))}</div></div><span class="chip ${sus?"suspended":"expired"}">${kind==="inact"?"inactive":sus?"suspended":"expired"}</span></div>${hint}
+  <div class="row">${pvBtn(s)||`<span class="muted" style="align-self:center">No public page</span>`}${waOf(s.phone)?`<a class="b" href="${esc(waOf(s.phone))}" target="_blank" rel="noopener">Chat</a>`:""}</div>
   <div class="row">${msgBtn}${kind!=="inact"?`<button data-id="${esc(s.id)}" data-a="trial">+30 free days</button>`:""}<button data-kp="${esc(s.id)}">Keep</button>${!sus?`<button class="d" data-id="${esc(s.id)}" data-a="susp">Suspend</button>`:`<button class="d" data-id="${esc(s.id)}" data-a="del">Delete forever</button>`}</div></div>`;
 }
 function vDecide(){
