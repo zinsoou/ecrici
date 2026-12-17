@@ -207,16 +207,51 @@ function winLink(s){
    :"Hello "+nm+" 👋\n\n"+(sus?"⚠️ *Your Ecrici account is suspended.*":"⏰ *Your Ecrici account has expired.*")+"\nYour customers can no longer see your shop.\n\n🚀 *Reactivate it now and get back:*\n✅ Full access to Ecrici (sales, debts, stock, orders)\n🌐 Your own web address: your-name.ecrici.com\n⭐ A spot at the top of the Ecrici Market (“Featured page” option)\n📲 Your customers and orders, always in your pocket\n\n💳 *Subscription: "+pr+" / month.* Pay in 1 minute with Mobile Money, right inside the app.\n\n👉 Reactivate in one tap:\n"+link+"\n\nNot sure? Reply here, we'll help.\n— The Ecrici team";
   return "https://wa.me/"+String(s.phone).replace(/\D/g,"")+"?text="+encodeURIComponent(t);
 }
-function winList(){
-  const sent=wbGet(), wk=7*864e5;
-  return shops.filter(s=>s.phone&&["expired","suspended"].includes(state(s))&&!(sent[s.id]&&Date.now()-sent[s.id]<wk)).sort((x,y)=>String(y.paid_until||"").localeCompare(String(x.paid_until||"")));
+const kpGet=()=>{ try{ return JSON.parse(lsGet("ecrici-keep")||"{}"); }catch(e){ return {}; } };
+const kpMark=id=>{ const o=kpGet(); o[id]=Date.now(); lsSet("ecrici-keep",JSON.stringify(o)); };
+const kept=id=>{ const t=kpGet()[id]; return !!t&&Date.now()-t<30*864e5; };
+const daysAgo=ts=>ts?Math.max(0,Math.floor((Date.now()-new Date(ts).getTime())/864e5)):null;
+const agoTxt=n=>n==null?"":(n===0?"today":n+" day"+(n>1?"s":"")+" ago");
+const seenTxt=s=>{ if(!("last_seen" in s)) return "last visit: run upgrade-v290-last-seen.sql to see it"; const n=daysAgo(s.last_seen); return s.last_seen?"last visit "+agoTxt(n):"last visit not tracked yet"; };
+function decideList(){
+  return shops.filter(s=>["expired","suspended"].includes(state(s))&&!kept(s.id)).sort((x,y)=>String(y.paid_until||"").localeCompare(String(x.paid_until||"")));
 }
-function vWin(){
-  const L=winList(); if(!L.length) return "";
-  const row=s=>{ const dl=daysLeft(s), st=state(s); return `<div class="card"><div class="item"><div class="av">${esc(ini(s.name))}</div><div class="grow"><div class="name">${esc(s.name||s.phone)}</div><div class="muted">${st==="suspended"?"Suspended":(dl!=null?"Expired "+Math.abs(dl)+" day"+(Math.abs(dl)>1?"s":"")+" ago":"Never paid")}</div></div></div><div class="row"><a class="b p" data-wb="${esc(s.id)}" href="${esc(winLink(s))}" target="_blank" rel="noopener">Send renewal message</a><button data-wbs="${esc(s.id)}">Not now</button></div></div>`; };
-  return `<h2>Bring back expired shops (${L.length})</h2><div class="muted">One tap per shop. WhatsApp opens with a ready message in their language: account expired, what they get back, the price in their currency and a link that opens the payment screen. A shop disappears from this list for 7 days after you tap it.</div>`+L.slice(0,4).map(row).join("")+(L.length>4?`<details><summary>Show ${L.length-4} more</summary>${L.slice(4).map(row).join("")}</details>`:"");
+function inactList(){
+  return shops.filter(s=>{
+    if(state(s)!=="active"||kept(s.id)) return false;
+    const age=daysAgo(s.created_at); if(age==null||age<7) return false;
+    const pg=pages.find(p=>p.shop_id===s.id), ac=actv[String(s.id)]||{};
+    if(!actOk) return false;
+    if((pg&&(pg.logo||pg.cover))||(+ac.products||0)>0||(+ac.sales||0)>0||(+ac.customers||0)>0) return false;
+    const seen=s.last_seen?daysAgo(s.last_seen):null; return (seen==null?age:seen)>=14;
+  }).sort((x,y)=>(daysAgo(y.last_seen||y.created_at)||0)-(daysAgo(x.last_seen||x.created_at)||0));
 }
-function vMsgs(){ return vWin()+vAnn()+vNudge(); }
+function inactLink(s){
+  if(!s||!s.phone) return "";
+  const fr=FRC.includes(String(s.country||"").toUpperCase()), nm=(s.name||"").trim()||(fr?"":"there");
+  const t=fr?
+    "Bonjour "+nm+" 👋\n\nNous avons vu que votre boutique Ecrici est encore vide. 😊\n\n⏱️ En 3 minutes :\n📷 Ajoutez votre logo et une bannière\n🛍️ Ajoutez vos premiers produits\n\nVotre page apparaît alors sur le Market Ecrici et vos clients commandent sur WhatsApp.\n\n👉 https://www.ecrici.com\n\nBesoin d'aide ? Répondez ici, on le fait ensemble.\n— L'équipe Ecrici"
+   :"Hello "+nm+" 👋\n\nWe noticed your Ecrici shop is still empty. 😊\n\n⏱️ In 3 minutes:\n📷 Add your logo and a banner\n🛍️ Add your first products\n\nYour page then shows on the Ecrici Market and customers order on WhatsApp.\n\n👉 https://www.ecrici.com\n\nNeed help? Reply here and we'll do it together.\n— The Ecrici team";
+  return "https://wa.me/"+String(s.phone).replace(/\D/g,"")+"?text="+encodeURIComponent(t);
+}
+function decideRow(s,kind){
+  const st=state(s), ac=actv[String(s.id)]||{}, dl=daysLeft(s), sus=s.status==="suspended", sent=wbGet()[s.id];
+  const use=actOk?((+ac.products||0)+" products · "+(+ac.sales||0)+" sales"):"";
+  let l1;
+  if(kind==="inact"){ const pg=pages.find(p=>p.shop_id===s.id); l1="Joined "+agoTxt(daysAgo(s.created_at))+" · "+seenTxt(s)+" · no logo, no banner, no products"; }
+  else l1=(sus?"Suspended":(dl!=null?"Expired "+agoTxt(Math.abs(dl)):"Never paid"))+(use?" · "+use:"")+" · "+seenTxt(s);
+  const hint=(kind!=="inact"&&dl!=null&&dl<-30&&!(+ac.sales||0)&&!(+ac.products||0))?`<div class="muted"><b>Long expired and empty: safe to delete.</b></div>`:"";
+  const msgBtn=s.phone?(kind==="inact"?`<a class="b p" data-wb="${esc(s.id)}" href="${esc(inactLink(s))}" target="_blank" rel="noopener">Send message</a>`:`<a class="${sent?"b":"b p"}" data-wb="${esc(s.id)}" href="${esc(winLink(s))}" target="_blank" rel="noopener">${sent?"Message sent ✓ (again)":"Send renewal message"}</a>`):"";
+  return `<div class="card"><div class="item"><div class="av">${esc(ini(s.name))}</div><div class="grow"><div class="name">${esc(s.name||s.phone||"(no name)")}</div><div class="muted">${esc(l1)}</div></div><span class="chip ${sus?"suspended":"expired"}">${kind==="inact"?"inactive":sus?"suspended":"expired"}</span></div>${hint}
+  <div class="row">${msgBtn}${kind!=="inact"?`<button data-id="${esc(s.id)}" data-a="trial">+30 free days</button>`:""}<button data-kp="${esc(s.id)}">Keep</button>${!sus?`<button class="d" data-id="${esc(s.id)}" data-a="susp">Suspend</button>`:`<button class="d" data-id="${esc(s.id)}" data-a="del">Delete forever</button>`}</div></div>`;
+}
+function vDecide(){
+  const A=decideList(), B=inactList(); if(!A.length&&!B.length) return "";
+  const blk=(L,k)=>L.slice(0,4).map(s=>decideRow(s,k)).join("")+(L.length>4?`<details><summary>Show ${L.length-4} more</summary>${L.slice(4).map(s=>decideRow(s,k)).join("")}</details>`:"");
+  return (A.length?`<h2>Expired shops: decide now (${A.length})</h2><div class="muted">Send a renewal message, give 30 free days, suspend, or delete. Delete only appears after a shop is suspended and asks you to type the last 4 digits of their number. “Keep” hides a shop for 30 days.</div>`+blk(A,"exp"):"")
+   +(B.length?`<h2>Not really using Ecrici (${B.length})</h2><div class="muted">Signed up at least a week ago, no logo, no banner, no products, no sales, and no visit for 14+ days.</div>`+blk(B,"inact"):"");
+}
+function vMsgs(){ return vDecide()+vAnn()+vNudge(); }
 function vAnn(){
   const sent=anGet(), L=pages.filter(p=>p.slug&&p.active&&!p.blocked&&p.phone&&!sent[p.slug]);
   if(!L.length) return "";
@@ -300,7 +335,7 @@ document.addEventListener("click",e=>{
   if(d.ans){ anMark(d.ans); draw(); return; }
   if(d.ns){ ndMark(d.ns,99); draw(); return; }
   if(d.wb){ wbMark(d.wb); setTimeout(draw,400); return; }
-  if(d.wbs){ wbMark(d.wbs); draw(); return; }
+  if(d.kp){ kpMark(d.kp); draw(); return; }
   if(d.an){ annAct(d.an); return; }
   if(d.fpt){ if(d.fpt==="all") fpAll=!fpAll; else fpUnf=!fpUnf; draw(); e.preventDefault(); return; }
   if(d.tab){ tab=d.tab; lsSet("ecrici-admin-tab",tab); err=""; msg=""; draw(); window.scrollTo(0,0); }
@@ -321,6 +356,7 @@ function vToday(){
   const pend=shops.filter(s=>state(s)==="pending"); if(pend.length) out.push(`<h2>New shops waiting (${pend.length})</h2>`+pend.map(s=>shopCard(s)).join(""));
   const mk=shops.filter(s=>s.market_ok===false&&s.market_asked); if(mk.length) out.push(`<h2>Market requests (${mk.length})</h2>`+mk.map(s=>`<div class="card"><div class="item"><div class="av">${esc(ini(s.name))}</div><div class="grow"><div class="name">${esc(s.name||s.phone)}</div><div class="muted">${esc(bizOf(s))} · wants a public page</div></div></div><div class="row"><button class="p" data-id="${esc(s.id)}" data-a="mkt-on">Allow in Market</button>${pvBtn(s)}${s.phone?`<a class="b" href="${esc(waOf(s.phone))}" target="_blank" rel="noopener">WhatsApp</a>`:""}</div></div>`).join(""));
   const br=branches.filter(b=>b.status==="pending"); if(br.length) out.push(`<h2>Extra shop requests (${br.length})</h2>`+br.map(b=>{ const o=shops.find(x=>x.id===b.owner_id)||{}; return `<div class="card"><div class="item"><div class="av">${esc(ini(b.name))}</div><div class="grow"><div class="name">${esc(b.name)}</div><div class="muted">Owner: ${esc(o.name||o.phone||"")}</div></div></div><div class="row"><button class="p" data-bid="${esc(b.id)}" data-ba="on">Activate (+${esc(fmtAmt(P(o.country).extra,o.country))})</button></div></div>`; }).join(""));
+  { const na=decideList().length, nb=inactList().length; if(na||nb) out.push(`<div class="card"><div class="sec"><div><div class="name">🧹 ${na?na+" expired":""}${na&&nb?" · ":""}${nb?nb+" inactive":""}</div><div class="muted">Decide: message, free days, suspend or delete.</div></div><button class="p" data-go="notice">Open</button></div></div>`); }
   if(t.claims||t.rw) out.push(`<div class="card"><div class="sec"><div><div class="name">💳 ${t.claims?t.claims+" payment"+(t.claims>1?"s":"")+" to confirm":""}${t.claims&&t.rw?" · ":""}${t.rw?t.rw+" reward"+(t.rw>1?"s":"")+" to pay":""}</div><div class="muted">Open the Money tab.</div></div><button class="p" data-go="money">Open</button></div></div>`);
   if(t.pg) out.push(`<div class="card"><div class="sec"><div><div class="name">⚠ ${t.pg} reported page${t.pg>1?"s":""}</div><div class="muted">Check them and keep or turn off.</div></div><button class="p" data-go="pages">Open</button></div></div>`);
   if(t.rv) out.push(`<div class="card"><div class="sec"><div><div class="name">⚠ ${t.rv} review${t.rv>1?"s":""} reported or hidden</div><div class="muted">Keep the honest ones, delete the rest.</div></div><button class="p" data-go="reviews">Open</button></div></div>`);
@@ -496,7 +532,7 @@ async function load(){
   const rc=await api("/rest/v1/pay_claims?select=*&status=eq.pending&order=created_at.asc"); claims=(rc.ok&&Array.isArray(rc.json))?rc.json:[];
   try{ const rf=await api("/rest/v1/fedapay_pay?select=*&order=created_at.desc&limit=100"); fpOk=rf.ok&&Array.isArray(rf.json); fpays=fpOk?rf.json:[]; }catch(e){ fpOk=false; fpays=[]; }
   const rr=await api("/rest/v1/catalog_reports?select=*&order=created_at.desc&limit=500"); reps=(rr.ok&&Array.isArray(rr.json))?rr.json:[];
-  let rp=await api("/rest/v1/catalogs?select=slug,shop_id,active,blocked,listed,verified,created_at,city,country,logo:data->>logo,name:data->>name,phone:data->>phone&order=created_at.desc&limit=1000"); if(!rp.ok) rp=await api("/rest/v1/catalogs?select=slug,shop_id,active,blocked,listed,verified,created_at,name:data->>name,phone:data->>phone&order=created_at.desc&limit=1000"); if(!rp.ok) rp=await api("/rest/v1/catalogs?select=slug,shop_id,active,blocked,listed,name:data->>name&limit=1000"); pages=(rp.ok&&Array.isArray(rp.json))?rp.json:[];
+  let rp=await api("/rest/v1/catalogs?select=slug,shop_id,active,blocked,listed,verified,created_at,city,country,logo:data->>logo,cover:data->>cover,name:data->>name,phone:data->>phone&order=created_at.desc&limit=1000"); if(!rp.ok) rp=await api("/rest/v1/catalogs?select=slug,shop_id,active,blocked,listed,verified,created_at,name:data->>name,phone:data->>phone&order=created_at.desc&limit=1000"); if(!rp.ok) rp=await api("/rest/v1/catalogs?select=slug,shop_id,active,blocked,listed,name:data->>name&limit=1000"); pages=(rp.ok&&Array.isArray(rp.json))?rp.json:[];
   const rpm=await api("/rest/v1/catalog_promos?select=*&limit=1000"); promos={}; pmNoSql=!rpm.ok; if(rpm.ok&&Array.isArray(rpm.json)) rpm.json.forEach(x=>{ promos[x.slug]=x; });
   const rv=await api("/rest/v1/catalog_reviews?select=id,slug,rating,name,body,done_at,hidden&done_at=not.is.null&order=done_at.desc&limit=300"); rvs=(rv.ok&&Array.isArray(rv.json))?rv.json:[];
   const rq=await api("/rest/v1/catalog_review_reports?select=review_id&limit=2000"); rvrep={}; if(rq.ok&&Array.isArray(rq.json)) rq.json.forEach(x=>{ rvrep[x.review_id]=(rvrep[x.review_id]||0)+1; });
