@@ -207,6 +207,7 @@ input[type=number]{font-family:var(--font-mono)}
 .actions{display:flex;gap:8px;flex-wrap:wrap}
 
 /* tab bar */
+#ai-fab{position:fixed;right:14px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:40;display:flex;align-items:center;gap:6px;min-height:52px;min-width:52px;justify-content:center;padding:0 14px;border:0;border-radius:999px;background:var(--accent);color:var(--accent-ink);font:inherit;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.28);cursor:pointer}#ai-fab[hidden]{display:none}@media(min-width:760px){#ai-fab{bottom:22px}}
 .tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);
   display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);
   padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));z-index:5}
@@ -1111,7 +1112,7 @@ function render(){
   catch(e){ logErr(e&&e.message,"render:"+ui.view);
     try{ ui.modal=null; ui.view="home"; _bm=null; _render(); try{ toast(lx("Un écran a eu un souci. Vos données sont en sécurité.","A screen had a problem. Your data is safe.")); }catch(_){} }
     catch(e2){ logErr(e2&&e2.message,"render2"); const ap=document.getElementById("app"); if(ap) ap.innerHTML=`<div class="card" style="margin:24px 16px;text-align:center"><b>${lx("Un souci est survenu. Vos données sont en sécurité.","Something went wrong. Your data is safe.")}</b><p><button class="btn primary" onclick="location.reload()">${lx("Recharger","Reload")}</button></p></div>`; } }
-  finally{ _bcOn=false; _bm=null; }
+  finally{ _bcOn=false; _bm=null; try{ aiFab(); }catch(e){} }
 }
 function _render(){
   if(!S) return;
@@ -2942,7 +2943,7 @@ window.addEventListener("popstate",()=>{
   if(_hm){ _hm=false; ui.modal=null; _renderModal(); return; }
   if(_ht){ _ht=false; if(ui.view!=="home"){ ui.view="home"; ui.custId=null; render(); window.scrollTo(0,0); } }
 });
-function renderModal(){ _renderModal(); try{ histSync(); }catch(_){} if(!ui.modal) setTimeout(()=>{ try{ if(!ui.modal) maybeTour(); }catch(_){} },450); }
+function renderModal(){ _renderModal(); try{ histSync(); }catch(_){} try{ aiFab(); }catch(_){} if(!ui.modal) setTimeout(()=>{ try{ if(!ui.modal) maybeTour(); }catch(_){} },450); }
 function _renderModal(){
   const m=ui.modal, layer=$("#layer");
   document.body.classList.toggle("rvopen",!!(m&&m.type==="receipt"));
@@ -3146,6 +3147,7 @@ function _renderModal(){
   }else if(m.type==="launch"){ inner=lnModal(m);
   }else if(m.type==="dv"){ const _x=S.txs.find(y=>y.id===m.id); inner=_x?dvBlock(_x):"";
   }else if(m.type==="help"){ inner=helpModal();
+  }else if(m.type==="ai"){ inner=aiModal();
   }else if(m.type==="grow"){ inner=growModal();
   }else if(m.type==="catqr"){
     inner=`<div class="dlg form" style="text-align:center"><h2>${lx("Code QR de ma page","QR code for my page")}</h2><p class="note" style="margin:0">${lx("Imprimez-le et collez-le dans votre boutique. Vos clients scannent et voient vos prix.","Print it and stick it in your shop. Customers scan it and see your prices.")}</p><img id="qr-img" alt="QR" width="240" height="240" style="margin:8px auto;border-radius:8px;background:#fff"><div class="actions" style="justify-content:center"><button class="btn primary" data-act="cat-qr-print">${lx("Imprimer","Print")}</button><button class="btn" data-act="close-modal">${t("cancel")}</button></div></div>`;
@@ -3509,6 +3511,9 @@ document.addEventListener("click",e=>{
     case "ln-growx": case "ln-growdone": S.shop.growOff=true; save(); ui.modal=null; render(); break;
     case "ln-sale": ui.modal=null; ui.view="sale"; render(); window.scrollTo(0,0); break;
     case "help": ui.modal={type:"help"}; renderModal(); break;
+    case "ai-open": if(aiOn()){ try{ localStorage.setItem("ecrici-ai-seen","1"); }catch(e){} ui.modal={type:"ai"}; renderModal(); } break;
+    case "ai-chip": aiAsk(el.dataset.q,false); break;
+    case "ai-ask": { const _i=$("#ai-in"); if(_i){ const v=_i.value; _i.value=""; aiAsk(v,true); } break; }
     case "hgo": { ui.modal=null; $("#layer").innerHTML=""; const d=el.dataset; if(d.k){ ui.view="set"; (ui.setOpen=ui.setOpen||{})[d.k]=true; } else { ui.view=d.v; ui.custId=null; }
       render(); window.scrollTo(0,0);
       if(d.k) setTimeout(()=>{ const e=document.getElementById(d.e); if(!e) return; const f=e.closest(".field")||e.closest("label")||e; f.scrollIntoView({block:"center"}); f.classList.add("hl"); setTimeout(()=>f.classList.remove("hl"),3000); },120);
@@ -3559,6 +3564,7 @@ document.addEventListener("click",async e=>{
   await copyText(body);
   toast(L()==="fr"?`Message copié. Ouvrez vos SMS, écrivez à ${to||"votre client"} et collez.`:`Message copied. Open your SMS app, write to ${to||"your customer"} and paste.`);
 },true);
+document.addEventListener("keydown",e=>{ if(e.key==="Enter"&&e.target&&e.target.id==="ai-in"){ e.preventDefault(); const v=e.target.value; e.target.value=""; aiAsk(v,true); } });
 document.addEventListener("input",e=>{
   const el=e.target;
   if(el.dataset&&el.dataset.spk){ spPrice(el.dataset.spk,el.value); return; }
@@ -3604,6 +3610,105 @@ document.addEventListener("keydown",e=>{ if(e.key==="Enter"&&e.target.id==="pk-i
 
 function blank(){ return {v:1,updated:Date.now(),counter:0,shop:{name:"Ma Boutique",phone:"",country:"BJ",lang:"fr",footer:"",lateDays:14,staffOn:false,recovery:""},customers:[],txs:[],products:[],staff:[],expenses:[],expRules:[]}; }
 
+/* ---------- Ecrici assistant (v294, part 1a): answers questions from the shop's own records. No AI, no network, cannot change anything. ---------- */
+const aiN=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/['’`]/g," ").replace(/[^a-z0-9 ]+/g," ").replace(/\s+/g," ").trim();
+const aiHas=(q,w)=>w.some(x=>(" "+q+" ").indexOf(" "+x)>-1);
+function aiOn(){ try{ return !!(window.__ai&&S&&S.shop&&!window.__member&&isOwner()&&!(S.shop.staffOn&&!me())&&!S.shop.bizPending); }catch(e){ return false; } }
+function aiSeen(){ try{ return localStorage.getItem("ecrici-ai-seen")==="1"; }catch(e){ return false; } }
+function aiFab(){
+  let b=document.getElementById("ai-fab"); const on=aiOn();
+  if(!on){ if(b) b.remove(); return; }
+  if(!b){ b=document.createElement("button"); b.id="ai-fab"; b.type="button"; b.setAttribute("data-act","ai-open"); document.body.appendChild(b); }
+  b.setAttribute("aria-label",lx("Assistant Ecrici","Ecrici assistant")); b.hidden=!!ui.modal;
+  b.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>'+(aiSeen()?'':'<span>'+lx("Assistant","Assistant")+'</span>'); b.title=lx("Assistant Ecrici","Ecrici assistant");
+}
+function aiPer(q){
+  const last=aiHas(q,["derniere","dernier","last","previous","precedent","passe"]);
+  if(aiHas(q,["hier","yesterday"])) return ["day",-1];
+  if(aiHas(q,["semaine","week"])) return ["week",last?-1:0];
+  if(aiHas(q,["mois","month"])) return ["month",last?-1:0];
+  if(aiHas(q,["annee","an ","year","ans"])) return ["year",last?-1:0];
+  if(aiHas(q,["aujourd","today","ce jour","ce soir","ce matin"])) return ["day",0];
+  return null;
+}
+const aiRow=(a,b,c)=>`<div class="row" style="cursor:default"><div class="main"><div class="name">${a}</div>${c?`<div class="sub">${c}</div>`:""}</div><div class="amt"><div class="num">${b}</div></div></div>`;
+const aiCard=(rows)=>`<div class="card flush" style="margin:6px 0">${rows}</div>`;
+function aiMatch(q,list,key){ const Q=" "+q+" "; let best=[],bl=0; for(const o of list){ const nm=aiN(key(o)); if(nm.length<3) continue; let hit=Q.indexOf(" "+nm+" ")>-1?100+nm.length:0; if(!hit){ const w=nm.split(" ").filter(x=>x.length>=3&&!["the","des","les","and","pour","for","chez"].includes(x)); hit=w.filter(x=>Q.indexOf(" "+x)>-1).reduce((s,x)=>s+x.length,0); } if(hit>bl){ bl=hit; best=[o]; } else if(hit>0&&hit===bl) best.push(o); } return best; }
+function aiDebtRows(L,max){ return aiCard(L.slice(0,max).map(x=>{ const od=overdueInfo(x.c.id); return `<div class="row" style="cursor:default"><div class="main"><div class="name">${esc(x.c.name)}</div><div class="sub">${od?`<span class="badge late">${t("overdue_d",od.days)}</span>`:""}</div></div><div class="amt"><div class="num" style="color:var(--owed)">${money(x.b)}</div>${x.c.phone?`<div style="display:flex;gap:6px;justify-content:flex-end;margin-top:6px"><button class="btn small" data-act="new-payment" data-id="${x.c.id}">${lx("Paiement","Payment")}</button><button class="btn small primary" data-act="remind" data-id="${x.c.id}">${t("remind")}</button></div>`:""}</div></div>`; }).join(""))+(L.length>max?`<div class="note">${lx("+ "+(L.length-max)+" autres clients. Voir l'onglet Clients.","+ "+(L.length-max)+" more customers. See the Customers tab.")}</div>`:""); }
+function aiAnswer(raw){
+  const q=aiN(raw); if(!q) return "";
+  const per=aiPer(q), ns=nostock();
+  const cus=aiMatch(q,S.customers.filter(c=>!c.example&&c.name),c=>c.name), cu=cus.length===1?cus[0]:null;
+  const prs=ns?[]:aiMatch(q,S.products.filter(p=>!p.svc&&p.name),p=>p.name), pr=prs.length===1?prs[0]:null;
+  const wDebt=aiHas(q,["doit","doivent","dois","dette","creance","impay","owe","owed","debt","outstanding","unpaid","credit","solde","balance"]);
+  const wLate=aiHas(q,["retard","overdue","late","echu","echeance","depass"]);
+  const wStock=aiHas(q,["stock","reste","restant","left","running low","low","bas","epuis","rupture","out of","finir","manque","manquant","runs out"]);
+  const wBest=aiHas(q,["meilleur","best","top ","plus vendu","most sold","populaire","popular","bestsell"]);
+  const wExp=aiHas(q,["depense","expense","spent","spend","charge","achat"]);
+  const wProfit=aiHas(q,["benefice","profit","gain","marge","margin","gagne","earn","made"]);
+  const wSales=aiHas(q,["vente","vendu","sales","sold","sell","chiffre","revenue","recette","encaisse","made"]);
+  if(cus.length>1&&!aiHas(q,["tous","all","everyone","everybody"])&&(wDebt||wLate||!wStock)) return `<p class="note" style="margin:0">${lx("Plusieurs clients correspondent. Lequel ?","Several customers match. Which one?")}</p>`+aiCard(cus.slice(0,6).map(c=>aiRow(esc(c.name),money(balanceOf(c.id)))).join(""));
+  if(prs.length>1&&wStock&&aiHas(q,["combien","how many","how much","quantite","quantity"])) return `<p class="note" style="margin:0">${lx("Plusieurs produits correspondent :","Several products match:")}</p>`+aiCard(prs.slice(0,6).map(p=>aiRow(esc(p.name),String(p.qty))).join(""));
+  /* one customer */
+  if(cu&&!wBest&&!wExp&&!wProfit){ const b=balanceOf(cu.id), od=overdueInfo(cu.id);
+    let h=aiCard(aiRow(esc(cu.name),b>0.001?`<span style="color:var(--owed)">${money(b)}</span>`:money(0),b>0.001?lx("doit à votre boutique","owes your shop"):lx("ne doit rien","owes nothing")));
+    if(od) h+=`<div class="note">${lx("En retard depuis le ","Overdue since ")}${esc(fmtDay(od.due))} (${t("overdue_d",od.days)})</div>`;
+    if(b>0.001) h+=`<div style="display:flex;gap:8px;margin-top:6px"><button class="btn small" data-act="new-payment" data-id="${cu.id}">${lx("Paiement","Payment")}</button>${cu.phone?`<button class="btn small primary" data-act="remind" data-id="${cu.id}">${t("remind")}</button>`:""}</div>`;
+    return h; }
+  /* one product */
+  if(pr&&(wStock||aiHas(q,["combien","how many","how much","quantite","quantity"]))){ const st=pr.qty<=0?lx("Épuisé","Out of stock"):(pr.low>0&&pr.qty<=pr.low?lx("Stock bas","Running low"):"");
+    return aiCard(aiRow(esc(pr.name),`${pr.qty}`,st)); }
+  /* overdue debts */
+  if(wLate&&(wDebt||!wSales)){ const L=S.customers.filter(c=>!c.example&&balanceOf(c.id)>0.001&&overdueInfo(c.id)).map(c=>({c,b:balanceOf(c.id)})).sort((a,b)=>b.b-a.b);
+    if(!L.length) return `<p class="note">${lx("Aucun client n'est en retard de paiement.","No customer is overdue.")}</p>`;
+    return `<p class="note" style="margin:0">${lx(L.length+" client(s) en retard, total : ","Overdue: "+L.length+" customer(s), total: ")}<b>${money(L.reduce((s,x)=>s+(overdueInfo(x.c.id).owe||x.b),0))}</b></p>`+aiDebtRows(L,8); }
+  /* who owes me / total */
+  if(wDebt&&!wExp&&!wBest&&!wProfit&&!(wSales&&!aiHas(q,["doit","doivent","dette","owe","debt","impay"]))){ const L=S.customers.filter(c=>!c.example&&balanceOf(c.id)>0.001).map(c=>({c,b:balanceOf(c.id)})).sort((a,b)=>b.b-a.b);
+    if(!L.length) return `<p class="note">${lx("Personne ne vous doit d'argent pour l'instant.","Nobody owes you money right now.")}</p>`;
+    return `<p class="note" style="margin:0">${lx("Total dû par vos clients : ","Total owed by your customers: ")}<b style="color:var(--owed)">${money(L.reduce((s,x)=>s+x.b,0))}</b> · ${L.length} ${lx("client(s)","customer(s)")}</p>`+aiDebtRows(L,8); }
+  /* stock */
+  if(wStock&&!wSales&&!wExp){ if(ns) return `<p class="note">${lx("Ce type d'activité n'a pas de stock à suivre.","This type of business has no stock to track.")}</p>`;
+    const out=S.products.filter(p=>!p.svc&&p.qty<=0).sort((a,b)=>String(a.name).localeCompare(b.name)), low=S.products.filter(p=>!p.svc&&p.qty>0&&p.low>0&&p.qty<=p.low).sort((a,b)=>a.qty-b.qty);
+    if(!out.length&&!low.length) return `<p class="note">${lx("Aucun produit n'est bas ni épuisé. 👍","No product is low or out of stock. 👍")}</p>`;
+    return (out.length?`<p class="note" style="margin:0"><b>${lx("Épuisés","Out of stock")} (${out.length})</b></p>`+aiCard(out.slice(0,8).map(p=>aiRow(esc(p.name),"0")).join("")):"")+(low.length?`<p class="note" style="margin:6px 0 0"><b>${lx("Stock bas","Running low")} (${low.length})</b></p>`+aiCard(low.slice(0,8).map(p=>aiRow(esc(p.name),String(p.qty),lx("alerte à ","alert at ")+p.low)).join("")):""); }
+  /* periods */
+  const P=per||(wBest||wExp||wProfit?["month",0]:["day",0]), [a,b]=startOf(P[0],P[1]), st=stats(a,b), lab=rangeLabel(P[0],a,b);
+  if(wBest){ const arr=Object.values(st.prod).sort((x,y)=>y.rev-x.rev).slice(0,5);
+    if(!arr.length) return `<p class="note">${lx("Aucune vente enregistrée sur cette période : ","No sale recorded in this period: ")}${esc(lab)}.</p>`;
+    return `<p class="note" style="margin:0">${lx("Meilleures ventes · ","Best sellers · ")}${esc(lab)}</p>`+aiCard(arr.map((p,k)=>aiRow((k+1)+". "+esc(p.name),money(p.rev),lx("quantité vendue : ","sold: ")+p.q)).join("")); }
+  if(wExp&&!wSales&&!wProfit){ if(!st.expList.length) return `<p class="note">${lx("Aucune dépense enregistrée · ","No expense recorded · ")}${esc(lab)}.</p>`;
+    return `<p class="note" style="margin:0">${lx("Dépenses · ","Expenses · ")}${esc(lab)}: <b>${money(st.expenses)}</b></p>`+aiCard(st.expList.slice(0,6).map(e=>aiRow(esc(e.label||"—"),money(e.amount),esc(fmtDay(String(e.date).slice(0,10))))).join(""))+(st.expList.length>6?`<div class="note">${lx("+ "+(st.expList.length-6)+" autres","+ "+(st.expList.length-6)+" more")}</div>`:""); }
+  if(wProfit){ if(ns) return `<p class="note">${lx("Le bénéfice n'est pas affiché pour ce type d'activité.","Profit is not shown for this type of business.")}</p>`;
+    if(!(st.profitBase>0)) return `<p class="note">${lx("Je ne peux pas calculer le bénéfice : aucun prix d'achat n'est enregistré pour les ventes de cette période (","I can't work out profit: no cost price is recorded for this period's sales (")}${esc(lab)}).</p>`;
+    const cov=Math.round(st.profitBase/Math.max(1,st.sales)*100);
+    return `<p class="note" style="margin:0">${lx("Bénéfice · ","Profit · ")}${esc(lab)}</p>`+aiCard(aiRow(lx("Ventes","Sales"),money(st.sales))+aiRow(lx("Bénéfice brut","Gross profit"),money(st.profit),lx("sur "+cov+"% des ventes (celles avec un prix d'achat)","on "+cov+"% of sales (those with a cost price)"))+aiRow(lx("Dépenses","Expenses"),money(st.expenses))+aiRow(lx("Bénéfice après dépenses","After expenses"),money(st.profit-st.expenses)))+(cov<100?`<div class="note">${lx("Chiffre partiel : ajoutez les prix d'achat pour un bénéfice complet.","Partial figure: add cost prices for a complete profit.")}</div>`:""); }
+  if(wSales||per){ return `<p class="note" style="margin:0">${lx("Ventes · ","Sales · ")}${esc(lab)}</p>`+aiCard(aiRow(lx("Total des ventes","Total sales"),money(st.sales),st.count+" "+lx("vente(s)","sale(s)"))+aiRow(lx("Encaissé","Cash received"),money(st.collected),lx("dont paiements de dettes : ","incl. debt payments: ")+money(st.debtPaid))+aiRow(lx("Vendu à crédit","Sold on credit"),money(st.credit)))+(st.count===0?`<div class="note">${lx("Aucune vente enregistrée sur cette période.","No sale recorded in this period.")}</div>`:""); }
+  return null;
+}
+function aiChips(){
+  const c=[[lx("Ventes d'aujourd'hui","Today's sales"),lx("ventes d'aujourd'hui","today's sales")],[lx("Qui me doit ?","Who owes me?"),lx("qui me doit","who owes me")],[lx("Dettes en retard","Overdue debts"),lx("dettes en retard","overdue debts")]];
+  if(!nostock()) c.push([lx("Stock bas","Low stock"),lx("stock bas","low stock")]);
+  c.push([lx("Meilleures ventes du mois","Best sellers this month"),lx("meilleures ventes du mois","best sellers this month")],[lx("Dépenses du mois","Expenses this month"),lx("dépenses du mois","expenses this month")]);
+  if(!nostock()) c.push([lx("Bénéfice du mois","Profit this month"),lx("bénéfice du mois","profit this month")]);
+  return c;
+}
+function aiModal(){
+  const A=ui.ai||(ui.ai={log:[]});
+  const log=A.log.map(m=>m.r==="u"?`<div style="display:flex;justify-content:flex-end;margin:8px 0"><div style="background:var(--accent);color:var(--accent-ink);padding:8px 12px;border-radius:16px 16px 4px 16px;max-width:85%;overflow-wrap:anywhere">${esc(m.t)}</div></div>`:`<div style="margin:8px 0">${m.h}</div>`).join("");
+  const hello=`<p class="note" style="margin:0 0 8px">${lx("Posez une question sur votre boutique. Je réponds avec vos propres données. Je ne modifie rien.","Ask a question about your shop. I answer from your own records. I don't change anything.")}</p>`;
+  return `<div class="dlg"><h2>✨ ${lx("Assistant Ecrici","Ecrici assistant")}</h2>
+    <div id="ai-log" style="max-height:48vh;overflow:auto;margin:0 -4px;padding:0 4px">${A.log.length?"":hello}${log}</div>
+    <div style="display:flex;gap:6px;overflow-x:auto;padding:8px 0;margin:0 -4px">${aiChips().map(c=>`<button class="pill" type="button" data-act="ai-chip" data-q="${esc(c[1])}" style="flex:none;white-space:nowrap">${esc(c[0])}</button>`).join("")}</div>
+    <div style="display:flex;gap:8px"><input id="ai-in" type="text" inputmode="text" autocomplete="off" enterkeyhint="send" placeholder="${esc(lx("Ex. : combien me doit Jean ?","E.g. how much does Jean owe?"))}" style="flex:1;min-width:0" aria-label="${esc(lx("Votre question","Your question"))}"><button class="btn primary" type="button" data-act="ai-ask">${lx("Envoyer","Send")}</button></div>
+    <div class="actions"><button class="btn" data-act="close-modal">${t("close")}</button></div></div>`;
+}
+function aiAsk(raw,typed){
+  raw=String(raw||"").trim().slice(0,200); if(!raw) return; const A=ui.ai||(ui.ai={log:[]}); let h;
+  try{ h=aiAnswer(raw); }catch(e){ logErr(e&&e.message,"ai"); h=null; }
+  if(h===null||h==="") h=`<p class="note">${lx("Je ne sais pas encore répondre à cela. Essayez par exemple :","I can't answer that yet. Try for example:")}</p><ul class="note" style="margin:0 0 0 18px;padding:0"><li>${lx("Ventes d'aujourd'hui, de la semaine, du mois","Sales today, this week, this month")}</li><li>${lx("Qui me doit de l'argent ? Combien doit Jean ?","Who owes me money? How much does Jean owe?")}</li><li>${lx("Dettes en retard","Overdue debts")}</li>${nostock()?"":`<li>${lx("Stock bas ? Combien reste-t-il de riz ?","Running low? How many bags of rice are left?")}</li>`}<li>${lx("Meilleures ventes du mois · dépenses du mois","Best sellers this month · expenses this month")}</li></ul>`;
+  A.log.push({r:"u",t:raw},{r:"a",h}); if(A.log.length>24) A.log=A.log.slice(-24);
+  renderModal(); setTimeout(()=>{ const l=$("#ai-log"); if(l) l.scrollTop=l.scrollHeight; if(typed){ const i=$("#ai-in"); if(i) i.focus(); } },30);
+}
 /* ---------- boot ---------- */
 try{ if(navigator.storage&&navigator.storage.persist) navigator.storage.persist(); }catch(e){}
 S=load()||seed();

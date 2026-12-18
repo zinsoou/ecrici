@@ -364,7 +364,7 @@ async function getShop() {
   const r = await api("/rest/v1/shops?id=eq." + (shopId || sess.uid) + "&select=*");
   if (!r.ok) throw httpErr(r);
   const sh = (r.json && r.json[0]) || null;
-  window.__mkt = !sh || sh.market_ok !== false; /* false = public page still waiting for approval */
+  window.__mkt = !sh || sh.market_ok !== false; window.__ai = !!(sh && sh.assistant === true); /* false = public page still waiting for approval */
   return sh;
 }
 async function loadMe() {
