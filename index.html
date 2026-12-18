@@ -207,6 +207,26 @@ input[type=number]{font-family:var(--font-mono)}
 .actions{display:flex;gap:8px;flex-wrap:wrap}
 
 /* tab bar */
+#aichat{position:fixed;left:0;right:0;top:var(--ait,0px);height:var(--aih,100dvh);z-index:100;display:flex;flex-direction:column;background:radial-gradient(120% 60% at 50% 0,#14234a 0,#0a1226 60%);color:#e8eefc;--card:#101b38;--line:#243557;--ink:#e8eefc;--muted:#93a4c8;--accent:#6d8cff;--accent-ink:#0a1226;--owed:#ff9a88;--owed-bg:#3a1c1a;--paid:#6fd9a2;--paid-bg:#14301f;--warn-bg:#3b2f0d;--warn-ink:#f3d78a;color-scheme:dark;overflow:hidden;padding-top:env(safe-area-inset-top,0px)}
+html.aiopen,html.aiopen body{overflow:hidden}
+#aichat *{min-width:0}
+.aihd{flex:none;display:flex;align-items:center;gap:10px;padding:10px 8px 10px 14px;border-bottom:1px solid #1d2c52;background:rgba(10,18,38,.85)}
+.aiav{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#4f7bff,#8b5cf6);color:#fff}
+.aiti{flex:1;display:flex;flex-direction:column;line-height:1.25}.aiti b{font-family:var(--font-display);font-size:1.02rem}.aiti span{font-size:.76rem;color:#93a4c8;overflow-wrap:anywhere}
+.aix{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:transparent;color:#cdd8f5;display:grid;place-items:center;cursor:pointer}.aix:active{background:#1a2850}
+#ai-log{flex:1;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:14px 12px 8px;display:flex;flex-direction:column;gap:10px}
+.aim{max-width:92%;padding:10px 13px;border-radius:4px 18px 18px 18px;background:#14213f;border:1px solid #243557;overflow-wrap:anywhere;font-size:.95rem;line-height:1.45}
+.aim.u{align-self:flex-end;max-width:85%;border:0;border-radius:18px 18px 4px 18px;background:linear-gradient(135deg,#4f7bff,#6d5cf0);color:#fff}
+.aim.a{align-self:flex-start}.aim.a .card{background:#0e1830;border-color:#243557}.aim.a .row{padding:9px 11px}.aim.a .btn{min-height:38px}
+.aipv{margin-top:8px;font-size:.78rem;color:#93a4c8}
+.aisg{display:flex;flex-wrap:wrap;gap:8px}
+.aichip{max-width:100%;border:1px solid #2c4170;background:#101b38;color:#dbe5ff;border-radius:999px;padding:10px 14px;font-size:.9rem;cursor:pointer;text-align:left;line-height:1.25}.aichip:active{background:#1a2850}
+.aidots i{display:inline-block;width:6px;height:6px;margin-right:3px;border-radius:50%;background:#8fb0ff;animation:aib 1s infinite}.aidots i:nth-child(2){animation-delay:.15s}.aidots i:nth-child(3){animation-delay:.3s}@keyframes aib{0%,80%,100%{opacity:.25}40%{opacity:1}}
+.aicp{flex:none;display:flex;align-items:center;gap:8px;padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));border-top:1px solid #1d2c52;background:#0a1226}
+#ai-in{flex:1;height:46px;border-radius:23px;border:1px solid #2c4170;background:#101b38;color:#e8eefc;padding:0 16px;font-size:16px;outline:0}#ai-in:focus{border-color:#6d8cff}#ai-in::placeholder{color:#7283a8}
+.aimic,.aisd{flex:none;width:46px;height:46px;border-radius:50%;border:0;display:grid;place-items:center;cursor:pointer}
+.aimic{background:#14213f;color:#cdd8f5;border:1px solid #2c4170}.aimic.rec{background:#c0392b;color:#fff;border-color:#c0392b;animation:aib 1s infinite}
+.aisd{background:linear-gradient(135deg,#4f7bff,#6d5cf0);color:#fff}.aisd:disabled{opacity:.45}
 #ai-fab{position:fixed;right:14px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:40;display:flex;align-items:center;gap:6px;min-height:52px;min-width:52px;justify-content:center;padding:0 14px;border:0;border-radius:999px;background:var(--accent);color:var(--accent-ink);font:inherit;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.28);cursor:pointer}#ai-fab[hidden]{display:none}@media(min-width:760px){#ai-fab{bottom:22px}}
 .tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);
   display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);
@@ -2940,6 +2960,7 @@ function histSync(){
 document.addEventListener("toggle",e=>{ const d=e.target; if(d&&d.classList&&d.classList.contains("acc")){ ui.setOpen=ui.setOpen||{}; ui.setOpen[d.dataset.k]=d.open; } },true);
 window.addEventListener("popstate",()=>{
   if(_ign>0){ _ign--; return; }
+  if(_ha){ aiClose(true); return; }
   if(_hm){ _hm=false; ui.modal=null; _renderModal(); return; }
   if(_ht){ _ht=false; if(ui.view!=="home"){ ui.view="home"; ui.custId=null; render(); window.scrollTo(0,0); } }
 });
@@ -3147,7 +3168,6 @@ function _renderModal(){
   }else if(m.type==="launch"){ inner=lnModal(m);
   }else if(m.type==="dv"){ const _x=S.txs.find(y=>y.id===m.id); inner=_x?dvBlock(_x):"";
   }else if(m.type==="help"){ inner=helpModal();
-  }else if(m.type==="ai"){ inner=aiModal();
   }else if(m.type==="grow"){ inner=growModal();
   }else if(m.type==="catqr"){
     inner=`<div class="dlg form" style="text-align:center"><h2>${lx("Code QR de ma page","QR code for my page")}</h2><p class="note" style="margin:0">${lx("Imprimez-le et collez-le dans votre boutique. Vos clients scannent et voient vos prix.","Print it and stick it in your shop. Customers scan it and see your prices.")}</p><img id="qr-img" alt="QR" width="240" height="240" style="margin:8px auto;border-radius:8px;background:#fff"><div class="actions" style="justify-content:center"><button class="btn primary" data-act="cat-qr-print">${lx("Imprimer","Print")}</button><button class="btn" data-act="close-modal">${t("cancel")}</button></div></div>`;
@@ -3511,9 +3531,16 @@ document.addEventListener("click",e=>{
     case "ln-growx": case "ln-growdone": S.shop.growOff=true; save(); ui.modal=null; render(); break;
     case "ln-sale": ui.modal=null; ui.view="sale"; render(); window.scrollTo(0,0); break;
     case "help": ui.modal={type:"help"}; renderModal(); break;
-    case "ai-open": if(aiOn()){ try{ localStorage.setItem("ecrici-ai-seen","1"); }catch(e){} ui.modal={type:"ai"}; renderModal(); } break;
-    case "ai-chip": aiAsk(el.dataset.q,false); break;
-    case "ai-ask": { const _i=$("#ai-in"); if(_i){ const v=_i.value; _i.value=""; aiAsk(v,true); } break; }
+    case "ai-open": aiOpen(); break;
+    case "ai-close": aiClose(); break;
+    case "ai-chip": if(!ui.ai.busy) aiRun(el.dataset.q); break;
+    case "ai-send": aiSend(); break;
+    case "ai-mic": aiMic(); break;
+    case "ai-ok": aiCommit(id); break;
+    case "ai-no": { const o=ui.ai.ops&&ui.ai.ops[id]; if(o&&o.state==="pending"){ o.state="cancel"; ui.ai.hist.push({role:"user",content:"[system note: the owner cancelled the "+o.type+"; nothing was saved.]"},{role:"assistant",content:[{type:"text",text:"Cancelled."}]}); aiDraw(false); } break; }
+    case "ai-rcpt": aiLeave(true); ui.modal={type:"receipt",id,kind:"receipt"}; renderModal(); break;
+    case "ai-do": aiLeave(true); ui.modal={type:el.dataset.do==="remind"?"remind":"payment",id}; renderModal(); break;
+    case "ai-go": { const e0=AI_H.find(x=>x.id===el.dataset.g); aiLeave(!!(e0&&e0.go&&(e0.go.m||e0.go.lg))); aiGo(el.dataset.g); break; }
     case "hgo": { ui.modal=null; $("#layer").innerHTML=""; const d=el.dataset; if(d.k){ ui.view="set"; (ui.setOpen=ui.setOpen||{})[d.k]=true; } else { ui.view=d.v; ui.custId=null; }
       render(); window.scrollTo(0,0);
       if(d.k) setTimeout(()=>{ const e=document.getElementById(d.e); if(!e) return; const f=e.closest(".field")||e.closest("label")||e; f.scrollIntoView({block:"center"}); f.classList.add("hl"); setTimeout(()=>f.classList.remove("hl"),3000); },120);
@@ -3564,7 +3591,7 @@ document.addEventListener("click",async e=>{
   await copyText(body);
   toast(L()==="fr"?`Message copié. Ouvrez vos SMS, écrivez à ${to||"votre client"} et collez.`:`Message copied. Open your SMS app, write to ${to||"your customer"} and paste.`);
 },true);
-document.addEventListener("keydown",e=>{ if(e.key==="Enter"&&e.target&&e.target.id==="ai-in"){ e.preventDefault(); const v=e.target.value; e.target.value=""; aiAsk(v,true); } });
+document.addEventListener("keydown",e=>{ if(e.target&&e.target.id==="ai-in"&&e.key==="Enter"&&!e.isComposing){ e.preventDefault(); aiSend(); } else if(e.key==="Escape"&&document.getElementById("aichat")){ aiClose(); } });
 document.addEventListener("input",e=>{
   const el=e.target;
   if(el.dataset&&el.dataset.spk){ spPrice(el.dataset.spk,el.value); return; }
@@ -3635,8 +3662,65 @@ const aiRow=(a,b,c)=>`<div class="row" style="cursor:default"><div class="main">
 const aiCard=(rows)=>`<div class="card flush" style="margin:6px 0">${rows}</div>`;
 function aiMatch(q,list,key){ const Q=" "+q+" "; let best=[],bl=0; for(const o of list){ const nm=aiN(key(o)); if(nm.length<3) continue; let hit=Q.indexOf(" "+nm+" ")>-1?100+nm.length:0; if(!hit){ const w=nm.split(" ").filter(x=>x.length>=3&&!["the","des","les","and","pour","for","chez"].includes(x)); hit=w.filter(x=>Q.indexOf(" "+x)>-1).reduce((s,x)=>s+x.length,0); } if(hit>bl){ bl=hit; best=[o]; } else if(hit>0&&hit===bl) best.push(o); } return best; }
 function aiDebtRows(L,max){ return aiCard(L.slice(0,max).map(x=>{ const od=overdueInfo(x.c.id); return `<div class="row" style="cursor:default"><div class="main"><div class="name">${esc(x.c.name)}</div><div class="sub">${od?`<span class="badge late">${t("overdue_d",od.days)}</span>`:""}</div></div><div class="amt"><div class="num" style="color:var(--owed)">${money(x.b)}</div>${x.c.phone?`<div style="display:flex;gap:6px;justify-content:flex-end;margin-top:6px"><button class="btn small" data-act="new-payment" data-id="${x.c.id}">${lx("Paiement","Payment")}</button><button class="btn small primary" data-act="remind" data-id="${x.c.id}">${t("remind")}</button></div>`:""}</div></div>`; }).join(""))+(L.length>max?`<div class="note">${lx("+ "+(L.length-max)+" autres clients. Voir l'onglet Clients.","+ "+(L.length-max)+" more customers. See the Customers tab.")}</div>`:""); }
+/* how-to answers and shortcuts: written from the real app, never invented. go = where the button takes the owner. */
+const AI_H=[
+{id:"n-stock",k:["to items","to stock","aux articles","au stock","to products","aux produits","open stock","ouvrir le stock","open items","ouvrir articles","go to items","go to stock","aller aux articles","my items","mes articles","mes produits","my products","open products","ouvrir les produits","aller au stock"],t:["Articles et stock","Items and stock"],s:[[],[]],b:["Ouvrir Articles","Open Items"],go:{v:"stock"}},
+{id:"n-cust",k:["to customers","aux clients","vers les clients","open customers","ouvrir clients","ouvrir les clients","go to customers","mes clients","my customers","liste des clients","aller aux clients"],t:["Clients","Customers"],s:[[],[]],b:["Ouvrir Clients","Open Customers"],go:{v:"cust"}},
+{id:"n-hist",k:["to receipts","aux recus","to history","open receipts","mes recus","my receipts","historique","ouvrir recus","ouvrir les recus","go to receipts","aller aux recus","open history"],t:["Reçus","Receipts"],s:[[],[]],b:["Ouvrir Reçus","Open Receipts"],go:{v:"hist"}},
+{id:"n-rep",k:["to reports","aux rapports","open reports","ouvrir les rapports","ouvrir rapports","go to reports","aller aux rapports","mes rapports","my reports"],t:["Rapports","Reports"],s:[[],[]],b:["Ouvrir Rapports","Open Reports"],go:{v:"rep"}},
+{id:"n-set",k:["to settings","aux reglages","open settings","reglages","settings","parametres","ouvrir les reglages","go to settings","aller aux reglages"],t:["Réglages","Settings"],s:[[],[]],b:["Ouvrir Réglages","Open Settings"],go:{v:"set"}},
+{id:"n-home",k:["to home","a l accueil","go home","open home","accueil","ouvrir l accueil","home screen","aller a l accueil"],t:["Accueil","Home"],s:[[],[]],b:["Aller à l'accueil","Go to Home"],go:{v:"home"}},
+{id:"n-sale",k:["to sale","to sales","a la vente","open sale","ouvrir vente","go to sale","aller a la vente","new sale screen"],t:["Vente","Sale"],s:[[],[]],b:["Ouvrir Vente","Open Sale"],go:{v:"sale"}},
+{id:"sale",k:["vente","vendre","new sale","nouvelle vente","record a sale","enregistrer une vente","sell","add a sale","make a sale"],t:["Enregistrer une vente","Record a sale"],s:[["Ouvrez Vente.","Choisissez vos produits, ou écrivez un article et son prix.","Indiquez ce que le client paie maintenant.","Touchez Enregistrer : le reçu est prêt."],["Open Sale.","Pick your products, or type an item and its price.","Enter what the customer pays now.","Tap Save: the receipt is ready."]],b:["Ouvrir Vente","Open Sale"],go:{v:"sale"}},
+{id:"credit",k:["a credit","on credit","credit","dette","crédit","vendre a credit","sell on credit","debt","owes me"],t:["Vendre à crédit","Sell on credit"],s:[["Ouvrez Vente et ajoutez les articles.","Choisissez le client.","Indiquez seulement ce qu'il paie aujourd'hui : le reste devient sa dette.","Vous pouvez mettre une date « À payer le » pour être alerté en cas de retard."],["Open Sale and add the items.","Choose the customer.","Enter only what they pay today: the rest becomes their debt.","You can set a 'Pay by' date to be alerted when it is late."]],b:["Ouvrir Vente","Open Sale"],go:{v:"sale"}},
+{id:"payment",k:["paiement","payment","a paye","paye","rembours","pay me","paid me","customer paid","debt payment"],t:["Enregistrer le paiement d'une dette","Record a debt payment"],s:[["Ouvrez Clients et touchez le client.","Touchez Paiement.","Écrivez le montant reçu et enregistrez : sa dette diminue."],["Open Customers and tap the customer.","Tap Payment.","Enter the amount received and save: their debt goes down."]],b:["Ouvrir Clients","Open Customers"],go:{v:"cust"}},
+{id:"remind",k:["relance","remind","reminder","rappel","relancer"],t:["Relancer un client","Remind a customer"],s:[["Ouvrez Clients et touchez un client qui doit de l'argent.","Touchez Relancer : un message WhatsApp est prêt.","Sur l'accueil, « Relancer tous les clients » en prépare un pour chacun."],["Open Customers and tap a customer who owes money.","Tap Remind: a WhatsApp message is ready.","On Home, 'Remind all customers' prepares one for each."]],b:["Ouvrir Clients","Open Customers"],go:{v:"cust"}},
+{id:"receipt",k:["recu","receipt","facture","invoice","imprim","print","pdf","envoyer un recu","send a receipt"],t:["Envoyer ou imprimer un reçu","Send or print a receipt"],s:[["Ouvrez Reçus.","Touchez la vente.","Envoyez ou imprimez le reçu ou la facture (PDF)."],["Open Receipts.","Tap the sale.","Send or print the receipt or invoice (PDF)."]],b:["Ouvrir Reçus","Open Receipts"],go:{v:"hist"}},
+{id:"void",k:["annul","cancel","void","supprimer une vente","delete a sale","erreur","mistake","wrong sale"],t:["Annuler une vente","Cancel a sale"],s:[["Ouvrez Reçus et touchez la vente.","Choisissez Annuler.","La vente est marquée annulée et le stock revient."],["Open Receipts and tap the sale.","Choose Cancel.","The sale is marked cancelled and the stock goes back."]],b:["Ouvrir Reçus","Open Receipts"],go:{v:"hist"}},
+{id:"addprod",k:["ajouter un produit","add a product","new product","nouveau produit","add an item","ajouter un article","add product"],t:["Ajouter un produit","Add a product"],s:[["Ouvrez Articles et touchez Ajouter.","Écrivez le nom, le prix et le stock.","Ajoutez une photo : elle apparaît sur votre page en ligne."],["Open Items and tap Add.","Enter the name, price and stock.","Add a photo: it shows on your online page."]],b:["Ajouter un produit","Add a product"],go:{m:{type:"product",id:null}}},
+{id:"addstock",k:["ajouter du stock","add stock","reapprovision","restock","received","stock arrive","quantite recue","more stock"],t:["Ajouter du stock reçu","Add stock you received"],s:[["Ouvrez Articles et touchez le produit.","Écrivez la quantité dans « Quantité reçue (à ajouter) ».","Enregistrez : elle s'ajoute au stock actuel."],["Open Items and tap the product.","Enter the amount in 'Quantity received (add)'.","Save: it is added to the current stock."]],b:["Ouvrir Articles","Open Items"],go:{v:"stock"}},
+{id:"lowalert",k:["alerte","alert","seuil","threshold","minimum"],t:["Régler l'alerte de stock bas","Set the low-stock alert"],s:[["Ouvrez Articles et touchez un produit.","Réglez « Alerte quand il en reste ».","Le produit apparaît alors dans « Stock bas » sur l'accueil."],["Open Items and tap a product.","Set 'Alert when this many are left'.","The product then shows under 'Running low' on Home."]],b:["Ouvrir Articles","Open Items"],go:{v:"stock"}},
+{id:"expense",k:["depense","expense","dépense","spent","spend"],t:["Enregistrer une dépense","Record an expense"],s:[["Ouvrez Rapports et touchez Ajouter une dépense.","Écrivez le motif et le montant.","Vous pouvez la répéter chaque semaine, mois ou année."],["Open Reports and tap Add expense.","Enter what it was for and the amount.","You can repeat it every week, month or year."]],b:["Ajouter une dépense","Add an expense"],go:{m:{type:"expense"}}},
+{id:"addcust",k:["ajouter un client","add a customer","new customer","nouveau client","add customer"],t:["Ajouter un client","Add a customer"],s:[["Ouvrez Clients et touchez Ajouter.","Écrivez le nom et le téléphone (utile pour les rappels WhatsApp)."],["Open Customers and tap Add.","Enter the name and phone (needed for WhatsApp reminders)."]],b:["Ajouter un client","Add a customer"],go:{m:{type:"newcust"}}},
+{id:"statement",k:["releve","statement","historique client","customer history","account statement"],t:["Envoyer le relevé d'un client","Send a customer's statement"],s:[["Ouvrez Clients et touchez le client.","Touchez Relevé pour envoyer son compte par WhatsApp."],["Open Customers and tap the customer.","Tap Statement to send their account on WhatsApp."]],b:["Ouvrir Clients","Open Customers"],go:{v:"cust"}},
+{id:"reports",k:["rapport","report","reports","chiffre d affaires","turnover"],t:["Voir mes rapports","See my reports"],s:[["Ouvrez Rapports.","Choisissez jour, semaine, mois ou année.","Le bénéfice s'affiche quand vos produits ont un prix d'achat."],["Open Reports.","Choose day, week, month or year.","Profit shows when your products have a cost price."]],b:["Ouvrir Rapports","Open Reports"],go:{v:"rep"}},
+{id:"logo",k:["logo","logo recu","logo receipts","logo invoice","logo facture"],t:["Mettre mon logo sur les reçus","Put my logo on receipts"],s:[["Ouvrez Réglages, puis Mon activité.","Ajoutez votre logo."],["Open Settings, then My business.","Add your logo."]],b:["Aller au logo","Go to the logo"],go:{k:"biz",e:"s-logo"}},
+{id:"plogo",k:["logo on my online page","logo on my page","logo sur ma page","logo de ma page en ligne","logo on my shop page","logo on the page","online page logo","logo on my online shop","logo page","logo online","logo de ma page","logo boutique en ligne","online logo","page logo","logo de ma boutique en ligne"],t:["Mettre mon logo sur ma page en ligne","Put my logo on my online page"],s:[["Ouvrez Réglages, puis Ma page en ligne.","Ajoutez votre logo."],["Open Settings, then My online page.","Add your logo."]],b:["Aller au logo","Go to the logo"],go:{k:"cat",e:"c-logo"}},
+{id:"banner",k:["banniere","banner","cover","couverture"],t:["Ajouter ma bannière","Add my banner"],s:[["Ouvrez Réglages, puis Ma page en ligne.","Ajoutez votre bannière (photo de couverture)."],["Open Settings, then My online page.","Add your banner (cover photo)."]],b:["Aller à la bannière","Go to the banner"],go:{k:"cat",e:"c-cover"}},
+{id:"addr",k:["adresse","address","localisation","location"],t:["Mettre mon adresse","Set my address"],s:[["Ouvrez Réglages, puis Mon activité.","Écrivez votre adresse : elle s'affiche sur les reçus."],["Open Settings, then My business.","Enter your address: it shows on receipts."]],b:["Aller à l'adresse","Go to the address"],go:{k:"biz",e:"s-addr"}},
+{id:"name",k:["nom de la boutique","shop name","telephone","phone number","changer mon nom","numero","business name"],t:["Changer le nom ou le téléphone","Change the name or phone"],s:[["Ouvrez Réglages, puis Mon activité.","Modifiez le nom ou le téléphone et enregistrez."],["Open Settings, then My business.","Edit the name or phone and save."]],b:["Aller au nom","Go to the name"],go:{k:"biz",e:"s-name"}},
+{id:"page",k:["page en ligne","online page","online shop","boutique en ligne","lien","link","qr","partager","share","site web","website","creer ma boutique","create my shop"],t:["Ma page en ligne et mon lien","My online page and link"],s:[["Ouvrez Réglages, puis Ma page en ligne.","Ajoutez le nom, le logo et vos produits.","Copiez votre lien ou votre QR code et envoyez-le à vos clients."],["Open Settings, then My online page.","Add your name, logo and products.","Copy your link or QR code and send it to customers."]],b:["Ouvrir ma page","Open my page"],go:{k:"cat",e:"cat-box"}},
+{id:"market",k:["market","marche","ville","city","visible","trouve","found","appear","apparaitre"],t:["Apparaître dans le Market Ecrici","Appear in the Ecrici Market"],s:[["Ouvrez Réglages, puis Ma page en ligne.","Choisissez votre ville et ajoutez des produits avec photos.","Votre page apparaît dans le Market une fois publiée. Ecrici peut la vérifier d'abord."],["Open Settings, then My online page.","Choose your city and add products with photos.","Your page appears in the Market once published. Ecrici may check it first."]],b:["Choisir ma ville","Choose my city"],go:{k:"cat",e:"c-cityp"}},
+{id:"momo",k:["mobile money","momo","paiement mobile","pay box"],t:["Ajouter mon Mobile Money sur les factures","Add my Mobile Money to invoices"],s:[["Ouvrez Réglages, puis Paiements.","Ajoutez votre numéro Mobile Money : il s'affiche sur vos factures."],["Open Settings, then Payments.","Add your Mobile Money number: it shows on your invoices."]],b:["Aller aux paiements","Go to payments"],go:{k:"pay",e:"pay-box"}},
+{id:"staff",k:["employe","staff","pin","caissier","vendeur","worker","employee"],t:["Ajouter un employé avec un code","Add an employee with a PIN"],s:[["Ouvrez Réglages, puis Employés.","Ajoutez l'employé et son code secret.","Chacun voit seulement ce que vous lui autorisez."],["Open Settings, then Staff.","Add the employee and their PIN.","Each person only sees what you allow."]],b:["Ouvrir Employés","Open Staff"],go:{k:"staff",e:""}},
+{id:"backup",k:["sauvegarde","backup","export","telecharger mes donnees","download my data","restaur"],t:["Sauvegarder mes données","Back up my data"],s:[["Ouvrez Réglages, puis Sauvegarde.","Touchez pour sauvegarder, et gardez le fichier en lieu sûr."],["Open Settings, then Backup.","Tap to back up, and keep the file somewhere safe."]],b:["Ouvrir Sauvegarde","Open Backup"],go:{k:"backup",e:""}},
+{id:"lang",k:["langue","language","francais","english","theme","sombre","dark","mode"],t:["Changer la langue ou le thème","Change language or theme"],s:[["Langue : touchez EN ou FR en haut de l'accueil.","Clair ou sombre : Réglages, Apparence."],["Language: tap EN or FR at the top of Home.","Light or dark: Settings, Appearance."]],b:["Ouvrir Apparence","Open Appearance"],go:{k:"app",e:""}},
+{id:"install",k:["installer","install","application","home screen","ecran d accueil"],t:["Installer l'application","Install the app"],s:[["Sur l'accueil, touchez Installer.","Sinon, dans le menu du navigateur, choisissez « Ajouter à l'écran d'accueil »."],["On Home, tap Install.","Otherwise, in your browser menu choose 'Add to Home screen'."]],b:["Aller à l'accueil","Go to Home"],go:{v:"home"}},
+{id:"sub",k:["abonnement","subscription","renouvel","renew","payer ecrici","pay ecrici","expire","expired"],t:["Payer mon abonnement Ecrici","Pay my Ecrici subscription"],s:[["Touchez le bouton ci-dessous.","Choisissez la durée et payez par Mobile Money, directement dans Ecrici."],["Tap the button below.","Choose the length and pay with Mobile Money, right inside Ecrici."]],b:["Payer mon abonnement","Pay my subscription"],go:{lg:"pay-open"}},
+{id:"boost",k:["booster","boost","promouvoir","promote","en tete","top of the market","featured","a la une"],t:["Mettre ma boutique en avant","Promote my shop"],s:[["Ouvrez Réglages, puis « Promouvoir ma boutique ».","Choisissez la page à la une ou des produits boostés, puis payez."],["Open Settings, then 'Promote my shop'.","Choose a featured page or boosted products, then pay."]],b:["Ouvrir Réglages","Open Settings"],go:{v:"set"}},
+{id:"bc",k:["promotion","annonce","broadcast","message clients","message to customers","campagne","campaign","send to all customers"],t:["Envoyer une promotion à mes clients","Send a promotion to my customers"],s:[["Ouvrez l'écran des messages clients (promotions).","Choisissez le message, puis envoyez-le sur WhatsApp à vos clients."],["Open the customer messages (promotions) screen.","Pick the message, then send it on WhatsApp to your customers."]],b:["Ouvrir les promotions","Open promotions"],go:{v:"bc"}},
+{id:"orders",k:["commande","order","orders"],t:["Les commandes de mes clients","My customers' orders"],s:[["Les commandes faites depuis votre lien arrivent sur l'accueil, avec une notification.","Touchez une commande pour préparer la vente."],["Orders made from your link arrive on Home, with a notification.","Tap an order to prepare the sale."]],b:["Aller à l'accueil","Go to Home"],go:{v:"home"}},
+{id:"help",k:["aide","help","video","tutoriel","tutorial","support"],t:["Trouver de l'aide","Get help"],s:[["Touchez « Aide » en haut de l'accueil : la liste « Où trouver… ? » vous emmène au bon endroit.","Vous pouvez aussi écrire à l'équipe Ecrici sur WhatsApp."],["Tap 'Help' at the top of Home: the 'Where do I find…?' list takes you to the right place.","You can also message the Ecrici team on WhatsApp."]],b:["Ouvrir l'aide","Open Help"],go:{m:{type:"help"}}}
+];
+const AI_MK=["comment","how","where","ouvr","ouvre","aller","allez","go","va","ajout","add","cree","creer","creat","chang","modif","edit","mett","mets","put","faire","make","enregistr","record","envoy","send","install","activ","turn","annul","cancel","supprim","delete","aide","help","take","emmene","montre","show me where","open","besoin","need","want","veux"];
+function aiHowMark(q){ if(/\b(how (much|many)|combien)\b/.test(q)) return false; const tk=q.split(" "); return tk.some(w=>AI_MK.some(m=>m.length<=3?w===m:w.indexOf(m)===0)); }
+function aiHow(q){ const Q=" "+q+" "; let best=[],bs=0; for(const e of AI_H){ let s=0; for(const k of e.k){ const kk=aiN(k); if(kk&&Q.indexOf(" "+kk)>-1) s+=kk.length; } if(s>bs){ bs=s; best=[e]; } else if(s>0&&s===bs) best.push(e); } return {bs,best}; }
+function aiHowOut(best){
+  const fr=L()==="fr"; if(best.length>1) return `<p class="note" style="margin:0">${lx("Lequel voulez-vous dire ?","Which one do you mean?")}</p><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">${best.slice(0,4).map(e=>`<button class="pill" type="button" data-act="ai-chip" data-q="${esc(e.t[fr?0:1])}">${esc(e.t[fr?0:1])}</button>`).join("")}</div>`;
+  const e=best[0]; return `<div class="card" style="margin:6px 0"><b>${esc(e.t[fr?0:1])}</b><ol style="margin:6px 0 10px 18px;padding:0${e.s[0].length?"":";display:none"}">${e.s[fr?0:1].length?e.s[fr?0:1].map(x=>`<li style="margin:3px 0">${esc(x)}</li>`).join(""):""}</ol><button class="btn primary" type="button" data-act="ai-go" data-g="${e.id}">${esc(e.b[fr?0:1])}</button></div>`;
+}
+function aiGo(id){
+  const e=AI_H.find(x=>x.id===id); if(!e) return; const g=e.go; ui.modal=null; const lay=$("#layer"); if(lay) lay.innerHTML="";
+  if(g.m){ ui.modal=g.m; renderModal(); return; }
+  if(g.lg){ renderModal(); setTimeout(()=>{ const b=document.createElement("button"); b.dataset.lgAct=g.lg; b.style.display="none"; document.body.appendChild(b); b.click(); b.remove(); },60); return; }
+  if(g.k){ ui.view="set"; (ui.setOpen=ui.setOpen||{})[g.k]=true; } else { ui.view=g.v; ui.custId=null; }
+  render(); window.scrollTo(0,0);
+  if(g.k) setTimeout(()=>{ let x=g.e?document.getElementById(g.e):null; if(!x) x=document.querySelector('details.acc[data-k="'+g.k+'"]'); if(!x) return; const f=x.closest(".field")||x.closest("label")||x; f.scrollIntoView({block:g.e?"center":"start"}); f.classList.add("hl"); setTimeout(()=>f.classList.remove("hl"),3000); },120);
+  else if(g.v==="stock"){ try{ askTrade(); }catch(_){} }
+}
 function aiAnswer(raw){
   const q=aiN(raw); if(!q) return "";
+  const hw=aiHow(q); if(hw.best.length&&aiHowMark(q)) return aiHowOut(hw.best);
   const per=aiPer(q), ns=nostock();
   const cus=aiMatch(q,S.customers.filter(c=>!c.example&&c.name),c=>c.name), cu=cus.length===1?cus[0]:null;
   const prs=ns?[]:aiMatch(q,S.products.filter(p=>!p.svc&&p.name),p=>p.name), pr=prs.length===1?prs[0]:null;
@@ -3683,31 +3767,221 @@ function aiAnswer(raw){
     const cov=Math.round(st.profitBase/Math.max(1,st.sales)*100);
     return `<p class="note" style="margin:0">${lx("Bénéfice · ","Profit · ")}${esc(lab)}</p>`+aiCard(aiRow(lx("Ventes","Sales"),money(st.sales))+aiRow(lx("Bénéfice brut","Gross profit"),money(st.profit),lx("sur "+cov+"% des ventes (celles avec un prix d'achat)","on "+cov+"% of sales (those with a cost price)"))+aiRow(lx("Dépenses","Expenses"),money(st.expenses))+aiRow(lx("Bénéfice après dépenses","After expenses"),money(st.profit-st.expenses)))+(cov<100?`<div class="note">${lx("Chiffre partiel : ajoutez les prix d'achat pour un bénéfice complet.","Partial figure: add cost prices for a complete profit.")}</div>`:""); }
   if(wSales||per){ return `<p class="note" style="margin:0">${lx("Ventes · ","Sales · ")}${esc(lab)}</p>`+aiCard(aiRow(lx("Total des ventes","Total sales"),money(st.sales),st.count+" "+lx("vente(s)","sale(s)"))+aiRow(lx("Encaissé","Cash received"),money(st.collected),lx("dont paiements de dettes : ","incl. debt payments: ")+money(st.debtPaid))+aiRow(lx("Vendu à crédit","Sold on credit"),money(st.credit)))+(st.count===0?`<div class="note">${lx("Aucune vente enregistrée sur cette période.","No sale recorded in this period.")}</div>`:""); }
+  if(hw.best.length&&hw.bs>=4) return aiHowOut(hw.best);
   return null;
 }
-function aiChips(){
-  const c=[[lx("Ventes d'aujourd'hui","Today's sales"),lx("ventes d'aujourd'hui","today's sales")],[lx("Qui me doit ?","Who owes me?"),lx("qui me doit","who owes me")],[lx("Dettes en retard","Overdue debts"),lx("dettes en retard","overdue debts")]];
-  if(!nostock()) c.push([lx("Stock bas","Low stock"),lx("stock bas","low stock")]);
-  c.push([lx("Meilleures ventes du mois","Best sellers this month"),lx("meilleures ventes du mois","best sellers this month")],[lx("Dépenses du mois","Expenses this month"),lx("dépenses du mois","expenses this month")]);
-  if(!nostock()) c.push([lx("Bénéfice du mois","Profit this month"),lx("bénéfice du mois","profit this month")]);
-  return c;
+/* ---------- Ecrici assistant v297: full-screen chat. Real AI through the "assistant" Supabase function; every number comes from the shop's own records,
+   computed on this phone by the tools below. Writes (sale / expense / payment) are only PREPARED by the AI: the owner taps Confirm and the app's own save logic runs. ---------- */
+const AI_PER={today:["day",0],yesterday:["day",-1],this_week:["week",0],last_week:["week",-1],this_month:["month",0],last_month:["month",-1],this_year:["year",0],last_year:["year",-1]};
+const aiPeriod=k=>{ const p=AI_PER[k]||AI_PER.today, [a,b]=startOf(p[0],p[1]); return {k,a,b,lab:rangeLabel(p[0],a,b),st:stats(a,b)}; };
+const aiX=h=>String(h||"").replace(/data-act="(new-payment|remind)"/g,'data-act="ai-do" data-do="$1"');
+const aiTxt=s=>esc(String(s||"")).replace(/\*\*([^*\n]+)\*\*/g,"<b>$1</b>").replace(/\n/g,"<br>");
+const aiCusts=name=>aiMatch(aiN(name),S.customers.filter(c=>!c.example&&c.name),c=>c.name);
+const aiProds=name=>aiMatch(aiN(name),S.products.filter(p=>p.name),p=>p.name);
+const aiPct=(a,b)=>b>0?Math.round((a-b)/b*100):null;
+function aiCompare(ka,kb){
+  const A=aiPeriod(ka),B=aiPeriod(kb),sa=A.st,sb=B.st, avg=s=>s.count?Math.round(s.sales/s.count):0;
+  const ch=[]; const ks=new Set([...Object.keys(sa.prod),...Object.keys(sb.prod)]); ks.forEach(k=>{ const x=sa.prod[k],y=sb.prod[k]; ch.push({name:(x||y).name,a:x?x.rev:0,b:y?y.rev:0}); });
+  ch.sort((x,y)=>(x.a-x.b)-(y.a-y.b)); const drops=ch.filter(c=>c.a<c.b).slice(0,3), gains=ch.slice().reverse().filter(c=>c.a>c.b).slice(0,3);
+  const res={a:{period:A.lab,sales:sa.sales,count:sa.count,avg_sale:avg(sa),on_credit:sa.credit,expenses:sa.expenses},b:{period:B.lab,sales:sb.sales,count:sb.count,avg_sale:avg(sb),on_credit:sb.credit,expenses:sb.expenses},change_pct:aiPct(sa.sales,sb.sales),products_down:drops.map(c=>({name:c.name,now:c.a,before:c.b})),products_up:gains.map(c=>({name:c.name,now:c.a,before:c.b}))};
+  const d=aiPct(sa.sales,sb.sales), dh=d===null?"":`<span style="color:${d<0?"var(--owed)":"var(--paid)"}">${d>0?"+":""}${d}%</span>`;
+  const h=`<p class="note" style="margin:0">${lx("Comparaison","Comparison")}</p>`+aiCard(aiRow(esc(A.lab),money(sa.sales),sa.count+" "+lx("vente(s)","sale(s)")+(sa.count?" · "+lx("moy. ","avg ")+money(avg(sa)):""))+aiRow(esc(B.lab),money(sb.sales),sb.count+" "+lx("vente(s)","sale(s)")+(sb.count?" · "+lx("moy. ","avg ")+money(avg(sb)):""))+(dh?aiRow(lx("Écart","Change"),dh):"")+(drops.length?aiRow(lx("Produits en baisse","Products down"),"",esc(drops.map(c=>c.name).join(", "))):""));
+  return {res,h};
 }
-function aiModal(){
-  const A=ui.ai||(ui.ai={log:[]});
-  const log=A.log.map(m=>m.r==="u"?`<div style="display:flex;justify-content:flex-end;margin:8px 0"><div style="background:var(--accent);color:var(--accent-ink);padding:8px 12px;border-radius:16px 16px 4px 16px;max-width:85%;overflow-wrap:anywhere">${esc(m.t)}</div></div>`:`<div style="margin:8px 0">${m.h}</div>`).join("");
-  const hello=`<p class="note" style="margin:0 0 8px">${lx("Posez une question sur votre boutique. Je réponds avec vos propres données. Je ne modifie rien.","Ask a question about your shop. I answer from your own records. I don't change anything.")}</p>`;
-  return `<div class="dlg"><h2>✨ ${lx("Assistant Ecrici","Ecrici assistant")}</h2>
-    <div id="ai-log" style="max-height:48vh;overflow:auto;margin:0 -4px;padding:0 4px">${A.log.length?"":hello}${log}</div>
-    <div style="display:flex;gap:6px;overflow-x:auto;padding:8px 0;margin:0 -4px">${aiChips().map(c=>`<button class="pill" type="button" data-act="ai-chip" data-q="${esc(c[1])}" style="flex:none;white-space:nowrap">${esc(c[0])}</button>`).join("")}</div>
-    <div style="display:flex;gap:8px"><input id="ai-in" type="text" inputmode="text" autocomplete="off" enterkeyhint="send" placeholder="${esc(lx("Ex. : combien me doit Jean ?","E.g. how much does Jean owe?"))}" style="flex:1;min-width:0" aria-label="${esc(lx("Votre question","Your question"))}"><button class="btn primary" type="button" data-act="ai-ask">${lx("Envoyer","Send")}</button></div>
-    <div class="actions"><button class="btn" data-act="close-modal">${t("close")}</button></div></div>`;
+/* ----- read-only tools: run on the phone against the shop's records ----- */
+function aiTool(name,i){
+  i=i||{};
+  if(name==="sales_summary"){ const P=aiPeriod(i.period), s=P.st;
+    return {res:{period:P.lab,total_sales:s.sales,cash_received:s.collected,sold_on_credit:s.credit,debt_payments_received:s.debtPaid,sales_count:s.count,expenses:s.expenses},
+      h:`<p class="note" style="margin:0">${lx("Ventes · ","Sales · ")}${esc(P.lab)}</p>`+aiCard(aiRow(lx("Total des ventes","Total sales"),money(s.sales),s.count+" "+lx("vente(s)","sale(s)"))+aiRow(lx("Encaissé","Cash received"),money(s.collected),lx("dont paiements de dettes : ","incl. debt payments: ")+money(s.debtPaid))+aiRow(lx("Vendu à crédit","Sold on credit"),money(s.credit)))}; }
+  if(name==="compare_sales") return aiCompare(i.a,i.b);
+  if(name==="debtors"){ let L=S.customers.filter(c=>!c.example&&balanceOf(c.id)>0.001).map(c=>({c,b:balanceOf(c.id),od:overdueInfo(c.id)})); if(i.overdue_only) L=L.filter(x=>x.od); L.sort((a,b)=>b.b-a.b);
+    const lim=Math.max(1,Math.min(15,+i.limit||5)), tot=L.reduce((s,x)=>s+x.b,0);
+    return {res:{count:L.length,total_owed:tot,list:L.slice(0,lim).map(x=>({name:x.c.name,owes:x.b,overdue_days:x.od?x.od.days:0})),more:Math.max(0,L.length-lim)},
+      h:L.length?`<p class="note" style="margin:0">${i.overdue_only?lx("En retard : ","Overdue: "):lx("Total dû : ","Total owed: ")}<b style="color:var(--owed)">${money(tot)}</b> · ${L.length} ${lx("client(s)","customer(s)")}</p>`+aiDebtRows(L,lim):`<p class="note">${i.overdue_only?lx("Aucun client n'est en retard.","No customer is overdue."):lx("Personne ne vous doit d'argent pour l'instant.","Nobody owes you money right now.")}</p>`}; }
+  if(name==="customer_info"||name==="prepare_reminder"){ const m=aiCusts(i.name);
+    if(!m.length) return {res:{error:"no customer found with that name"},h:""};
+    if(m.length>1) return {res:{ambiguous:m.slice(0,6).map(c=>c.name)},h:""};
+    const c=m[0], b=balanceOf(c.id), od=overdueInfo(c.id);
+    if(name==="prepare_reminder"){ if(!(b>0.001)) return {res:{error:"this customer owes nothing"},h:""}; if(!c.phone) return {res:{error:"no phone number saved for this customer"},h:""};
+      return {res:{ready:true,customer:c.name,owes:b},h:aiCard(aiRow(esc(c.name),`<span style="color:var(--owed)">${money(b)}</span>`,od?t("overdue_d",od.days):lx("doit à votre boutique","owes your shop")))+`<div style="margin-top:6px"><button class="btn small primary" data-act="remind" data-id="${c.id}">${lx("Préparer le rappel","Prepare reminder")}</button></div>`}; }
+    const last=S.txs.filter(x=>x.cust===c.id&&x.type==="sale"&&!x.void).sort((a,b)=>b.no-a.no).slice(0,3).map(x=>({date:String(x.date).slice(0,10),total:x.total,paid:x.paid}));
+    return {res:{name:c.name,owes:b,overdue_days:od?od.days:0,recent_sales:last},h:aiCard(aiRow(esc(c.name),b>0.001?`<span style="color:var(--owed)">${money(b)}</span>`:money(0),b>0.001?lx("doit à votre boutique","owes your shop"):lx("ne doit rien","owes nothing")))+(od?`<div class="note">${lx("En retard depuis le ","Overdue since ")}${esc(fmtDay(od.due))} (${t("overdue_d",od.days)})</div>`:"")+(b>0.001?`<div style="display:flex;gap:8px;margin-top:6px"><button class="btn small" data-act="new-payment" data-id="${c.id}">${lx("Paiement","Payment")}</button>${c.phone?`<button class="btn small primary" data-act="remind" data-id="${c.id}">${t("remind")}</button>`:""}</div>`:"")}; }
+  if(name==="stock_status"){ if(nostock()) return {res:{not_tracked:true},h:`<p class="note">${lx("Ce type d'activité n'a pas de stock à suivre.","This type of business has no stock to track.")}</p>`};
+    if(i.product){ const m=aiProds(i.product); if(!m.length) return {res:{error:"no product found with that name"},h:""}; if(m.length>1) return {res:{ambiguous:m.slice(0,6).map(p=>p.name)},h:""}; const p=m[0];
+      if(p.svc) return {res:{product:p.name,service:true},h:""};
+      return {res:{product:p.name,qty:p.qty,alert_at:p.low||0},h:aiCard(aiRow(esc(p.name),String(p.qty),p.qty<=0?lx("Épuisé","Out of stock"):(p.low>0&&p.qty<=p.low?lx("Stock bas","Running low"):"")))}; }
+    const out=S.products.filter(p=>!p.svc&&p.qty<=0).sort((a,b)=>String(a.name).localeCompare(b.name)), low=S.products.filter(p=>!p.svc&&p.qty>0&&p.low>0&&p.qty<=p.low).sort((a,b)=>a.qty-b.qty);
+    return {res:{out_of_stock:out.slice(0,15).map(p=>p.name),out_count:out.length,running_low:low.slice(0,15).map(p=>({name:p.name,qty:p.qty})),low_count:low.length},
+      h:(!out.length&&!low.length)?`<p class="note">${lx("Aucun produit n'est bas ni épuisé. 👍","No product is low or out of stock. 👍")}</p>`:(out.length?`<p class="note" style="margin:0"><b>${lx("Épuisés","Out of stock")} (${out.length})</b></p>`+aiCard(out.slice(0,6).map(p=>aiRow(esc(p.name),"0")).join(""))+(out.length>6?`<div class="note">${lx("+ "+(out.length-6)+" autres","+ "+(out.length-6)+" more")}</div>`:""):"")+(low.length?`<p class="note" style="margin:6px 0 0"><b>${lx("Stock bas","Running low")} (${low.length})</b></p>`+aiCard(low.slice(0,6).map(p=>aiRow(esc(p.name),String(p.qty),lx("alerte à ","alert at ")+p.low)).join(""))+(low.length>6?`<div class="note">${lx("+ "+(low.length-6)+" autres","+ "+(low.length-6)+" more")}</div>`:""):"")}; }
+  if(name==="top_products"){ const P=aiPeriod(i.period||"this_month"), arr=Object.values(P.st.prod).sort((x,y)=>y.rev-x.rev).slice(0,Math.max(1,Math.min(10,+i.limit||5)));
+    return {res:{period:P.lab,top:arr.map(p=>({name:p.name,revenue:p.rev,qty_sold:p.q}))},h:arr.length?`<p class="note" style="margin:0">${lx("Meilleures ventes · ","Best sellers · ")}${esc(P.lab)}</p>`+aiCard(arr.map((p,k)=>aiRow((k+1)+". "+esc(p.name),money(p.rev),lx("quantité vendue : ","sold: ")+p.q)).join("")):`<p class="note">${lx("Aucune vente enregistrée sur cette période : ","No sale recorded in this period: ")}${esc(P.lab)}.</p>`}; }
+  if(name==="expenses"){ const P=aiPeriod(i.period||"this_month"), s=P.st, big=s.expList.slice().sort((a,b)=>b.amount-a.amount).slice(0,5);
+    return {res:{period:P.lab,total:s.expenses,count:s.expList.length,biggest:big.map(e=>({label:e.label,amount:e.amount}))},h:s.expList.length?`<p class="note" style="margin:0">${lx("Dépenses · ","Expenses · ")}${esc(P.lab)}: <b>${money(s.expenses)}</b></p>`+aiCard(s.expList.slice(0,5).map(e=>aiRow(esc(e.label||"—"),money(e.amount),esc(fmtDay(String(e.date).slice(0,10))))).join(""))+(s.expList.length>5?`<div class="note">${lx("+ "+(s.expList.length-5)+" autres","+ "+(s.expList.length-5)+" more")}</div>`:""):`<p class="note">${lx("Aucune dépense enregistrée · ","No expense recorded · ")}${esc(P.lab)}.</p>`}; }
+  if(name==="profit"){ const P=aiPeriod(i.period||"this_month"), s=P.st; if(nostock()) return {res:{not_available:"profit is not shown for this type of business"},h:""};
+    if(!(s.profitBase>0)) return {res:{period:P.lab,error:"no cost price recorded for this period's sales, profit cannot be computed",sales:s.sales},h:""};
+    const cov=Math.round(s.profitBase/Math.max(1,s.sales)*100);
+    return {res:{period:P.lab,sales:s.sales,gross_profit:s.profit,covers_pct_of_sales:cov,expenses:s.expenses,after_expenses:s.profit-s.expenses},h:`<p class="note" style="margin:0">${lx("Bénéfice · ","Profit · ")}${esc(P.lab)}</p>`+aiCard(aiRow(lx("Ventes","Sales"),money(s.sales))+aiRow(lx("Bénéfice brut","Gross profit"),money(s.profit),lx("sur "+cov+"% des ventes (celles avec un prix d'achat)","on "+cov+"% of sales (those with a cost price)"))+aiRow(lx("Dépenses","Expenses"),money(s.expenses))+aiRow(lx("Bénéfice après dépenses","After expenses"),money(s.profit-s.expenses)))+(cov<100?`<div class="note">${lx("Chiffre partiel : ajoutez les prix d'achat pour un bénéfice complet.","Partial figure: add cost prices for a complete profit.")}</div>`:"")}; }
+  if(name==="show_howto"){ const hw=aiHow(aiN(i.topic)); if(!hw.best.length) return {res:{not_found:true},h:""}; return {res:{shown:hw.best.slice(0,2).map(e=>e.t[1])},h:aiHowOut(hw.best)}; }
+  if(name==="go_to"){ const id={home:"n-home",stock:"n-stock",customers:"n-cust",history:"n-hist",reports:"n-rep",settings:"n-set",new_sale:"n-sale"}[i.where], e=AI_H.find(x=>x.id===id); if(!e) return {res:{error:"unknown screen"},h:""};
+    return {res:{button_shown:true},h:`<button class="btn primary" type="button" data-act="ai-go" data-g="${e.id}">${esc(e.b[L()==="fr"?0:1])}</button>`}; }
+  if(name==="propose_sale") return aiProposeSale(i);
+  if(name==="propose_expense") return aiProposeExpense(i);
+  if(name==="propose_payment") return aiProposePayment(i);
+  return {res:{error:"unknown tool"},h:""};
 }
-function aiAsk(raw,typed){
-  raw=String(raw||"").trim().slice(0,200); if(!raw) return; const A=ui.ai||(ui.ai={log:[]}); let h;
-  try{ h=aiAnswer(raw); }catch(e){ logErr(e&&e.message,"ai"); h=null; }
-  if(h===null||h==="") h=`<p class="note">${lx("Je ne sais pas encore répondre à cela. Essayez par exemple :","I can't answer that yet. Try for example:")}</p><ul class="note" style="margin:0 0 0 18px;padding:0"><li>${lx("Ventes d'aujourd'hui, de la semaine, du mois","Sales today, this week, this month")}</li><li>${lx("Qui me doit de l'argent ? Combien doit Jean ?","Who owes me money? How much does Jean owe?")}</li><li>${lx("Dettes en retard","Overdue debts")}</li>${nostock()?"":`<li>${lx("Stock bas ? Combien reste-t-il de riz ?","Running low? How many bags of rice are left?")}</li>`}<li>${lx("Meilleures ventes du mois · dépenses du mois","Best sellers this month · expenses this month")}</li></ul>`;
-  A.log.push({r:"u",t:raw},{r:"a",h}); if(A.log.length>24) A.log=A.log.slice(-24);
-  renderModal(); setTimeout(()=>{ const l=$("#ai-log"); if(l) l.scrollTop=l.scrollHeight; if(typed){ const i=$("#ai-in"); if(i) i.focus(); } },30);
+/* ----- operations: the AI only prepares; nothing is saved until the owner taps Confirm ----- */
+const aiOpId=()=>"op"+Date.now().toString(36)+Math.floor(Math.random()*1e4);
+function aiAddOp(op){ const A=ui.ai; A.ops=A.ops||{}; op.id=aiOpId(); op.state="pending"; A.ops[op.id]=op; return op; }
+function aiProposeSale(i){
+  if(["hotel","services","rent"].includes(biz())) return {res:{error:"sales for this business type need dates or members: tell the owner to use the New sale screen"},h:`<button class="btn" type="button" data-act="ai-go" data-g="n-sale">${lx("Ouvrir la vente","Open New sale")}</button>`};
+  const items=Array.isArray(i.items)?i.items.slice(0,10):[]; if(!items.length) return {res:{error:"no items"},h:""};
+  const lines=[];
+  for(const it of items){ const q=+it.qty; if(!(q>0)||q>1e6) return {res:{error:"quantity missing or invalid for "+(it.name||"an item")},h:""};
+    const m=aiProds(it.name||""); if(m.length>1) return {res:{ambiguous_product:String(it.name),candidates:m.slice(0,6).map(p=>p.name)},h:""};
+    const pr=m[0]||null; let p=+it.price>0?+it.price:(pr&&+pr.price>0?+pr.price:0);
+    if(!(p>0)) return {res:{error:"price needed for "+(pr?pr.name:it.name)+" (none in the catalogue)"},h:""};
+    if(pr&&!pr.svc&&!nostock()&&q>sellable(pr)) return {res:{error:"not enough stock for "+pr.name+": only "+sellable(pr)+" available"},h:""};
+    lines.push({d:pr?pr.name:String(it.name||"").slice(0,80),q,p,pid:pr?pr.id:null,known:!!pr}); }
+  let cid=null,cname=""; if(i.customer){ const m=aiCusts(i.customer); if(!m.length) return {res:{error:"no customer named '"+i.customer+"'. Ask the owner whether to add them first in Customers"},h:""}; if(m.length>1) return {res:{ambiguous_customer:m.slice(0,6).map(c=>c.name)},h:""}; cid=m[0].id; cname=m[0].name; }
+  const total=lines.reduce((s,l)=>s+l.q*l.p,0); let mode=i.paid==="none"?"credit":i.paid==="partial"?"part":"full", part=0;
+  if(mode==="part"){ part=+i.paid_amount; if(!(part>0&&part<total)) return {res:{error:"partial payment amount missing or not below the total ("+total+")"},h:""}; }
+  if(mode!=="full"&&!cid) return {res:{error:"a sale on credit or part-paid needs a customer name"},h:""};
+  const op=aiAddOp({type:"sale",lines,total,mode,part,cid,cname});
+  return {res:{preview_shown:true,total,note:"waiting for the owner to tap Confirm; nothing is saved yet"},h:"",op:op.id};
+}
+function aiProposeExpense(i){ const label=String(i.label||"").trim().slice(0,80), amount=+i.amount; if(!label||!(amount>0)||amount>1e9) return {res:{error:"label or amount missing"},h:""};
+  const op=aiAddOp({type:"expense",label,amount}); return {res:{preview_shown:true,note:"waiting for the owner to tap Confirm; nothing is saved yet"},h:"",op:op.id}; }
+function aiProposePayment(i){ const m=aiCusts(i.customer); if(!m.length) return {res:{error:"no customer found with that name"},h:""}; if(m.length>1) return {res:{ambiguous_customer:m.slice(0,6).map(c=>c.name)},h:""};
+  const c=m[0], bal=balanceOf(c.id), amount=+i.amount; if(!(bal>0.001)) return {res:{error:c.name+" owes nothing"},h:""};
+  if(!(amount>0)) return {res:{error:"amount missing"},h:""}; if(amount>bal+0.001) return {res:{error:"amount is more than the balance owed ("+bal+")"},h:""};
+  const method=["cash","momo","transfer"].includes(i.method)?i.method:"cash";
+  const op=aiAddOp({type:"payment",cid:c.id,cname:c.name,amount,method,bal}); return {res:{preview_shown:true,note:"waiting for the owner to tap Confirm; nothing is saved yet"},h:"",op:op.id}; }
+function aiOpHtml(op){
+  const mth=k=>t(k);
+  let head,rows="";
+  if(op.type==="sale"){ head=lx("Vente à confirmer","Sale to confirm"); rows=op.lines.map(l=>aiRow(esc(l.d)+(l.known?"":` <span class="badge late">${lx("hors catalogue","not in catalogue")}</span>`),money(l.q*l.p),l.q+" × "+money(l.p))).join("")+aiRow(`<b>${lx("Total","Total")}</b>`,`<b>${money(op.total)}</b>`,op.cname?esc(op.cname):lx("Client de passage","Walk-in customer"))+aiRow(op.mode==="full"?lx("Payé","Paid in full"):op.mode==="credit"?lx("À crédit","On credit"):lx("Payé en partie","Part paid"),op.mode==="full"?money(op.total):op.mode==="credit"?money(0):money(op.part),op.mode==="full"?"":lx("Reste dû : ","Still owed: ")+money(op.total-(op.mode==="part"?op.part:0))); }
+  else if(op.type==="expense"){ head=lx("Dépense à confirmer","Expense to confirm"); rows=aiRow(esc(op.label),money(op.amount),fmtDay(todayKey())); }
+  else { head=lx("Paiement à confirmer","Payment to confirm"); rows=aiRow(esc(op.cname),money(op.amount),mth(op.method))+aiRow(lx("Reste dû après","Still owed after"),money(Math.max(0,op.bal-op.amount))); }
+  if(op.state==="pending") return `<p class="note" style="margin:0"><b>${head}</b></p>`+aiCard(rows)+`<div style="display:flex;gap:8px;margin-top:6px"><button class="btn primary" type="button" data-act="ai-ok" data-id="${op.id}">${lx("Confirmer","Confirm")}</button><button class="btn" type="button" data-act="ai-no" data-id="${op.id}">${lx("Annuler","Cancel")}</button></div><div class="note" style="margin-top:4px">${lx("Rien n'est enregistré avant votre confirmation.","Nothing is saved until you confirm.")}</div>`;
+  if(op.state==="working") return `<p class="note" style="margin:0"><b>${head}</b></p>`+aiCard(rows)+`<div class="note">${lx("Enregistrement…","Saving…")}</div>`;
+  if(op.state==="done") return aiCard(rows)+`<div style="margin-top:6px"><span class="badge paid">✓ ${op.msg}</span></div>`+(op.rid?`<div style="margin-top:6px"><button class="btn small" type="button" data-act="ai-rcpt" data-id="${op.rid}">${lx("Voir le reçu","View receipt")}</button></div>`:"");
+  if(op.state==="cancel") return aiCard(rows)+`<div class="note" style="margin-top:4px">${lx("Annulé. Rien n'a été enregistré.","Cancelled. Nothing was saved.")}</div>`;
+  return aiCard(rows)+`<div class="note" style="margin-top:4px;color:var(--owed)">${lx("Non enregistré : ","Not saved: ")}${esc(op.msg||"")}</div>`;
+}
+function aiHost(html,fn){ const h=document.createElement("div"); h.style.cssText="position:absolute;left:-9999px;top:0;width:1px;height:1px;overflow:hidden"; h.innerHTML=html; document.body.appendChild(h); try{ return fn(); } finally{ h.remove(); } }
+function aiCommit(id){
+  const A=ui.ai, op=A&&A.ops&&A.ops[id]; if(!op||op.state!=="pending"||A.committing) return;
+  A.committing=true; op.state="working"; aiDraw(false);
+  const pv=ui.view, pdr=ui.draft, c0=S.counter, e0=(S.expenses||[]).length; let ok=false, err="";
+  try{
+    if(op.type==="sale"){
+      const d=newDraft(op.cid||""); d.lines=op.lines.map(l=>({d:l.d,q:String(l.q),p:String(l.p),pid:l.pid,auto:!!l.pid})); d.mode=op.mode; d.part=op.mode==="part"?String(op.part):""; d.note="";
+      ui.draft=d; aiHost('<div id="s-err"></div>',()=>saveSale("receipt"));
+      if(S.counter>c0){ const x=S.txs[S.txs.length-1]; x.via="assistant"; save(); ok=true; op.rid=x.id; op.msg=lx("Vente enregistrée · reçu n° ","Sale saved · receipt #")+x.no; } else err=d.err||lx("La vente n'a pas pu être enregistrée.","The sale could not be saved.");
+    }else if(op.type==="payment"){
+      if(!(balanceOf(op.cid)+0.001>=op.amount)) err=lx("Le montant dépasse le solde actuel.","The amount is higher than the current balance.");
+      else{ aiHost(`<input id="p-amt" value="${op.amount}"><div id="p-err"></div><input id="p-note" value=""><div id="p-method"><button data-m="${op.method}" aria-pressed="true"></button></div>`,()=>savePayment(op.cid));
+        if(S.counter>c0){ const x=S.txs[S.txs.length-1]; x.via="assistant"; save(); ok=true; op.rid=x.id; op.msg=lx("Paiement enregistré · reçu n° ","Payment saved · receipt #")+x.no; } else err=lx("Le paiement n'a pas pu être enregistré.","The payment could not be saved."); }
+    }else{
+      aiHost(`<input id="ex-label" value="${esc(op.label)}"><input id="ex-amt" value="${op.amount}"><input id="ex-date" value="${todayKey()}"><select id="ex-rep"><option value="0" selected>0</option></select><div id="ex-err"></div>`,()=>saveExpense());
+      if((S.expenses||[]).length>e0){ const x=S.expenses[S.expenses.length-1]; x.via="assistant"; save(); ok=true; op.msg=lx("Dépense enregistrée","Expense saved"); } else err=lx("La dépense n'a pas pu être enregistrée.","The expense could not be saved.");
+    }
+  }catch(e){ logErr(e&&e.message,"ai-commit"); err=lx("Une erreur est survenue.","Something went wrong."); }
+  ui.modal=null; ui.draft=pdr||null; ui.view=pv; try{ renderModal(); render(); }catch(_){}
+  op.state=ok?"done":"fail"; if(!ok) op.msg=err; A.committing=false;
+  A.hist.push({role:"user",content:"[system note: the owner "+(ok?"CONFIRMED and the "+op.type+" was saved.":"confirmed but it was NOT saved: "+err)+"]"}); A.hist.push({role:"assistant",content:[{type:"text",text:ok?"Saved.":"Not saved."}]});
+  aiDraw(true);
+}
+/* ----- conversation with the AI ----- */
+function aiCtx(){ const A=ui.ai, h=A.hist, out=[]; let lastU=-1; h.forEach((m,k)=>{ if(m.role==="user"&&typeof m.content==="string") lastU=k; });
+  h.forEach((m,k)=>{ if(k<lastU&&m.role==="user"&&Array.isArray(m.content)) out.push({role:"user",content:m.content.map(b=>b.type==="tool_result"?{...b,content:String(b.content).slice(0,300)}:b)}); else out.push(m); });
+  let s=Math.max(0,out.length-30); while(s<out.length&&!(out[s].role==="user"&&typeof out[s].content==="string")) s++; return out.slice(s); }
+async function aiRun(raw){
+  const A=ui.ai; if(A.busy) return; raw=String(raw||"").trim().slice(0,400); if(!raw) return;
+  A.busy=true; A.retry=null; A.log.push({r:"u",t:raw}); A.hist.push({role:"user",content:raw}); aiDraw(true); const cards=[]; let fail=null, text="";
+  try{
+    for(let round=0;round<5;round++){
+      const r=await window.__aiCall({messages:aiCtx(),lang:L(),biz:biz()});
+      if(!r||r.status===0||r.status===-1){ fail="net"; break; }
+      if(r.status!==200||!r.json||!Array.isArray(r.json.content)){ const e=r.json&&r.json.error; fail=e==="limit"?"limit":e==="off"?"off":"down"; break; }
+      if(typeof r.json.left==="number") A.left=r.json.left;
+      const c=r.json.content; A.hist.push({role:"assistant",content:c});
+      const uses=c.filter(b=>b.type==="tool_use"); text=c.filter(b=>b.type==="text").map(b=>b.text).join("\n").trim();
+      if(r.json.stop_reason!=="tool_use"||!uses.length) break;
+      const results=[]; for(const u of uses){ let o; try{ o=aiTool(u.name,u.input); }catch(e){ logErr(e&&e.message,"ai-tool"); o={res:{error:"tool failed"},h:""}; }
+        if(o.h) A.log.push({r:"a",h:aiX(o.h)}); if(o.op) A.log.push({r:"op",id:o.op}); results.push({type:"tool_result",tool_use_id:u.id,content:JSON.stringify(o.res).slice(0,3000)}); }
+      A.hist.push({role:"user",content:results}); aiDraw(true); text="";
+      if(round===4) text=lx("Je n'ai pas pu terminer cette demande. Reformulez-la plus simplement.","I couldn't finish that. Please try asking more simply.");
+    }
+  }catch(e){ logErr(e&&e.message,"ai-run"); fail="down"; }
+  if(fail){ /* the AI is not reachable (or limit reached): never leave the question hanging, answer from the rules, say so */
+    A.hist.pop(); while(A.hist.length&&!(A.hist[A.hist.length-1].role==="user"&&typeof A.hist[A.hist.length-1].content==="string")&&A.hist.length>0) A.hist.pop(); if(A.hist.length) A.hist.pop();
+    const why={net:lx("Pas de connexion pour l'assistant IA.","The AI assistant can't connect right now."),limit:lx("Vous avez utilisé vos 20 questions IA d'aujourd'hui. Elles reviennent demain.","You've used today's 20 AI questions. They reset tomorrow."),off:lx("L'assistant IA n'est pas activé pour cette boutique.","The AI assistant isn't turned on for this shop."),down:lx("L'assistant IA est indisponible pour le moment.","The AI assistant is unavailable right now.")}[fail];
+    let h; try{ h=aiFallback(raw); }catch(e){ h=null; }
+    A.log.push({r:"a",tag:1,h:`<p class="note" style="margin:0">${esc(why)}</p>`+(h?`<p class="note" style="margin:6px 0 0"><i>${lx("Réponse sans IA, à partir de vos données :","Answer without AI, from your records:")}</i></p>`+aiX(h):`<p class="note">${lx("Essayez une question simple : ventes d'aujourd'hui, qui me doit, stock bas…","Try a simple question: today's sales, who owes me, low stock…")}</p>`)});
+    if(fail==="net") A.retry=raw;
+  }else{ A.retry=null; A.log.push({r:"a",h:text?aiTxt(text):`<p class="note" style="margin:0">${lx("Voilà.","Here you go.")}</p>`}); }
+  if(A.log.length>60) A.log=A.log.slice(-60);
+  A.busy=false; aiDraw(true); const i=$("#ai-in"); if(i&&!/Android|iPhone|iPad/i.test(navigator.userAgent)) i.focus();
+}
+/* rule-based answers (no AI): used when the AI is unreachable. Now remembers the topic for "and yesterday?" and can compare periods. */
+function aiFallback(raw){
+  const A=ui.ai, q0=aiN(raw), per=aiPer(q0);
+  const wWhy=aiHas(q0,["pourquoi","why"])&&aiHas(q0,["baisse","lower","down","drop","moins","less","diminu","decline","fell"]);
+  if(wWhy){ const p=per||["week",0]; return aiCompare(p[0]==="day"?(p[1]===0?"today":"yesterday"):p[0]==="week"?"this_week":p[0]==="month"?"this_month":"this_year",p[0]==="day"?(p[1]===0?"yesterday":"today"):p[0]==="week"?"last_week":p[0]==="month"?"last_month":"last_year").h+`<div class="note">${lx("Je compare seulement ce qui est enregistré ; je ne peux pas deviner les causes.","I only compare what is recorded; I can't guess the causes.")}</div>`; }
+  const hasI=aiHas(q0,["vente","sales","sold","vendu","depense","expense","benefice","profit","meilleur","best","doit","owe","stock","retard","overdue","dette","debt","comment","how"]);
+  let q=raw; if(per&&!hasI&&A.topic) q=raw+" "+A.topic;
+  const h=aiAnswer(q); if(h){ const n=aiN(q); A.topic=aiHas(n,["benefice","profit"])?"profit":aiHas(n,["depense","expense"])?"expenses":aiHas(n,["meilleur","best"])?"best sellers":(aiHas(n,["vente","sales","vendu","sold"])||per)?"sales":A.topic; } return h;
+}
+/* ----- the chat screen ----- */
+let _ha=false,_aiRec=null;
+function aiWelcome(){ return `<div class="aim a"><div>${lx("Bonjour ! Je suis votre assistant ECRICI. Je peux vous aider à gérer votre activité, consulter vos ventes, suivre les dettes, surveiller le stock et comprendre vos performances. Que souhaitez-vous savoir ?","Hello! I'm your ECRICI assistant. I can help you manage your business, check sales, track debts, monitor stock and understand your business performance. What would you like to know?")}</div><div class="aipv">${lx("Pour comprendre vos questions, l'assistant envoie votre question et les chiffres nécessaires à un service d'IA. Il ne modifie rien sans votre confirmation.","To understand your questions, the assistant sends your question and the figures it needs to an AI service. It never changes anything without your confirmation.")}</div></div>
+  <div class="aisg">${[[lx("Ventes d'aujourd'hui","Today's sales"),lx("Quelles sont mes ventes d'aujourd'hui ?","What are my sales today?")],[lx("Qui me doit ?","Who owes me?"),lx("Qui me doit de l'argent ?","Who owes me money?")],...(nostock()?[]:[[lx("Produits en stock bas","Low-stock products"),lx("Quels produits ont un stock bas ?","Which products are low in stock?")]]),[lx("Bénéfice du mois","This month's profit"),lx("Quel est mon bénéfice ce mois-ci ?","What is my profit this month?")]].map(c=>`<button class="aichip" type="button" data-act="ai-chip" data-q="${esc(c[1])}">${esc(c[0])}</button>`).join("")}</div>`; }
+function aiDraw(stick){
+  const el=document.getElementById("ai-log"); if(!el) return; const A=ui.ai, near=el.scrollHeight-el.scrollTop-el.clientHeight<80, st=el.scrollTop;
+  el.innerHTML=(A.log.length?"":aiWelcome())+A.log.map(m=>m.r==="u"?`<div class="aim u">${esc(m.t)}</div>`:m.r==="op"?`<div class="aim a">${aiOpHtml(A.ops[m.id])}</div>`:`<div class="aim a">${m.h}</div>`).join("")+(A.busy?`<div class="aim a ail" role="status" aria-live="polite"><span class="aidots"><i></i><i></i><i></i></span> ${lx("Je consulte vos données…","Checking your records…")}</div>`:"")+(A.retry&&!A.busy?`<div style="margin:6px 0"><button class="aichip" type="button" data-act="ai-chip" data-q="${esc(A.retry)}">↻ ${lx("Réessayer","Try again")}</button></div>`:"");
+  if(stick||near) el.scrollTop=el.scrollHeight; else el.scrollTop=st;
+  const s=document.getElementById("ai-send"); if(s) s.disabled=!!A.busy; const sub=document.getElementById("ai-sub"); if(sub) sub.textContent=A.left!=null?(A.left>0?A.left+" "+lx("questions IA restantes aujourd'hui","AI questions left today"):lx("Limite du jour atteinte · mode sans IA","Daily limit reached · answers without AI")):lx("En ligne · vos données restent privées","Online · your records stay private");
+}
+function aiVV(){ const el=document.getElementById("aichat"); if(!el) return; const v=window.visualViewport; if(!v) return; el.style.setProperty("--aih",Math.round(v.height)+"px"); el.style.setProperty("--ait",Math.round(v.offsetTop)+"px"); const l=document.getElementById("ai-log"); if(l&&document.activeElement&&document.activeElement.id==="ai-in") l.scrollTop=l.scrollHeight; }
+function aiOpen(){
+  if(!aiOn()||document.getElementById("aichat")) return; try{ localStorage.setItem("ecrici-ai-seen","1"); }catch(e){}
+  const A=ui.ai||(ui.ai={}); A.log=A.log||[]; A.hist=A.hist||[]; A.ops=A.ops||{};
+  const el=document.createElement("div"); el.id="aichat"; el.setAttribute("role","dialog"); el.setAttribute("aria-modal","true"); el.setAttribute("aria-label",lx("Assistant Ecrici","Ecrici assistant"));
+  el.innerHTML=`<header class="aihd"><div class="aiav"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg></div><div class="aiti"><b>${lx("Assistant ECRICI","ECRICI Assistant")}</b><span id="ai-sub"></span></div><button class="aix" type="button" data-act="ai-close" aria-label="${esc(t("close"))}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+  <div id="ai-log" role="log" aria-live="polite"></div>
+  <div class="aicp"><button class="aimic" id="ai-mic" type="button" data-act="ai-mic" aria-label="${esc(lx("Parler","Speak"))}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></button><input id="ai-in" type="text" autocomplete="off" autocapitalize="sentences" enterkeyhint="send" maxlength="400" placeholder="${esc(lx("Posez votre question…","Ask about your business…"))}" aria-label="${esc(lx("Votre question","Your question"))}"><button class="aisd" id="ai-send" type="button" data-act="ai-send" aria-label="${esc(lx("Envoyer","Send"))}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div>`;
+  document.body.appendChild(el); document.documentElement.classList.add("aiopen");
+  if(!_ha&&_hpush("ai")) _ha=true;
+  if(window.visualViewport){ visualViewport.addEventListener("resize",aiVV); visualViewport.addEventListener("scroll",aiVV); } aiVV(); aiDraw(true);
+}
+function aiClose(fromPop){
+  const el=document.getElementById("aichat"); if(_aiRec){ try{ _aiRec.abort(); }catch(e){} _aiRec=null; }
+  if(window.visualViewport){ visualViewport.removeEventListener("resize",aiVV); visualViewport.removeEventListener("scroll",aiVV); }
+  if(el) el.remove(); document.documentElement.classList.remove("aiopen");
+  if(_ha){ _ha=false; if(!fromPop) _hback(); }
+  try{ aiFab(); }catch(e){}
+}
+/* leave the chat to open an app screen: reuse the history entry the chat made */
+function aiLeave(modal){ if(_ha){ _ha=false; if(modal) _hm=true; } aiClose(true); }
+function aiSend(){ const i=$("#ai-in"); if(!i||ui.ai.busy) return; const v=i.value; if(!v.trim()) return; i.value=""; aiRun(v); }
+function aiMic(){
+  const A=ui.ai, SR=window.SpeechRecognition||window.webkitSpeechRecognition, b=$("#ai-mic"), i=$("#ai-in"); if(!b||!i) return;
+  const say=m=>{ A.log.push({r:"a",h:`<p class="note" style="margin:0">${esc(m)}</p>`}); aiDraw(true); };
+  if(_aiRec){ try{ _aiRec.stop(); }catch(e){} return; }
+  if(!SR){ say(lx("La saisie vocale n'est pas disponible sur ce navigateur. Vous pouvez écrire votre question.","Voice input isn't available on this browser. You can type your question instead.")); return; }
+  let r; try{ r=new SR(); }catch(e){ say(lx("Le micro n'a pas pu démarrer. Vous pouvez écrire votre question.","The microphone couldn't start. You can type your question instead.")); return; }
+  r.lang=L()==="fr"?"fr-FR":"en-US"; r.interimResults=true; r.continuous=false; r.maxAlternatives=1; let got="",bad="";
+  r.onstart=()=>{ b.classList.add("rec"); b.setAttribute("aria-pressed","true"); i.placeholder=lx("Je vous écoute…","Listening…"); };
+  r.onresult=e=>{ let s=""; for(let k=0;k<e.results.length;k++) s+=e.results[k][0].transcript; got=s; i.value=s; };
+  r.onerror=e=>{ bad=e.error||"error"; };
+  r.onend=()=>{ _aiRec=null; b.classList.remove("rec"); b.removeAttribute("aria-pressed"); i.placeholder=lx("Posez votre question…","Ask about your business…");
+    if(bad==="not-allowed"||bad==="service-not-allowed") say(lx("Le micro est bloqué. Autorisez-le dans les réglages du navigateur, ou écrivez votre question.","The microphone is blocked. Allow it in your browser settings, or type your question."));
+    else if(bad&&bad!=="aborted"&&bad!=="no-speech") say(lx("La voix n'a pas fonctionné. Vous pouvez écrire votre question.","Voice didn't work. You can type your question instead."));
+    else if(bad==="no-speech"||!got.trim()) say(lx("Je n'ai rien entendu. Réessayez ou écrivez votre question.","I didn't hear anything. Try again or type your question."));
+    else { i.focus(); } };
+  _aiRec=r; try{ r.start(); }catch(e){ _aiRec=null; say(lx("Le micro n'a pas pu démarrer. Vous pouvez écrire votre question.","The microphone couldn't start. You can type your question instead.")); }
 }
 /* ---------- boot ---------- */
 try{ if(navigator.storage&&navigator.storage.persist) navigator.storage.persist(); }catch(e){}
