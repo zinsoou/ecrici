@@ -3540,7 +3540,7 @@ document.addEventListener("click",e=>{
     case "ai-open": aiOpen(); break;
     case "ai-close": aiClose(); break;
     case "ai-new": aiNew(); break;
-    case "ai-chip": if(!ui.ai.busy) aiRun(el.dataset.q); break;
+    case "ai-chip": if(!ui.ai.busy){ if(el.dataset.loc){ aiLocal(el.dataset.q); } else aiRun(el.dataset.q); } break;
     case "ai-send": aiSend(); break;
     case "ai-mic": aiMic(); break;
     case "ai-ok": aiCommit(id); break;
@@ -4083,6 +4083,10 @@ function aiCommit(id){
 function aiCtx(){ const A=ui.ai, h=A.hist, out=[]; let lastU=-1; h.forEach((m,k)=>{ if(m.role==="user"&&typeof m.content==="string") lastU=k; });
   h.forEach((m,k)=>{ if(k<lastU&&m.role==="user"&&Array.isArray(m.content)) out.push({role:"user",content:m.content.map(b=>b.type==="tool_result"?{...b,content:String(b.content).slice(0,300)}:b)}); else out.push(m); });
   let s=Math.max(0,out.length-30); while(s<out.length&&!(out[s].role==="user"&&typeof out[s].content==="string")) s++; return out.slice(s); }
+/* the four welcome suggestions are answered on the phone: instant, free, and they do not use the daily AI questions */
+function aiLocal(q){ const A=ui.ai; if(A.busy) return; let h=null; try{ h=aiFallback(q); }catch(e){}
+  if(!h){ aiRun(q); return; }
+  A.log.push({r:"u",t:q},{r:"a",h:aiX(h)}); A.hist.push({role:"user",content:q},{role:"assistant",content:[{type:"text",text:"(Answered with a card from the shop's records.)"}]}); aiDraw(true); }
 async function aiRun(raw){
   const A=ui.ai; if(A.busy) return; raw=aiFix(String(raw||"").trim()).slice(0,400); if(!raw) return;
   { const q=aiN(raw), hw=aiHow(q); if(hw.best.length===1&&hw.best[0].id.indexOf("n-")===0&&hw.bs>=8&&q.split(" ").length<=6){ A.log.push({r:"u",t:raw},{r:"a",h:aiHowOut(hw.best)}); aiDraw(true); return; } }
@@ -4108,7 +4112,7 @@ async function aiRun(raw){
     let h; try{ h=aiFallback(raw); }catch(e){ h=null; }
     const prev=A.log.slice().reverse().find(m=>m.r==="a"), same=prev&&prev.why===fail; A.log.push({r:"a",tag:1,why:fail,h:(same?"":`<p class="note" style="margin:0">${esc(why)}</p>`)+(h?`<p class="note" style="margin:6px 0 0"><i>${lx("Réponse sans IA, à partir de vos données :","Answer without AI, from your records:")}</i></p>`+aiX(h):`<p class="note" style="margin:0">${lx("Essayez une question simple : ventes d'aujourd'hui, qui me doit, stock bas…","Try a simple question: today's sales, who owes me, low stock…")}</p>`)});
     if(fail==="net") A.retry=raw;
-  }else{ A.retry=null; A.log.push({r:"a",h:text?aiTxt(text):`<p class="note" style="margin:0">${lx("Voilà.","Here you go.")}</p>`}); }
+  }else{ A.retry=null; const nn=/^\s*<none>\s*\.?\s*$/i.test(text), shown=A.log.slice(-6).some(m=>m.r!=="u")&&A.log[A.log.length-1].r!=="u"; if(!(nn&&shown)) A.log.push({r:"a",h:(text&&!nn)?aiTxt(text):`<p class="note" style="margin:0">${lx("Voilà.","Here you go.")}</p>`}); }
   if(A.log.length>60) A.log=A.log.slice(-60);
   A.busy=false; aiDraw(true); const i=$("#ai-in"); if(i&&!/Android|iPhone|iPad/i.test(navigator.userAgent)) i.focus();
 }
@@ -4125,7 +4129,7 @@ function aiFallback(raw){
 /* ----- the chat screen ----- */
 let _ha=false,_aiRec=null;
 function aiWelcome(){ return `<div class="aim a"><div>${lx("Bonjour ! Je suis votre assistant ECRICI. Je peux vous aider à gérer votre activité, consulter vos ventes, suivre les dettes, surveiller le stock et comprendre vos performances. Que souhaitez-vous savoir ?","Hello! I'm your ECRICI assistant. I can help you manage your business, check sales, track debts, monitor stock and understand your business performance. What would you like to know?")}</div><div class="aipv">${lx("Pour comprendre vos questions, l'assistant envoie votre question et les chiffres nécessaires à un service d'IA. Il ne modifie rien sans votre confirmation.","To understand your questions, the assistant sends your question and the figures it needs to an AI service. It never changes anything without your confirmation.")}</div></div>
-  <div class="aisg">${[[lx("Ventes d'aujourd'hui","Today's sales"),lx("Quelles sont mes ventes d'aujourd'hui ?","What are my sales today?")],[lx("Qui me doit ?","Who owes me?"),lx("Qui me doit de l'argent ?","Who owes me money?")],...(nostock()?[]:[[lx("Produits en stock bas","Low-stock products"),lx("Quels produits ont un stock bas ?","Which products are low in stock?")]]),[lx("Bénéfice du mois","This month's profit"),lx("Quel est mon bénéfice ce mois-ci ?","What is my profit this month?")]].map(c=>`<button class="aichip" type="button" data-act="ai-chip" data-q="${esc(c[1])}">${esc(c[0])}</button>`).join("")}</div>`; }
+  <div class="aisg">${[[lx("Ventes d'aujourd'hui","Today's sales"),lx("Quelles sont mes ventes d'aujourd'hui ?","What are my sales today?")],[lx("Qui me doit ?","Who owes me?"),lx("Qui me doit de l'argent ?","Who owes me money?")],...(nostock()?[]:[[lx("Produits en stock bas","Low-stock products"),lx("Quels produits ont un stock bas ?","Which products are low in stock?")]]),[lx("Bénéfice du mois","This month's profit"),lx("Quel est mon bénéfice ce mois-ci ?","What is my profit this month?")]].map(c=>`<button class="aichip" type="button" data-act="ai-chip" data-loc="1" data-q="${esc(c[1])}">${esc(c[0])}</button>`).join("")}</div>`; }
 function aiDraw(stick){
   const el=document.getElementById("ai-log"); if(!el) return; const A=ui.ai, near=el.scrollHeight-el.scrollTop-el.clientHeight<80, st=el.scrollTop;
   el.innerHTML=(A.log.length?"":aiWelcome())+A.log.map(m=>m.r==="u"?`<div class="aim u">${esc(m.t)}</div>`:m.r==="op"?`<div class="aim a">${aiOpHtml(A.ops[m.id])}</div>`:`<div class="aim a">${m.h}</div>`).join("")+(A.busy?`<div class="aim a ail" role="status" aria-live="polite"><span class="aidots"><i></i><i></i><i></i></span> ${lx("Je consulte vos données…","Checking your records…")}</div>`:"")+(A.retry&&!A.busy?`<div style="margin:6px 0"><button class="aichip" type="button" data-act="ai-chip" data-q="${esc(A.retry)}">↻ ${lx("Réessayer","Try again")}</button></div>`:"");
