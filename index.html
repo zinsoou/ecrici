@@ -2066,16 +2066,20 @@ function saveProduct(){
     phSet(p,keep); }
   const _ln=ui.modal&&ui.modal.ln; save(); ui.modal=_ln?{type:"launch",i:2}:null; render(); toast(t("product_saved")); if(p&&p.desc&&!p.tr) trProduct(p.id); if(!_ln&&own) phNudge(p);
   if(ents&&ents.some(e=>e.b)&&window.__catImg){ toast(lx("Envoi des photos…","Uploading photos…")); const pid=p.id;
-    Promise.all(ents.map(e=>e.u?Promise.resolve(e.u):window.__catImg(e.b,pid).catch(()=>null))).then(res=>{ const q=S.products.find(x=>x.id===pid), ok=res.filter(Boolean); if(q){ phSet(q,ok); save(); render(); } const bad=res.length-ok.length; toast(bad?lx(bad+" photo(s) non envoyée(s). Réessayez.",bad+" photo(s) not sent. Try again."):lx("Photos ajoutées","Photos added")); }); }
+    (async()=>{ const res=[]; for(const e of ents) res.push(e.u?e.u:await catUp(e.b,pid)); return res; })().then(res=>{ const q=S.products.find(x=>x.id===pid), ok=res.filter(Boolean); if(q){ phSet(q,ok); save(); render(); } const bad=res.length-ok.length; toast(bad?lx(bad+" photo(s) non envoyée(s). Réessayez.",bad+" photo(s) not sent. Try again."):lx("Photos ajoutées","Photos added")); }); }
   ents&&ents.forEach(e=>{ try{ if(e.pv) URL.revokeObjectURL(e.pv); }catch(_){} });
 }
+/* upload one photo, check the stored file really loads, retry once; never returns a link that would show as a broken image */
+function imgLoads(u){ return new Promise(r=>{ const i=new Image(); const t=setTimeout(()=>{ i.onload=i.onerror=null; r(false); },10000); i.onload=()=>{ clearTimeout(t); r(i.naturalWidth>0); }; i.onerror=()=>{ clearTimeout(t); r(false); }; i.src=u; }); }
+async function catUp(blob,kind,old){ if(!window.__catImg) return null; for(let k=0;k<2;k++){ let u=null; try{ u=await window.__catImg(blob,kind); }catch(e){ u=null; } if(u&&await imgLoads(u)){ if(old&&window.__catImgDel) try{ window.__catImgDel(old); }catch(e){} return u; } if(u&&window.__catImgDel) try{ window.__catImgDel(u); }catch(e){} } return null; }
 function phSet(q,list){ if(list[0]) q.img=list[0]; else delete q.img; if(list.length>1) q.more=list.slice(1); else delete q.more; }
-function resizeImg(file,max,cb,sq){
+function resizeImg(file,max,cb0,sq){
+  let _d=false; const cb=b=>{ if(_d) return; _d=true; cb0(b); };
   let url=""; try{ url=URL.createObjectURL(file); }catch(e){ return cb(null); }
   const im=new Image(); im.onerror=()=>{ try{ URL.revokeObjectURL(url); }catch(_){} cb(null); };
   im.onload=()=>{ try{ const k=Math.min(1,max/Math.max(im.width,im.height)), w=Math.max(1,Math.round(im.width*k)), h=Math.max(1,Math.round(im.height*k)); const c=document.createElement("canvas"); const g=c.getContext("2d");
       if(sq){ const m=Math.min(im.width,im.height), o=Math.min(max,m); c.width=c.height=o; g.fillStyle="#fff"; g.fillRect(0,0,o,o); g.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,o,o); } else { c.width=w; c.height=h; g.fillStyle="#fff"; g.fillRect(0,0,w,h); g.drawImage(im,0,0,w,h); }
-      c.toBlob(b=>{ try{ URL.revokeObjectURL(url); im.src=""; c.width=c.height=0; }catch(_){} cb(b); },"image/jpeg",0.72); }catch(e){ try{ URL.revokeObjectURL(url); }catch(_){} logErr(e&&e.message,"resizeImg"); cb(null); } };
+      c.toBlob(b=>{ try{ URL.revokeObjectURL(url); im.onerror=null; im.src=""; c.width=c.height=0; }catch(_){} cb(b); },"image/jpeg",0.72); }catch(e){ try{ URL.revokeObjectURL(url); }catch(_){} logErr(e&&e.message,"resizeImg"); cb(null); } };
   im.src=url;
 }
 
@@ -2370,6 +2374,7 @@ function catSection(){
     <div class="field"><label for="c-slug">${lx("Nom du lien (lettres, chiffres, tirets)","Link name (letters, numbers, dashes)")}</label><input id="c-slug" value="${esc(c.slug||catSlugify(S.shop.name))}" autocomplete="off" autocapitalize="none" spellcheck="false"></div>
     <div class="field"><label for="c-phone">${(()=>{const r=PG_WA[pgK()]||PG_WA.sell;return lx("Numéro WhatsApp pour les "+r[0],"WhatsApp number for "+r[1]);})()}</label><input id="c-phone" value="${esc(c.phone||S.shop.phone||"")}" inputmode="tel" autocomplete="off"></div>
     <div class="field"><label>${lx("Couleur de ma page","My page color")}</label><div class="sw">${ACCENTS.map(k=>`<button type="button" data-act="cat-col" data-c="${k}" aria-pressed="${col===k}" style="background:${k}" aria-label="${k}"></button>`).join("")}</div></div>
+    <div class="field"><button class="btn" type="button" data-act="br-open">✨ ${lx("Créer un logo et une bannière pour moi","Create a logo and banner for me")}</button></div>
     ${imgF("logo",persTr()?lx("Votre photo (ronde)","Your photo (round)"):lx("Logo (rond)","Logo (round)"),56)}${imgF("cover",lx("Photo de couverture (facultatif)","Cover photo (optional)"),100)}
     <div class="field"><label>${(workOn()?lx("Photos de vos travaux (jusqu'à 12)","Photos of your work (up to 12)"):(pgPhoto()?pgPhoto()[0]:lx("Photos de votre lieu (jusqu'à 8)","Photos of your place (up to 8)")))}</label><div class="phg">${(c0.gal||[]).map((u,i)=>`<div class="pht"><img alt="" src="${esc(u)}"><button type="button" class="phx" data-act="gal-del" data-i="${i}" aria-label="${lx("Retirer","Remove")}">×</button></div>`).join("")}${(c0.gal||[]).length<galMax()?`<label class="pht add"><span>+</span><small>${lx("Photo","Photo")}</small><input type="file" id="c-gal" accept="image/*" multiple style="display:none"></label>`:""}</div><small class="muted">${workOn()?lx("Vos travaux terminés : avant, après, résultats.","Your finished work: before, after, results."):(pgPhoto()?pgPhoto()[1]:lx("Bâtiment, accueil, piscine, salle… affichées en haut de votre page.","Building, reception, pool, lounge… shown at the top of your page."))}</small></div>
     ${pfBlock(c)}
@@ -3174,6 +3179,7 @@ function _renderModal(){
     qrDraw(catUrl());
   }else if(m.type==="svcpick"){ inner=spModal(m);
   }else if(m.type==="svcdone"){ inner=spDone(m);
+  }else if(m.type==="brand"){ inner=brModal(m);
   }else if(m.type==="product"){ inner=productModal(m);
   }else if(m.type==="editcust"){
     const c=custById(m.id); if(!c){ ui.modal=null; layer.innerHTML=""; return; }
@@ -3539,6 +3545,11 @@ document.addEventListener("click",e=>{
     case "ai-ok": aiCommit(id); break;
     case "ai-no": { const o=ui.ai.ops&&ui.ai.ops[id]; if(o&&o.state==="pending"){ o.state="cancel"; ui.ai.hist.push({role:"user",content:"[system note: the owner cancelled the "+o.type+"; nothing was saved.]"},{role:"assistant",content:[{type:"text",text:"Cancelled."}]}); aiDraw(false); } break; }
     case "ai-rcpt": aiLeave(true); ui.modal={type:"receipt",id,kind:"receipt"}; renderModal(); break;
+    case "ai-brand": aiLeave(true); ui.modal={type:"brand",pal:0,pat:0}; renderModal(); break;
+    case "br-open": ui.modal={type:"brand",pal:0,pat:0}; renderModal(); break;
+    case "br-pal": { const m=ui.modal; if(m&&m.type==="brand"){ m.pal=+el.dataset.i; renderModal(); } break; }
+    case "br-shuf": { const m=ui.modal; if(m&&m.type==="brand"){ m.pat=((m.pat||0)+1)%3; brDraw(); } break; }
+    case "br-use": brUse(el.dataset.k); break;
     case "ai-do": aiLeave(true); ui.modal={type:el.dataset.do==="remind"?"remind":"payment",id}; renderModal(); break;
     case "ai-go": { const e0=AI_H.find(x=>x.id===el.dataset.g); aiLeave(!!(e0&&e0.go&&(e0.go.m||e0.go.lg))); aiGo(el.dataset.g); break; }
     case "hgo": { ui.modal=null; $("#layer").innerHTML=""; const d=el.dataset; if(d.k){ ui.view="set"; (ui.setOpen=ui.setOpen||{})[d.k]=true; } else { ui.view=d.v; ui.custId=null; }
@@ -3594,6 +3605,7 @@ document.addEventListener("click",async e=>{
 document.addEventListener("keydown",e=>{ if(e.target&&e.target.id==="ai-in"&&e.key==="Enter"&&!e.isComposing){ e.preventDefault(); aiSend(); } else if(e.key==="Escape"&&document.getElementById("aichat")){ aiClose(); } });
 document.addEventListener("input",e=>{
   const el=e.target;
+  if(el.id==="br-tag"&&ui.modal&&ui.modal.type==="brand"){ ui.modal.tag=el.value; brDraw(); return; }
   if(el.dataset&&el.dataset.spk){ spPrice(el.dataset.spk,el.value); return; }
   if(el.id==="f-csq"){ const d=ui.draft; if(d){ d.csq=el.value; const sel=$("#f-cust"); if(sel){ sel.innerHTML=custOptsHtml(d); if(el.value.trim()) sel.setAttribute("size","5"); else sel.removeAttribute("size"); } } return; }
   if(el.id==="pk-inline"){ ui.draft.pq=el.value; const B=$("#pk-inl"); if(B) B.innerHTML=pickList(el.value,true); pkVis(); return; }
@@ -3619,12 +3631,12 @@ document.addEventListener("change",e=>{
   if(el.id==="c-hrsp"){ const h=$("#c-hrs"); if(h){ if(el.value==="~"){ h.style.display=""; h.value=""; h.focus(); } else { h.style.display="none"; h.value=el.value; } } }
   if(el.id==="c-gal"&&el.files&&el.files[0]){ const files=[...el.files]; el.value=""; catGrab(); const c=S.shop.cat||{}, g=(c.gal||[]).slice(), room=galMax()-g.length; if(room<=0) return;
     toast(lx("Envoi des photos…","Uploading photos…"));
-    (async()=>{ let bad=0; for(const f of files.slice(0,room)){ const b=await new Promise(r=>resizeImg(f,1000,r)); if(!b||b.size>280000){ bad++; continue; } const u=await (window.__catImg?window.__catImg(b,"g").catch(()=>null):null); if(u) g.push(u); else bad++; }
+    (async()=>{ let bad=0; for(const f of files.slice(0,room)){ const b=await new Promise(r=>resizeImg(f,1000,r)); if(!b||b.size>280000){ bad++; continue; } const u=await catUp(b,"g"); if(u) g.push(u); else bad++; }
       catPatch({gal:g}); if(bad) toast(lx(bad+" photo(s) non envoyée(s).",bad+" photo(s) not sent.")); })(); }
   if(el.id==="s-logo"&&el.files&&el.files[0]){ resizeImg(el.files[0],160,b=>{ if(!b||b.size>40000){ toast(lx("Photo illisible ou trop lourde.","Photo unreadable or too large.")); return; } const fr=new FileReader(); fr.onload=()=>{ S.shop.logoData=fr.result; save(); render(); toast(lx("Logo ajouté","Logo added")); }; fr.readAsDataURL(b); },true); }
   if((el.id==="c-logo"||el.id==="c-cover")&&el.files&&el.files[0]){ const k=el.id.slice(2); catGrab(); toast(lx("Envoi de la photo…","Uploading photo…"));
     resizeImg(el.files[0],k==="logo"?256:1000,b=>{ if(!b||b.size>280000){ toast(lx("Photo illisible ou trop lourde. Essayez-en une autre.","Photo unreadable or too large. Try another.")); return; }
-      const old=(S.shop.cat||{})[k]; (window.__catImg?window.__catImg(b,k,old):Promise.resolve(null)).then(url=>{ if(url) catPatch({[k]:url}); else toast(lx("Photo non envoyée (pas d'internet ?). Réessayez.","Photo not sent (no internet?). Try again.")); }).catch(()=>toast(lx("Photo non envoyée. Réessayez.","Photo not sent. Try again."))); }); }
+      const old=(S.shop.cat||{})[k]; catUp(b,k,old).then(url=>{ if(url) catPatch({[k]:url}); else toast(lx("Photo non envoyée (pas d'internet ?). Réessayez.","Photo not sent (no internet?). Try again.")); }).catch(()=>toast(lx("Photo non envoyée. Réessayez.","Photo not sent. Try again."))); }); }
   if(el.id==="s-country"){ const l=$("#s-lang"); if(l) l.value=COUNTRIES[el.value].lang; }
   if(el.id==="f-import"&&el.files&&el.files[0]){
     const fr=new FileReader();
@@ -3660,7 +3672,18 @@ function aiPer(q){
 }
 const aiRow=(a,b,c)=>`<div class="row" style="cursor:default"><div class="main"><div class="name">${a}</div>${c?`<div class="sub">${c}</div>`:""}</div><div class="amt"><div class="num">${b}</div></div></div>`;
 const aiCard=(rows)=>`<div class="card flush" style="margin:6px 0">${rows}</div>`;
-function aiMatch(q,list,key){ const Q=" "+q+" "; let best=[],bl=0; for(const o of list){ const nm=aiN(key(o)); if(nm.length<3) continue; let hit=Q.indexOf(" "+nm+" ")>-1?100+nm.length:0; if(!hit){ const w=nm.split(" ").filter(x=>x.length>=3&&!["the","des","les","and","pour","for","chez"].includes(x)); hit=w.filter(x=>Q.indexOf(" "+x)>-1).reduce((s,x)=>s+x.length,0); } if(hit>bl){ bl=hit; best=[o]; } else if(hit>0&&hit===bl) best.push(o); } return best; }
+const aiPh=w=>aiN(w).replace(/ph/g,"f").replace(/ck/g,"k").replace(/qu/g,"k").replace(/ou|oo/g,"u").replace(/ee/g,"i").replace(/[yj]/g,"i").replace(/c(?=[eiy])/g,"s").replace(/c/g,"k").replace(/w/g,"v").replace(/h/g,"").replace(/z/g,"s").replace(/(.)\1+/g,"$1").replace(/[ae]u|o/g,"o").replace(/[eé]/g,"e");
+function aiLev(a,b){ const m=a.length,n=b.length; if(Math.abs(m-n)>2) return 9; let p=[],c=[]; for(let j=0;j<=n;j++) p[j]=j; for(let i=1;i<=m;i++){ c=[i]; for(let j=1;j<=n;j++) c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1)); p=c; } return p[n]; }
+/* does a spoken/typed word look like this word? (typos, accents, sounds-alike) */
+function aiLike(x,y){ if(x===y) return true; if(x.length<4||y.length<4) return false; if(y.indexOf(x)===0||x.indexOf(y)===0) return Math.min(x.length,y.length)>=4; const px=aiPh(x),py=aiPh(y), d=Math.min(aiLev(x,y),aiLev(px,py)); return d<=(Math.max(x.length,y.length)>=8?2:1); }
+function aiMatch(q,list,key){ const Q=" "+q+" "; let best=[],bl=0; for(const o of list){ const nm=aiN(key(o)); if(nm.length<3) continue; let hit=Q.indexOf(" "+nm+" ")>-1?100+nm.length:0; if(!hit){ const w=nm.split(" ").filter(x=>x.length>=3&&!["the","des","les","and","pour","for","chez"].includes(x)); hit=w.filter(x=>Q.indexOf(" "+x)>-1).reduce((s,x)=>s+x.length,0); } if(hit>bl){ bl=hit; best=[o]; } else if(hit>0&&hit===bl) best.push(o); }
+  if(best.length) return best;
+  const qw=q.split(" ").filter(x=>x.length>=4&&!["with","pour","chez","that","this","what","owes","much","many","dois","doit","from","sell","paid","paye","vend"].includes(x));
+  for(const o of list){ const nm=aiN(key(o)); if(nm.length<3) continue; const w=nm.split(" ").filter(x=>x.length>=4); const hit=w.filter(x=>qw.some(y=>aiLike(y,x))).reduce((s,x)=>s+x.length,0); if(hit>bl){ bl=hit; best=[o]; } else if(hit>0&&hit===bl) best.push(o); }
+  return best; }
+const aiNear=(q,list,key)=>{ const qw=aiN(q).split(" ").filter(x=>x.length>=3); return list.map(o=>{ const w=aiN(key(o)).split(" "); let sc=0; qw.forEach(y=>w.forEach(x=>{ if(x.length>=3&&(x[0]===y[0]||aiPh(x)[0]===aiPh(y)[0])){ const d=Math.min(aiLev(x,y),aiLev(aiPh(x),aiPh(y))); if(d<=3) sc=Math.max(sc,4-d); } })); return {o,sc}; }).filter(x=>x.sc>0).sort((a,b)=>b.sc-a.sc).slice(0,3).map(x=>x.o); };
+/* fix how the name Ecrici is often written or heard */
+const aiFix=t=>String(t||"").replace(/(^|[^a-z0-9])((?:[eé]c|ek|ec)ri ?(?:s{1,2}|c{1,2}|z)i+e?|e+k+r+i+s+i+|e+c+r+i+s+s?i+e?|ecrit ?si|eclipse)(?![a-z0-9])/gi,(m,a)=>a+"Ecrici");
 function aiDebtRows(L,max){ return aiCard(L.slice(0,max).map(x=>{ const od=overdueInfo(x.c.id); return `<div class="row" style="cursor:default"><div class="main"><div class="name">${esc(x.c.name)}</div><div class="sub">${od?`<span class="badge late">${t("overdue_d",od.days)}</span>`:""}</div></div><div class="amt"><div class="num" style="color:var(--owed)">${money(x.b)}</div>${x.c.phone?`<div style="display:flex;gap:6px;justify-content:flex-end;margin-top:6px"><button class="btn small" data-act="new-payment" data-id="${x.c.id}">${lx("Paiement","Payment")}</button><button class="btn small primary" data-act="remind" data-id="${x.c.id}">${t("remind")}</button></div>`:""}</div></div>`; }).join(""))+(L.length>max?`<div class="note">${lx("+ "+(L.length-max)+" autres clients. Voir l'onglet Clients.","+ "+(L.length-max)+" more customers. See the Customers tab.")}</div>`:""); }
 /* how-to answers and shortcuts: written from the real app, never invented. go = where the button takes the owner. */
 const AI_H=[
@@ -3701,6 +3724,7 @@ const AI_H=[
 {id:"bc",k:["promotion","annonce","broadcast","message clients","message to customers","campagne","campaign","send to all customers"],t:["Envoyer une promotion à mes clients","Send a promotion to my customers"],s:[["Ouvrez l'écran des messages clients (promotions).","Choisissez le message, puis envoyez-le sur WhatsApp à vos clients."],["Open the customer messages (promotions) screen.","Pick the message, then send it on WhatsApp to your customers."]],b:["Ouvrir les promotions","Open promotions"],go:{v:"bc"}},
 {id:"orders",k:["commande","order","orders"],t:["Les commandes de mes clients","My customers' orders"],s:[["Les commandes faites depuis votre lien arrivent sur l'accueil, avec une notification.","Touchez une commande pour préparer la vente."],["Orders made from your link arrive on Home, with a notification.","Tap an order to prepare the sale."]],b:["Aller à l'accueil","Go to Home"],go:{v:"home"}},
 {id:"help",k:["aide","help","video","tutoriel","tutorial","support"],t:["Trouver de l'aide","Get help"],s:[["Touchez « Aide » en haut de l'accueil : la liste « Où trouver… ? » vous emmène au bon endroit.","Vous pouvez aussi écrire à l'équipe Ecrici sur WhatsApp."],["Tap 'Help' at the top of Home: the 'Where do I find…?' list takes you to the right place.","You can also message the Ecrici team on WhatsApp."]],b:["Ouvrir l'aide","Open Help"],go:{m:{type:"help"}}},
+{id:"brand",k:["creer un logo","creer une banniere","logo maker","make a logo","create a logo","create a banner","make a banner","design a logo","design a banner","faire un logo","faire une banniere","generate a logo","generate logo","banner and logo","logo et banniere"],t:["Créer un logo et une bannière","Create a logo and banner"],s:[["Choisissez des couleurs et un motif.","Ajoutez une phrase si vous voulez.","Touchez Utiliser comme logo et Utiliser comme bannière."],["Pick colours and a pattern.","Add a line of text if you like.","Tap Use as logo and Use as banner."]],b:["Ouvrir le créateur","Open the maker"],go:{m:{type:"brand",pal:0,pat:0}}},
 {id:"editprod",k:["modifier un produit","modifier le prix","changer le prix","changer un prix","edit a product","edit product","change the price","change a price","change price","rename a product","renommer un produit","update a product"],t:["Modifier un produit ou son prix","Edit a product or its price"],s:[["Ouvrez Articles et stock.","Touchez le produit.","Changez le nom, le prix ou la quantité, puis enregistrez."],["Open Items and stock.","Tap the product.","Change the name, price or quantity, then save."]],b:["Ouvrir Articles","Open Items"],go:{v:"stock"}},
 {id:"delprod",k:["supprimer un produit","effacer un produit","delete a product","delete product","remove a product","retirer un produit"],t:["Supprimer un produit","Delete a product"],s:[["Ouvrez Articles et stock.","Touchez le produit.","Touchez Supprimer et confirmez."],["Open Items and stock.","Tap the product.","Tap Delete and confirm."]],b:["Ouvrir Articles","Open Items"],go:{v:"stock"}},
 {id:"bulk",k:["coller une liste","paste a list","add many products","ajouter plusieurs produits","plusieurs produits a la fois","many products at once","import products","liste de produits"],t:["Ajouter beaucoup de produits d'un coup","Add many products at once"],s:[["Ouvrez Articles et stock.","Touchez Coller une liste.","Collez votre liste (un produit par ligne) et validez."],["Open Items and stock.","Tap Paste a list.","Paste your list (one product per line) and confirm."]],b:["Ouvrir Articles","Open Items"],go:{v:"stock"}},
@@ -3817,7 +3841,7 @@ function aiTool(name,i){
     return {res:{count:L.length,total_owed:tot,list:L.slice(0,lim).map(x=>({name:x.c.name,owes:x.b,overdue_days:x.od?x.od.days:0})),more:Math.max(0,L.length-lim)},
       h:L.length?`<p class="note" style="margin:0">${i.overdue_only?lx("En retard : ","Overdue: "):lx("Total dû : ","Total owed: ")}<b style="color:var(--owed)">${money(tot)}</b> · ${L.length} ${lx("client(s)","customer(s)")}</p>`+aiDebtRows(L,lim):`<p class="note">${i.overdue_only?lx("Aucun client n'est en retard.","No customer is overdue."):lx("Personne ne vous doit d'argent pour l'instant.","Nobody owes you money right now.")}</p>`}; }
   if(name==="customer_info"||name==="prepare_reminder"){ const m=aiCusts(i.name);
-    if(!m.length) return {res:{error:"no customer found with that name"},h:""};
+    if(!m.length){ const nr=aiNear(i.name,S.customers.filter(c=>!c.example),c=>c.name); return {res:{error:"no customer found with that name",did_you_mean:nr.map(c=>c.name)},h:""}; }
     if(m.length>1) return {res:{ambiguous:m.slice(0,6).map(c=>c.name)},h:""};
     const c=m[0], b=balanceOf(c.id), od=overdueInfo(c.id);
     if(name==="prepare_reminder"){ if(!(b>0.001)) return {res:{error:"this customer owes nothing"},h:""}; if(!c.phone) return {res:{error:"no phone number saved for this customer"},h:""};
@@ -3825,7 +3849,7 @@ function aiTool(name,i){
     const last=S.txs.filter(x=>x.cust===c.id&&x.type==="sale"&&!x.void).sort((a,b)=>b.no-a.no).slice(0,3).map(x=>({date:String(x.date).slice(0,10),total:x.total,paid:x.paid}));
     return {res:{name:c.name,owes:b,overdue_days:od?od.days:0,recent_sales:last},h:aiCard(aiRow(esc(c.name),b>0.001?`<span style="color:var(--owed)">${money(b)}</span>`:money(0),b>0.001?lx("doit à votre boutique","owes your shop"):lx("ne doit rien","owes nothing")))+(od?`<div class="note">${lx("En retard depuis le ","Overdue since ")}${esc(fmtDay(od.due))} (${t("overdue_d",od.days)})</div>`:"")+(b>0.001?`<div style="display:flex;gap:8px;margin-top:6px"><button class="btn small" data-act="new-payment" data-id="${c.id}">${lx("Paiement","Payment")}</button>${c.phone?`<button class="btn small primary" data-act="remind" data-id="${c.id}">${t("remind")}</button>`:""}</div>`:"")}; }
   if(name==="stock_status"){ if(nostock()) return {res:{not_tracked:true},h:`<p class="note">${lx("Ce type d'activité n'a pas de stock à suivre.","This type of business has no stock to track.")}</p>`};
-    if(i.product){ const m=aiProds(i.product); if(!m.length) return {res:{error:"no product found with that name"},h:""}; if(m.length>1) return {res:{ambiguous:m.slice(0,6).map(p=>p.name)},h:""}; const p=m[0];
+    if(i.product){ const m=aiProds(i.product); if(!m.length){ const nr=aiNear(i.product,S.products,p=>p.name); return {res:{error:"no product found with that name",did_you_mean:nr.map(p=>p.name)},h:""}; } if(m.length>1) return {res:{ambiguous:m.slice(0,6).map(p=>p.name)},h:""}; const p=m[0];
       if(p.svc) return {res:{product:p.name,service:true},h:""};
       return {res:{product:p.name,qty:p.qty,alert_at:p.low||0},h:aiCard(aiRow(esc(p.name),String(p.qty),p.qty<=0?lx("Épuisé","Out of stock"):(p.low>0&&p.qty<=p.low?lx("Stock bas","Running low"):"")))}; }
     const out=S.products.filter(p=>!p.svc&&p.qty<=0).sort((a,b)=>String(a.name).localeCompare(b.name)), low=S.products.filter(p=>!p.svc&&p.qty>0&&p.low>0&&p.qty<=p.low).sort((a,b)=>a.qty-b.qty);
@@ -3904,6 +3928,30 @@ function aiTool2(name,i){
       h:`<p class="note" style="margin:0">${lx("Marges les plus faibles","Lowest margins")}</p>`+aiCard(withC.slice(0,5).map(x=>aiRow(esc(x.p.name),x.m+"%",lx("vendus (30 j) : ","sold (30 d): ")+x.sold)).join(""))+(noC?`<div class="note">${lx(noC+" produit(s) sans prix d'achat ne sont pas comptés.",noC+" product(s) without a cost price are not counted.")}</div>`:"")}; }
   if(name==="top_customers"){ const P=aiPeriod(i.period||"this_month"), arr=Object.entries(P.st.cust).filter(([k])=>k!=="_walk").map(([k,v])=>({c:custById(k),v})).filter(x=>x.c).sort((a,b)=>b.v-a.v).slice(0,5);
     return {res:{period:P.lab,top:arr.map(x=>({name:x.c.name,bought:x.v}))},h:arr.length?`<p class="note" style="margin:0">${lx("Meilleurs clients · ","Top customers · ")}${esc(P.lab)}</p>`+aiCard(arr.map((x,n)=>aiRow((n+1)+". "+esc(x.c.name),fmt(x.v))).join("")):`<p class="note">${lx("Aucun achat de client enregistré sur cette période.","No customer purchases recorded in this period.")}</p>`}; }
+  if(name==="search_records"){ const q=aiN(i.query||""), qw=q.split(" ").filter(x=>x.length>=2); if(!qw.length) return {res:{error:"empty search"},h:""};
+    const hasW=(text,w)=>{ const t=aiN(text); return t.indexOf(w)>-1||t.split(" ").some(x=>aiLike(w,x)); }, all=text=>{ const sg=qw.filter(w=>w.length>=4), nd=sg.length?sg:qw; return nd.every(w=>hasW(text,w)); };
+    const pr=S.products.filter(p=>all((p.name||"")+" "+(p.cat||"")+" "+(p.br||""))).slice(0,6), cu=S.customers.filter(c=>!c.example&&(all(c.name||"")||(qw.length===1&&/^\d{4,}$/.test(qw[0])&&String(c.phone||"").replace(/\D/g,"").indexOf(qw[0])>-1))).slice(0,6);
+    const num=/^\d{1,6}$/.test(qw[0])&&qw.length===1?+qw[0]:null, cn=new Set(S.customers.filter(c=>all(c.name||"")).map(c=>c.id));
+    const sa=S.txs.filter(x=>!x.void&&(x.type==="sale"||x.type==="payment")&&((num!==null&&x.no===num)||(x.cust&&cn.has(x.cust)&&qw.length>0&&cu.length)||all((x.lines||[]).map(l=>l.d).join(" ")))).sort((a,b)=>b.no-a.no).slice(0,5);
+    const ex=S.expenses.filter(e=>all(e.label||"")).slice(0,5), hw=aiHow(q).best.slice(0,1);
+    const res={products:pr.map(p=>({name:p.name,price:p.price,stock:p.svc?null:p.qty})),customers:cu.map(c=>({name:c.name,owes:balanceOf(c.id)})),receipts:sa.map(x=>({no:x.no,type:x.type,date:String(x.date).slice(0,10),total:x.total||x.amount,customer:(custById(x.cust)||{}).name||null})),expenses:ex.map(e=>({label:e.label,amount:e.amount})),guide:hw.map(e=>e.t[1])};
+    const any=pr.length||cu.length||sa.length||ex.length;
+    if(!any&&!hw.length){ const nr=[...aiNear(i.query,S.products,p=>p.name),...aiNear(i.query,S.customers.filter(c=>!c.example),c=>c.name)].slice(0,4); return {res:{nothing_found:true,did_you_mean:nr.map(o=>o.name)},h:`<p class="note">${lx("Je n'ai rien trouvé pour « "+esc(i.query)+" ».","I found nothing for “"+esc(i.query)+"”.")}</p>`+(nr.length?`<div style="display:flex;gap:6px;flex-wrap:wrap">${nr.map(o=>`<button class="pill" type="button" data-act="ai-chip" data-q="${esc(o.name)}">${esc(o.name)}</button>`).join("")}</div>`:"")}; }
+    const sec=(ti,rows)=>rows?`<p class="note" style="margin:6px 0 0"><b>${ti}</b></p>`+aiCard(rows):"";
+    return {res,h:sec(lx("Produits","Products"),pr.map(p=>aiRow(esc(p.name),p.price>0?money(p.price):"",p.svc?"":lx("stock : ","stock: ")+p.qty)).join(""))+sec(lx("Clients","Customers"),cu.map(c=>{ const b=balanceOf(c.id); return aiRow(esc(c.name),b>0.001?`<span style="color:var(--owed)">${money(b)}</span>`:"",b>0.001?lx("doit","owes"):""); }).join(""))+sec(lx("Reçus","Receipts"),sa.map(x=>aiRow("#"+x.no+" · "+esc(fmtDay(String(x.date).slice(0,10))),money(x.total||x.amount||0),esc((custById(x.cust)||{}).name||""))).join(""))+sec(lx("Dépenses","Expenses"),ex.map(e=>aiRow(esc(e.label||"—"),money(e.amount))).join(""))+(hw.length?aiHowOut(hw):"")}; }
+  if(name==="setup_status"){ const it=aiSetupStatus(), done=it.filter(x=>x[2]).length;
+    return {res:{done,total:it.length,steps:it.map(x=>({step:x[1],done:!!x[2]})),business_type:S.shop.biz||"shop"},h:`<p class="note" style="margin:0">${lx("Configuration de la boutique","Shop setup")} · <b>${done}/${it.length}</b></p>`+aiCard(it.map(x=>`<div class="row" style="cursor:default"><div class="main"><div class="name">${x[2]?"✓":"○"} ${esc(x[1])}</div></div>${x[2]?"":`<div class="amt"><button class="btn small" type="button" ${x[3]==="@brand"?'data-act="ai-brand"':`data-act="ai-go" data-g="${x[3]}"`}>${lx("Faire","Do it")}</button></div>`}</div>`).join(""))}; }
+  if(name==="open_brand_maker") return {res:{button_shown:true},h:`<button class="btn primary" type="button" data-act="ai-brand">✨ ${lx("Créer mon logo et ma bannière","Create my logo and banner")}</button>`};
+  if(name==="propose_products"){ if(["pharmacy","hotel"].includes(biz())) return {res:{error:"for this business type products need extra details (batches/expiry or rooms): tell the owner to use Items > Paste a list or Add"},h:""};
+    const items=Array.isArray(i.items)?i.items.slice(0,40):[]; if(!items.length) return {res:{error:"no products"},h:""};
+    const have=new Set(S.products.map(p=>p.name.toLowerCase())), seen=new Set(), ok=[], dup=[];
+    for(const it of items){ const nm=String(it.name||"").trim().slice(0,60); if(!nm) continue; const k=nm.toLowerCase(); if(have.has(k)||seen.has(k)){ dup.push(nm); continue; } seen.add(k);
+      const price=+it.price>0?Math.round(+it.price*100)/100:0, qty=+it.qty>0&&!nostock()?+it.qty:0, cost=+it.cost>0?+it.cost:0; ok.push({name:nm,price,qty,cost}); }
+    if(!ok.length) return {res:{error:"all of these already exist in the catalogue",already_exist:dup},h:""};
+    const op=aiAddOp({type:"products",items:ok,dup}); return {res:{preview_shown:true,count:ok.length,already_exist:dup,note:"waiting for the owner to tap Confirm; nothing is saved yet. Products with no price will ask the price at sale time."},h:"",op:op.id}; }
+  if(name==="propose_shop_info"){ const o={}; if(i.name){ o.name=String(i.name).trim().slice(0,60); } if(i.phone){ o.phone=String(i.phone).replace(/[^0-9+ ]/g,"").trim().slice(0,20); } if(i.tagline){ o.tag=String(i.tagline).trim().slice(0,120); }
+    if(!Object.keys(o).length||(o.name!==undefined&&!o.name)||(o.phone!==undefined&&o.phone.replace(/\D/g,"").length<6)) return {res:{error:"nothing valid to change (name, a phone number with at least 6 digits, or tagline)"},h:""};
+    const op=aiAddOp({type:"shopinfo",o,was:{name:S.shop.name,phone:S.shop.phone,tag:(S.shop.cat||{}).tag||""}}); return {res:{preview_shown:true,note:"waiting for the owner to tap Confirm; nothing is saved yet"},h:"",op:op.id}; }
   if(name==="ecrici_help"){ const q=aiN(i.topic||""), w=q.split(" ").filter(x=>x.length>=3); let best=-1,bs=0; AI_FAQ.forEach((f,k)=>{ const n=" "+aiN(f[0])+" "; const sc=w.reduce((a,x)=>a+(n.indexOf(" "+x)>-1?x.length:0),0); if(sc>bs){ bs=sc; best=k; } });
     const e=best>=0&&AI_FAQ[best][2]?AI_H.find(x=>x.id===AI_FAQ[best][2]):null;
     return {res:{faq:AI_FAQ.map(f=>({about:f[0],answer:f[1]})),best_match:best>=0?AI_FAQ[best][0]:null,note:"answer only from these entries; if none fits, use contact_support"},h:e?`<button class="btn" type="button" data-act="ai-go" data-g="${e.id}">${esc(e.b[fr?0:1])}</button>`:""}; }
@@ -3912,6 +3960,51 @@ function aiTool2(name,i){
     return {res:{button_shown:true},h:`<a class="btn primary" href="${esc(u)}" target="_blank" rel="noopener">💬 ${lx("Écrire à l'équipe Ecrici","Message the Ecrici team")}</a>`}; }
   return null;
 }
+/* ---------- v299: logo and banner maker (no AI, made on the phone) ---------- */
+const BR_PAL=[["Bleu royal","Royal blue","#2447d6","#6d5cf0","#ffffff"],["Émeraude","Emerald","#0f9d6b","#0b6e4f","#ffffff"],["Coucher de soleil","Sunset","#ff7a45","#e0245e","#ffffff"],["Or","Gold","#f7c548","#d98e04","#2a1a00"],["Nuit","Night","#0f1527","#2a3558","#f7c548"],["Rose","Rose","#e83e8c","#9c27b0","#ffffff"],["Océan","Ocean","#0aa5c0","#075e86","#ffffff"],["Terre","Earth","#a86b45","#4a2c1a","#ffffff"]];
+const BR_FONT='"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif', BR_EMO='"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif';
+function brEmoji(){ const c=(window.__BZC||[]).find(x=>x[0]===S.shop.biz); return (c&&c[1])||"🛍️"; }
+function brBg(g,w,h,P,pat){ const gr=g.createLinearGradient(0,0,w,h); gr.addColorStop(0,P[2]); gr.addColorStop(1,P[3]); g.fillStyle=gr; g.fillRect(0,0,w,h); g.fillStyle="rgba(255,255,255,.09)"; g.strokeStyle="rgba(255,255,255,.10)";
+  if(pat===0){ g.beginPath(); g.arc(w*.88,h*.1,h*.7,0,7); g.fill(); g.beginPath(); g.arc(w*.05,h*1.05,h*.55,0,7); g.fill(); }
+  else if(pat===1){ g.lineWidth=h*.06; for(let x=-h;x<w+h;x+=h*.34){ g.beginPath(); g.moveTo(x,h); g.lineTo(x+h,0); g.stroke(); } }
+  else { for(let y=h*.1;y<h;y+=h*.16) for(let x=(Math.round(y/(h*.16))%2?0:h*.08);x<w;x+=h*.16){ g.beginPath(); g.arc(x,y,h*.018,0,7); g.fill(); } } }
+function brFit(g,txt,max,start,min){ let s=start; g.font="800 "+s+"px "+BR_FONT; while(g.measureText(txt).width>max&&s>min){ s-=2; g.font="800 "+s+"px "+BR_FONT; } return s; }
+function brLogo(cv,size,m){ const g=cv.getContext("2d"), P=BR_PAL[m.pal||0], ini=(typeof initialsOf==="function"?initialsOf(S.shop.name):String(S.shop.name||"E").slice(0,2)).toUpperCase().slice(0,2)||"E";
+  brBg(g,size,size,P,m.pat||0); g.strokeStyle=P[4]; g.globalAlpha=.35; g.lineWidth=size*.018; g.beginPath(); g.arc(size/2,size/2,size*.41,0,7); g.stroke(); g.globalAlpha=1;
+  g.fillStyle=P[4]; g.textAlign="center"; g.textBaseline="middle"; g.font="800 "+Math.round(size*(ini.length>1?.36:.44))+"px "+BR_FONT; g.fillText(ini,size/2,size/2+size*.02); }
+function brBanner(cv,w,h,m){ const g=cv.getContext("2d"), P=BR_PAL[m.pal||0]; brBg(g,w,h,P,m.pat||0);
+  g.fillStyle="rgba(255,255,255,.14)"; g.beginPath(); g.arc(w-h*.58,h/2,h*.36,0,7); g.fill(); g.textAlign="center"; g.textBaseline="middle"; g.font=Math.round(h*.40)+"px "+BR_EMO; g.fillStyle="#fff"; g.fillText(brEmoji(),w-h*.58,h/2+h*.03);
+  const maxW=w-h*1.25-h*.28, name=String(S.shop.name||"Ecrici").trim(), tag=String(m.tag||"").trim(); g.textAlign="left"; g.fillStyle=P[4];
+  let lines=[name], s=brFit(g,name,maxW,Math.round(h*.24),Math.round(h*.13));
+  if(g.measureText(name).width>maxW){ const ws=name.split(/\s+/), mid=Math.ceil(ws.length/2); lines=ws.length>1?[ws.slice(0,mid).join(" "),ws.slice(mid).join(" ")]:[name]; s=Math.min(brFit(g,lines[0],maxW,Math.round(h*.2),Math.round(h*.1)),brFit(g,lines[1]||"",maxW,Math.round(h*.2),Math.round(h*.1))); g.font="800 "+s+"px "+BR_FONT; }
+  const ts=Math.round(h*.085), gap=tag?ts*1.8:0, tot=lines.length*s*1.1+gap, y0=h/2-tot/2+s*.55; lines.forEach((l,k)=>g.fillText(l,h*.28,y0+k*s*1.1));
+  if(tag){ g.globalAlpha=.9; let tz=ts; g.font="500 "+tz+"px "+BR_FONT; while(g.measureText(tag).width>maxW&&tz>Math.round(h*.06)){ tz-=2; g.font="500 "+tz+"px "+BR_FONT; } let tt=tag; while(g.measureText(tt).width>maxW&&tt.length>3) tt=tt.slice(0,-2); if(tt!==tag) tt=tt.trim()+"…"; g.fillText(tt,h*.28,y0+lines.length*s*1.1+ts*.7); g.globalAlpha=1; } }
+function brDraw(){ const m=ui.modal; if(!m||m.type!=="brand") return; const a=$("#br-logo"), b=$("#br-ban"); try{ if(a){ a.width=a.height=256; brLogo(a,256,m); } if(b){ b.width=1000; b.height=400; brBanner(b,1000,400,m); } }catch(e){ logErr(e&&e.message,"brDraw"); } }
+function brModal(m){ if(m.pal==null) m.pal=0; if(m.pat==null) m.pat=0; if(m.tag==null) m.tag=((S.shop.cat||{}).tag||"").slice(0,50);
+  setTimeout(brDraw,0);
+  return `<div class="dlg"><h2>✨ ${lx("Logo et bannière","Logo and banner")}</h2>
+    <p class="note" style="margin:0">${lx("Choisissez un style. Je crée un logo et une bannière avec le nom de votre boutique.","Pick a style. I create a logo and banner with your shop name.")}</p>
+    <canvas id="br-ban" aria-label="${esc(lx("Aperçu de la bannière","Banner preview"))}" style="width:100%;aspect-ratio:5/2;border-radius:12px;display:block"></canvas>
+    <div style="display:flex;align-items:center;gap:12px"><canvas id="br-logo" aria-label="${esc(lx("Aperçu du logo","Logo preview"))}" style="width:84px;height:84px;border-radius:50%;flex:none"></canvas><div class="note" style="margin:0">${lx("Votre logo apparaît en rond. Il sera aussi sur vos reçus si vous n'en avez pas encore.","Your logo shows as a circle. It also goes on your receipts if you don't have one yet.")}</div></div>
+    <div class="field"><span class="lab">${lx("Couleurs","Colours")}</span><div style="display:flex;flex-wrap:wrap;gap:8px">${BR_PAL.map((p,i)=>`<button type="button" class="pill" data-act="br-pal" data-i="${i}" aria-pressed="${m.pal===i}" style="display:flex;align-items:center;gap:6px"><span style="width:14px;height:14px;border-radius:50%;background:linear-gradient(135deg,${p[2]},${p[3]});border:1px solid rgba(128,128,128,.4)"></span>${esc(p[lx(0,1)])}</button>`).join("")}<button type="button" class="pill" data-act="br-shuf">🔀 ${lx("Changer le motif","Change pattern")}</button></div></div>
+    <div class="field"><label for="br-tag">${lx("Phrase sur la bannière (facultatif)","Line on the banner (optional)")}</label><input id="br-tag" maxlength="50" autocomplete="off" value="${esc(m.tag)}" placeholder="${esc(lx("Ex. Qualité et petits prix","E.g. Quality at small prices"))}"></div>
+    <div class="note" id="br-msg" role="status" style="min-height:1.2em">${esc(m.msg||"")}</div>
+    <div class="actions"><button class="btn primary" type="button" data-act="br-use" data-k="logo" ${m.busy?"disabled":""}>${lx("Utiliser comme logo","Use as logo")}</button><button class="btn primary" type="button" data-act="br-use" data-k="cover" ${m.busy?"disabled":""}>${lx("Utiliser comme bannière","Use as banner")}</button><button class="btn" type="button" data-act="close-modal">${t("close")}</button></div></div>`; }
+async function brUse(k){
+  const m=ui.modal; if(!m||m.type!=="brand"||m.busy) return; m.busy=true; m.msg=lx("Enregistrement…","Saving…"); renderModal();
+  let msg="";
+  try{ const cv=document.createElement("canvas"); if(k==="logo"){ cv.width=cv.height=256; brLogo(cv,256,m); } else { cv.width=1000; cv.height=400; brBanner(cv,1000,400,m); }
+    const blob=await new Promise(r=>cv.toBlob(r,"image/jpeg",0.88)); if(!blob) throw new Error("blob");
+    if(k==="logo"&&!S.shop.logoData){ const c2=document.createElement("canvas"); c2.width=c2.height=160; brLogo(c2,160,m); S.shop.logoData=c2.toDataURL("image/jpeg",0.8); save(); msg=lx("Logo ajouté sur vos reçus. ","Logo added to your receipts. "); }
+    if(window.__catImg){ const url=await catUp(blob,k,(S.shop.cat||{})[k]); if(url){ catGrab(); catPatch({[k]:url}); msg+=k==="logo"?lx("✓ Logo mis sur votre page en ligne.","✓ Logo set on your online page."):lx("✓ Bannière mise sur votre page en ligne.","✓ Banner set on your online page."); } else msg+=lx("Envoi impossible (internet ?). Réessayez.","Couldn't upload (internet?). Try again."); }
+    else msg+=k==="logo"?(msg?"":lx("Connectez-vous pour mettre le logo sur votre page en ligne.","Sign in to put the logo on your online page.")):lx("Connectez-vous pour publier la bannière.","Sign in to publish the banner.");
+  }catch(e){ logErr(e&&e.message,"brUse"); msg=lx("Une erreur est survenue. Réessayez.","Something went wrong. Try again."); }
+  if(ui.modal===m){ m.busy=false; m.msg=msg; renderModal(); }
+}
+/* ---------- v299: shop setup by chat (the AI proposes, the owner confirms) ---------- */
+function aiSetupStatus(){ const c=S.shop.cat||{}, np=S.products.filter(p=>!p.example&&!p.ex).length, nc=S.customers.filter(c=>!c.example).length;
+  const it=[["name",lx("Nom de la boutique","Shop name"),S.shop.name&&S.shop.name!=="Ma Boutique","name"],["phone",lx("Téléphone","Phone number"),!!S.shop.phone,"name"],["products",lx("Produits ou services ("+np+")","Products or services ("+np+")"),np>0,"addprod"],["logo",lx("Logo","Logo"),!!(c.logo||S.shop.logoData),"@brand"],["banner",lx("Bannière","Banner"),!!c.cover,"@brand"],["page",lx("Page en ligne et adresse","Online page and address"),!!(c.slug&&c.on),"page"],["tag",lx("Petite phrase de présentation","Short description"),!!c.tag,"page"],["city",lx("Ville (pour être trouvé)","City (to be found)"),!!c.city,"page"],["customers",lx("Premiers clients ("+nc+")","First customers ("+nc+")"),nc>0,"addcust"]];
+  return it; }
 /* ----- operations: the AI only prepares; nothing is saved until the owner taps Confirm ----- */
 const aiOpId=()=>"op"+Date.now().toString(36)+Math.floor(Math.random()*1e4);
 function aiAddOp(op){ const A=ui.ai; A.ops=A.ops||{}; op.id=aiOpId(); op.state="pending"; A.ops[op.id]=op; return op; }
@@ -3925,7 +4018,7 @@ function aiProposeSale(i){
     if(!(p>0)) return {res:{error:"price needed for "+(pr?pr.name:it.name)+" (none in the catalogue)"},h:""};
     if(pr&&!pr.svc&&!nostock()&&q>sellable(pr)) return {res:{error:"not enough stock for "+pr.name+": only "+sellable(pr)+" available"},h:""};
     lines.push({d:pr?pr.name:String(it.name||"").slice(0,80),q,p,pid:pr?pr.id:null,known:!!pr}); }
-  let cid=null,cname=""; if(i.customer){ const m=aiCusts(i.customer); if(!m.length) return {res:{error:"no customer named '"+i.customer+"'. Ask the owner whether to add them first in Customers"},h:""}; if(m.length>1) return {res:{ambiguous_customer:m.slice(0,6).map(c=>c.name)},h:""}; cid=m[0].id; cname=m[0].name; }
+  let cid=null,cname=""; if(i.customer){ const m=aiCusts(i.customer); if(!m.length) return {res:{error:"no customer named '"+i.customer+"'. Ask the owner whether to add them first in Customers",did_you_mean:aiNear(i.customer,S.customers.filter(c=>!c.example),c=>c.name).map(c=>c.name)},h:""}; if(m.length>1) return {res:{ambiguous_customer:m.slice(0,6).map(c=>c.name)},h:""}; cid=m[0].id; cname=m[0].name; }
   const total=lines.reduce((s,l)=>s+l.q*l.p,0); let mode=i.paid==="none"?"credit":i.paid==="partial"?"part":"full", part=0;
   if(mode==="part"){ part=+i.paid_amount; if(!(part>0&&part<total)) return {res:{error:"partial payment amount missing or not below the total ("+total+")"},h:""}; }
   if(mode!=="full"&&!cid) return {res:{error:"a sale on credit or part-paid needs a customer name"},h:""};
@@ -3934,7 +4027,7 @@ function aiProposeSale(i){
 }
 function aiProposeExpense(i){ const label=String(i.label||"").trim().slice(0,80), amount=+i.amount; if(!label||!(amount>0)||amount>1e9) return {res:{error:"label or amount missing"},h:""};
   const op=aiAddOp({type:"expense",label,amount}); return {res:{preview_shown:true,note:"waiting for the owner to tap Confirm; nothing is saved yet"},h:"",op:op.id}; }
-function aiProposePayment(i){ const m=aiCusts(i.customer); if(!m.length) return {res:{error:"no customer found with that name"},h:""}; if(m.length>1) return {res:{ambiguous_customer:m.slice(0,6).map(c=>c.name)},h:""};
+function aiProposePayment(i){ const m=aiCusts(i.customer); if(!m.length) return {res:{error:"no customer found with that name",did_you_mean:aiNear(i.customer,S.customers.filter(c=>!c.example),c=>c.name).map(c=>c.name)},h:""}; if(m.length>1) return {res:{ambiguous_customer:m.slice(0,6).map(c=>c.name)},h:""};
   const c=m[0], bal=balanceOf(c.id), amount=+i.amount; if(!(bal>0.001)) return {res:{error:c.name+" owes nothing"},h:""};
   if(!(amount>0)) return {res:{error:"amount missing"},h:""}; if(amount>bal+0.001) return {res:{error:"amount is more than the balance owed ("+bal+")"},h:""};
   const method=["cash","momo","transfer"].includes(i.method)?i.method:"cash";
@@ -3944,6 +4037,8 @@ function aiOpHtml(op){
   let head,rows="";
   if(op.type==="sale"){ head=lx("Vente à confirmer","Sale to confirm"); rows=op.lines.map(l=>aiRow(esc(l.d)+(l.known?"":` <span class="badge late">${lx("hors catalogue","not in catalogue")}</span>`),money(l.q*l.p),l.q+" × "+money(l.p))).join("")+aiRow(`<b>${lx("Total","Total")}</b>`,`<b>${money(op.total)}</b>`,op.cname?esc(op.cname):lx("Client de passage","Walk-in customer"))+aiRow(op.mode==="full"?lx("Payé","Paid in full"):op.mode==="credit"?lx("À crédit","On credit"):lx("Payé en partie","Part paid"),op.mode==="full"?money(op.total):op.mode==="credit"?money(0):money(op.part),op.mode==="full"?"":lx("Reste dû : ","Still owed: ")+money(op.total-(op.mode==="part"?op.part:0))); }
   else if(op.type==="expense"){ head=lx("Dépense à confirmer","Expense to confirm"); rows=aiRow(esc(op.label),money(op.amount),fmtDay(todayKey())); }
+  else if(op.type==="products"){ head=lx("Produits à ajouter ("+op.items.length+")","Products to add ("+op.items.length+")"); rows=op.items.slice(0,12).map(p=>aiRow(esc(p.name),p.price>0?money(p.price):`<span class="note" style="margin:0">${lx("prix demandé à la vente","price asked at sale")}</span>`,p.qty>0?lx("stock : ","stock: ")+p.qty:"")).join("")+(op.items.length>12?`<div class="note" style="padding:6px 11px">${lx("+ "+(op.items.length-12)+" autres","+ "+(op.items.length-12)+" more")}</div>`:"")+(op.dup&&op.dup.length?`<div class="note" style="padding:6px 11px">${lx("Déjà présents, ignorés : ","Already there, skipped: ")}${esc(op.dup.join(", "))}</div>`:""); }
+  else if(op.type==="shopinfo"){ head=lx("Informations de la boutique à changer","Shop details to change"); rows=(op.o.name!==undefined?aiRow(lx("Nom","Name"),esc(op.o.name),esc(op.was.name||"—")):"")+(op.o.phone!==undefined?aiRow(lx("Téléphone","Phone"),esc(op.o.phone),esc(op.was.phone||"—")):"")+(op.o.tag!==undefined?aiRow(lx("Présentation","Description"),esc(op.o.tag),esc(op.was.tag||"—")):""); }
   else { head=lx("Paiement à confirmer","Payment to confirm"); rows=aiRow(esc(op.cname),money(op.amount),mth(op.method))+aiRow(lx("Reste dû après","Still owed after"),money(Math.max(0,op.bal-op.amount))); }
   if(op.state==="pending") return `<p class="note" style="margin:0"><b>${head}</b></p>`+aiCard(rows)+`<div style="display:flex;gap:8px;margin-top:6px"><button class="btn primary" type="button" data-act="ai-ok" data-id="${op.id}">${lx("Confirmer","Confirm")}</button><button class="btn" type="button" data-act="ai-no" data-id="${op.id}">${lx("Annuler","Cancel")}</button></div><div class="note" style="margin-top:4px">${lx("Rien n'est enregistré avant votre confirmation.","Nothing is saved until you confirm.")}</div>`;
   if(op.state==="working") return `<p class="note" style="margin:0"><b>${head}</b></p>`+aiCard(rows)+`<div class="note">${lx("Enregistrement…","Saving…")}</div>`;
@@ -3965,6 +4060,14 @@ function aiCommit(id){
       if(!(balanceOf(op.cid)+0.001>=op.amount)) err=lx("Le montant dépasse le solde actuel.","The amount is higher than the current balance.");
       else{ aiHost(`<input id="p-amt" value="${op.amount}"><div id="p-err"></div><input id="p-note" value=""><div id="p-method"><button data-m="${op.method}" aria-pressed="true"></button></div>`,()=>savePayment(op.cid));
         if(S.counter>c0){ const x=S.txs[S.txs.length-1]; x.via="assistant"; save(); ok=true; op.rid=x.id; op.msg=lx("Paiement enregistré · reçu n° ","Payment saved · receipt #")+x.no; } else err=lx("Le paiement n'a pas pu être enregistré.","The payment could not be saved."); }
+    }else if(op.type==="products"){
+      const names=new Set(S.products.map(p=>p.name.toLowerCase())); let n=0; const svc=nostock();
+      op.items.forEach(p=>{ if(names.has(p.name.toLowerCase())) return; names.add(p.name.toLowerCase()); const pr={id:uid(),name:p.name,price:p.price,qty:svc?0:p.qty,low:svc?0:5,cost:p.cost||0,svc}; if(!(p.price>0)) pr.pm="q"; S.products.push(pr); n++; });
+      if(n){ save(); ok=true; op.msg=lx(n+" produit(s) ajouté(s)",n+" product(s) added"); } else err=lx("Ces produits existent déjà.","These products already exist.");
+    }else if(op.type==="shopinfo"){
+      if(op.o.name!==undefined) S.shop.name=op.o.name; if(op.o.phone!==undefined) S.shop.phone=op.o.phone; save();
+      if(op.o.tag!==undefined){ catGrab(); catPatch({tag:op.o.tag}); }
+      ok=true; op.msg=lx("Informations enregistrées","Details saved");
     }else{
       aiHost(`<input id="ex-label" value="${esc(op.label)}"><input id="ex-amt" value="${op.amount}"><input id="ex-date" value="${todayKey()}"><select id="ex-rep"><option value="0" selected>0</option></select><div id="ex-err"></div>`,()=>saveExpense());
       if((S.expenses||[]).length>e0){ const x=S.expenses[S.expenses.length-1]; x.via="assistant"; save(); ok=true; op.msg=lx("Dépense enregistrée","Expense saved"); } else err=lx("La dépense n'a pas pu être enregistrée.","The expense could not be saved.");
@@ -3980,7 +4083,7 @@ function aiCtx(){ const A=ui.ai, h=A.hist, out=[]; let lastU=-1; h.forEach((m,k)
   h.forEach((m,k)=>{ if(k<lastU&&m.role==="user"&&Array.isArray(m.content)) out.push({role:"user",content:m.content.map(b=>b.type==="tool_result"?{...b,content:String(b.content).slice(0,300)}:b)}); else out.push(m); });
   let s=Math.max(0,out.length-30); while(s<out.length&&!(out[s].role==="user"&&typeof out[s].content==="string")) s++; return out.slice(s); }
 async function aiRun(raw){
-  const A=ui.ai; if(A.busy) return; raw=String(raw||"").trim().slice(0,400); if(!raw) return;
+  const A=ui.ai; if(A.busy) return; raw=aiFix(String(raw||"").trim()).slice(0,400); if(!raw) return;
   A.busy=true; A.retry=null; A.log.push({r:"u",t:raw}); A.hist.push({role:"user",content:raw}); aiDraw(true); let thin=false, fail=null, text="";
   try{
     for(let round=0;round<5;round++){
@@ -4012,6 +4115,7 @@ function aiFallback(raw){
   const A=ui.ai, q0=aiN(raw), per=aiPer(q0);
   const wWhy=aiHas(q0,["pourquoi","why"])&&aiHas(q0,["baisse","lower","down","drop","moins","less","diminu","decline","fell"]);
   if(wWhy){ const p=per||["week",0]; return aiCompare(p[0]==="day"?(p[1]===0?"today":"yesterday"):p[0]==="week"?"this_week":p[0]==="month"?"this_month":"this_year",p[0]==="day"?(p[1]===0?"yesterday":"today"):p[0]==="week"?"last_week":p[0]==="month"?"last_month":"last_year").h+`<div class="note">${lx("Je compare seulement ce qui est enregistré ; je ne peux pas deviner les causes.","I only compare what is recorded; I can't guess the causes.")}</div>`; }
+  if(aiHas(q0,["search","find","look for","cherche","trouve","recherche","rechercher","where is","ou est"])){ const qq=q0.replace(/\b(search|find|look for|cherche|chercher|trouve|trouver|recherche|rechercher|where is|ou est|for|moi|me|the|le|la|les|un|une|a|my|mon|ma|mes)\b/g," ").replace(/\s+/g," ").trim(); if(qq.length>=2){ const o2=aiTool("search_records",{query:qq}); return o2.h; } }
   const hasI=aiHas(q0,["vente","sales","sold","vendu","depense","expense","benefice","profit","meilleur","best","doit","owe","stock","retard","overdue","dette","debt","comment","how"]);
   let q=raw; if(per&&!hasI&&A.topic) q=raw+" "+A.topic;
   const h=aiAnswer(q); if(h){ const n=aiN(q); A.topic=aiHas(n,["benefice","profit"])?"profit":aiHas(n,["depense","expense"])?"expenses":aiHas(n,["meilleur","best"])?"best sellers":(aiHas(n,["vente","sales","vendu","sold"])||per)?"sales":A.topic; } return h;
@@ -4062,7 +4166,7 @@ function aiMic(){
     if(bad==="not-allowed"||bad==="service-not-allowed") say(lx("Le micro est bloqué. Autorisez-le dans les réglages du navigateur, ou écrivez votre question.","The microphone is blocked. Allow it in your browser settings, or type your question."));
     else if(bad&&bad!=="aborted"&&bad!=="no-speech") say(lx("La voix n'a pas fonctionné. Vous pouvez écrire votre question.","Voice didn't work. You can type your question instead."));
     else if(bad==="no-speech"||!got.trim()) say(lx("Je n'ai rien entendu. Réessayez ou écrivez votre question.","I didn't hear anything. Try again or type your question."));
-    else { i.focus(); } };
+    else { const v=got.trim(); i.value=""; if(!A.busy) aiRun(v); else { i.value=v; i.focus(); } } };
   _aiRec=r; try{ r.start(); }catch(e){ _aiRec=null; say(lx("Le micro n'a pas pu démarrer. Vous pouvez écrire votre question.","The microphone couldn't start. You can type your question instead.")); }
 }
 /* ---------- boot ---------- */
