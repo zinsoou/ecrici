@@ -2338,6 +2338,11 @@ const SUBRES=",www,admin,market,app,api,mail,email,shop,shops,s,blog,help,suppor
 function shopBase(slug){ slug=String(slug||"").toLowerCase(); try{ if(/(^|\.)ecrici\.com$/.test(location.hostname)&&/^[a-z0-9]([a-z0-9-]{0,28}[a-z0-9])?$/.test(slug)&&SUBRES.indexOf(","+slug+",")<0) return "https://"+slug+".ecrici.com"; }catch(e){} return location.origin+(shortOk()?"/s/"+slug:"/shop.html?s="+slug); }
 function shopLink(slug,q){ const b=shopBase(slug); if(!q) return b; return b+(b.indexOf("?")>-1?"&":(b.slice(-1)==="m"&&/\.ecrici\.com$/.test(b)?"/?":"?"))+q; }
 const catUrl=()=>{ const c=S.shop.cat; return c&&c.slug?shopBase(c.slug):""; };
+/* WhatsApp share: use the link that draws the shop's own card (name, logo, text) once the preview service is set up (see SETUP-v305). Until then nothing changes. */
+const ogHost=()=>{ try{ return /^(www\.)?ecrici\.com$/.test(location.hostname); }catch(e){ return false; } };
+const ogOk=()=>{ try{ return ogHost()&&localStorage.getItem("ecrici-og")==="1"; }catch(e){ return false; } };
+const shareUrl=()=>{ const c=S.shop.cat; if(!(c&&c.slug)) return ""; const sl=String(c.slug).toLowerCase(); return ogOk()&&/^[a-z0-9][a-z0-9-]{0,29}$/.test(sl)?location.origin+"/p/"+sl:catUrl(); };
+function ogCheck(){ try{ if(!ogHost()) return; const t0=Number(localStorage.getItem("ecrici-og-t")||0), ok=localStorage.getItem("ecrici-og")==="1"; if(t0&&Date.now()-t0<(ok?36e5:6e5)) return; localStorage.setItem("ecrici-og-t",String(Date.now())); fetch("/p/check-link",{cache:"no-store"}).then(r=>r.ok?r.text():"").then(x=>{ localStorage.setItem("ecrici-og",x.includes("ecrici-preview-ok")?"1":"0"); }).catch(()=>{}); }catch(e){} }
 function shortCheck(){ try{ const t0=Number(localStorage.getItem("ecrici-short-t")||0), ok=localStorage.getItem("ecrici-short")==="1"; if(t0&&Date.now()-t0<(ok?864e5:6e5)) return; localStorage.setItem("ecrici-short-t",String(Date.now())); fetch("/s/check-link",{cache:"no-store"}).then(r=>r.ok?r.text():"").then(x=>{ localStorage.setItem("ecrici-short",x.includes("ecrici-shop-page")?"1":"0"); }).catch(()=>{}); }catch(e){} }
 function qrDraw(url){
   const go=()=>{ try{ const q=qrcode(0,"M"); q.addData(url); q.make(); const n=q.getModuleCount(), cs=10, m=4, W=(n+2*m)*cs, c=document.createElement("canvas"); c.width=c.height=W; const g=c.getContext("2d"); g.fillStyle="#fff"; g.fillRect(0,0,W,W); g.fillStyle="#000"; for(let r=0;r<n;r++)for(let k=0;k<n;k++) if(q.isDark(r,k)) g.fillRect((k+m)*cs,(r+m)*cs,cs,cs); const im=$("#qr-img"); if(im) im.src=c.toDataURL("image/png"); }catch(e){ toast(lx("QR indisponible","QR unavailable")); } };
@@ -2363,7 +2368,7 @@ function waPageLink(c){ const u=window.__waAdmin&&window.__waAdmin(lx("Bonjour, 
 function catSection(){
   if(!window.__catPub||!isOwner()) return "";
   if(biz()==="pharmacy") return `<section class="sec" id="cat-box"><h2>${lx("Ma page en ligne","My online page")}</h2><div class="card"><p class="note" style="margin:0">${lx("Les pharmacies n'ont pas de page publique ni de place dans Ecrici Market. Votre cahier (stock, lots, dates de péremption, ventes) reste privé et complet.","Pharmacies do not get a public page or a place in Ecrici Market. Your ledger (stock, batches, expiry dates, sales) stays private and complete.")}</p></div></section>`;
-  shortCheck();
+  shortCheck(); ogCheck();
   const c0=S.shop.cat||{}, d=ui.cd||{}, c=Object.assign({},c0,d), url=catUrl(), m=ui.catMsg||"";
   const col=ACCENTS.includes(c0.color)?c0.color:accentOf(S.shop);
   const imgF=(k,lab,w)=>`<div class="field" id="catf-${k}"><label>${lab}</label><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">${c0[k]?`<img alt="" src="${esc(c0[k])}" style="width:${w}px;height:56px;object-fit:cover;border-radius:${k==="logo"?"50%":"10px"}">`:""}<label class="btn small" style="cursor:pointer;margin:0">${lx("Choisir","Choose")}<input type="file" id="c-${k}" accept="image/*" style="display:none"></label>${c0[k]?`<button type="button" class="btn small ghost" data-act="cat-img-rm" data-k="${k}">${lx("Retirer","Remove")}</button>`:""}</div></div>`;
@@ -2646,6 +2651,7 @@ function viewSettings(){
     <div class="field"><label>${lx("Logo sur les reçus (facultatif)","Logo on receipts (optional)")}</label><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">${s.logoData?`<img alt="" src="${esc(s.logoData)}" style="width:56px;height:56px;border-radius:50%;object-fit:cover">`:""}<label class="btn small" style="cursor:pointer;margin:0">${lx("Choisir un logo","Choose a logo")}<input type="file" id="s-logo" accept="image/*" style="display:none"></label>${s.logoData?`<button type="button" class="btn small ghost" data-act="logo-rm">${lx("Retirer","Remove")}</button>`:""}</div></div>
     <div class="field"><label>${t("rc_color")}</label><div class="sw">${ACCENTS.map(c=>`<button type="button" data-act="set-accent" data-c="${c}" aria-pressed="${accentOf(s)===c}" style="background:${c}" aria-label="${c}"></button>`).join("")}</div></div>
     <div class="field"><label for="s-footer">${t("footer")}</label><input id="s-footer" value="${esc(s.footer)}" placeholder="${esc(t("default_footer"))}" autocomplete="off"></div>
+    <div class="field"><label style="display:flex;gap:8px;align-items:flex-start;font-weight:500"><input type="checkbox" id="s-brand" ${s.brandOff?"":"checked"} style="width:auto;margin-top:3px"><span>${lx("Afficher « Fait avec Ecrici » en bas des reçus (petit lien qui aide d'autres commerces à nous découvrir)","Show “Made with Ecrici” at the bottom of receipts (a small line that helps other businesses find us)")}</span></label></div>
     <div class="field"><label style="display:flex;gap:8px;align-items:flex-start;font-weight:500"><input type="checkbox" id="s-past" ${s.allowPast?"checked":""} style="width:auto;margin-top:3px"><span>${lx("Autoriser les dates passées (pour enregistrer un séjour, un rendez-vous ou un voyage après coup)","Allow past dates (to record a stay, appointment or trip after the fact)")}</span></label></div>
     <div class="field"><label for="s-late">${t("late_after")}</label><input id="s-late" value="${esc(s.lateDays)}" inputmode="numeric"></div></details>
     <button class="btn primary" data-act="save-settings">${t("save")}</button>
@@ -2701,6 +2707,7 @@ function receiptLines(x,kind){
   if(x.note&&!x.onote) out.push("",x.note);
   if(x.cust&&balanceOf(x.cust,x.no)>0.001) out.push("-----",`${kind==="invoice"?t("balance_now"):t("balance_after")}: ${money(Math.max(0,balanceOf(x.cust,x.no)))}`);
   out.push("",sh.footer||t("default_footer"));
+  if(!sh.brandOff) out.push(lx("Fait avec Ecrici · ecrici.com","Made with Ecrici · ecrici.com"));
   return out;
 }
 const receiptText=(x,kind)=>receiptLines(x,kind).join("\n");
@@ -2792,7 +2799,7 @@ function docModel0(x,kind){
     by:x.by||"", itemH:sale?W[L()==="fr"?2:3]:lx("Détail","Details"), noq:!sale, rows, tot,
     dueTxt:(inv&&due)?(x.due?fmtDay(x.due):t("due_rcpt")):(due&&x.due?fmtDay(x.due):""), dueLab:inv?lx("Échéance","Payment due"):lx("À payer avant le","Pay by"),
     pay:(inv&&sale&&payLines().length)?payLines():[], noPay:(inv&&sale&&!payLines().length&&!x.void&&owe>0.001),
-    note:x.onote?"":(x.note||""), foot:sh.footer||t("default_footer")};
+    note:x.onote?"":(x.note||""), foot:sh.footer||t("default_footer"), brand:sh.brandOff?"":lx("Fait avec Ecrici · ecrici.com","Made with Ecrici · ecrici.com")};
 }
 const DOC_CSS=`
 .doc{background:#fff;color:#16203f;border-radius:8px;border-top:4px solid var(--acc);padding:18px 16px 16px;font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-wrap:anywhere;box-shadow:0 1px 3px rgba(12,18,40,.12),0 10px 30px rgba(12,18,40,.08)}
@@ -2856,7 +2863,7 @@ function docHtml(m){
   ${m.pay.length?`<div class="pb"><small>${esc(t("pay_t"))}</small>${m.pay.map(l=>`<div>${esc(l)}</div>`).join("")}</div>`:""}
   ${m.noPay?`<button type="button" class="btn small" data-act="go-pay" style="margin-top:12px;border-style:dashed;width:100%;color:#16203f;background:#fff">${t("pay_go")}</button>`:""}
   ${m.note?`<div class="nt">${esc(m.note)}</div>`:""}
-  <div class="ft">${esc(m.foot)}</div></article>`;
+  <div class="ft">${esc(m.foot)}</div>${m.brand?`<div class="ft" style="margin-top:6px;padding-top:0;border-top:0;font-size:10.5px;opacity:.75">${esc(m.brand)}</div>`:""}</article>`;
 }
 function docPdfBuild(m,W,HP,fit){
   const sh=m.sh, M=W>500?42:30, IW=W-2*M, BOT=HP-62;
@@ -2913,7 +2920,7 @@ function docPdfBuild(m,W,HP,fit){
   const block=(title,lines,sz)=>{ const wl=[]; lines.forEach(l=>pdfWrap(l,"F1",sz,IW-24).forEach(s=>wl.push(s))); const bh=26+wl.length*13+6; if(y+bh>BOT-10) newPage(true); rr(M,y,IW,bh,7,mix(A,0.94)); txt(title.toUpperCase(),M+12,y+16,"F2",7.5,MUT); wl.forEach((s,i)=>txt(s,M+12,y+32+i*13,"F1",sz,INK)); y+=bh+10; };
   if(m.pay.length) block(t("pay_t"),m.pay,9.5);
   if(m.note) block(lx("Note","Note"),[m.note],9.5);
-  { const fl=pdfWrap(m.foot,"F1",9.5,IW); if(y+10+fl.length*13>BOT) newPage(true); y+=12; ln(M,W-M,y,LINE,0.8); y+=6; fl.forEach(s=>{ y+=14; txt(s,W/2,y,"F1",9.5,MUT,"c"); }); }
+  { const fl=pdfWrap(m.foot,"F1",9.5,IW); if(y+10+fl.length*13+(m.brand?14:0)>BOT) newPage(true); y+=12; ln(M,W-M,y,LINE,0.8); y+=6; fl.forEach(s=>{ y+=14; txt(s,W/2,y,"F1",9.5,MUT,"c"); }); if(m.brand){ y+=15; txt(m.brand,W/2,y,"F1",8,MUT,"c"); } }
   const N=pages.length;
   if(fit&&N>1) return {n:N};
   const HF=(fit&&N===1)?Math.min(HP,Math.max(330,Math.ceil(y+58))):HP;
@@ -3498,7 +3505,7 @@ document.addEventListener("click",e=>{
           const en="Changing the business type changes the tabs, words and examples. Your sales, products and customers are not touched."+(nb==="pharmacy"&&pg?" Pharmacies do not get a public page, so your page will be removed from Ecrici Market.":pg?" Your online page and your place in Ecrici Market will move to the new category.":"")+(gch?" You will need to choose your trade again.":"")+" Continue?";
           if(!confirm(lx(fr,en))){ $("#s-biz").value=s.biz; break; } } }
       s.name=$("#s-name").value.trim()||"Ma Boutique"; s.phone=$("#s-phone").value.trim(); s.address=($("#s-addr").value||"").trim();
-      s.country=$("#s-country").value; s.lang=$("#s-lang").value; s.footer=$("#s-footer").value.trim(); { const tx=$("#s-tax").value.trim().slice(0,40); if(tx) s.taxId=tx; else delete s.taxId; }
+      s.country=$("#s-country").value; s.lang=$("#s-lang").value; s.footer=$("#s-footer").value.trim(); if($("#s-brand")&&!$("#s-brand").checked) s.brandOff=true; else delete s.brandOff; { const tx=$("#s-tax").value.trim().slice(0,40); if(tx) s.taxId=tx; else delete s.taxId; }
       s.lateDays=Math.max(1,parseInt($("#s-late").value,10)||14);
       { const ob=s.biz; s.biz=$("#s-biz").value; try{ localStorage.setItem("ecrici-biz",s.biz); }catch(e){}
         if(ob&&ob!==s.biz){ try{ const c=s.cat; if(c){ if(bizGrp(ob)!==bizGrp(s.biz)&&(c.tr||(c.trs&&c.trs.length))){ delete c.trs; delete c.tr; delete c.trAsked; } if(s.biz==="pharmacy"&&(c.on||c.listed)){ c.on=false; c.listed=false; } } }catch(e){} } }
@@ -3568,12 +3575,13 @@ document.addEventListener("click",e=>{
     case "gal-del": { catGrab(); const c=S.shop.cat||{}, g=(c.gal||[]).slice(), i=+el.dataset.i, u=g.splice(i,1)[0]; if(u&&window.__catImgDel) window.__catImgDel(u); const gm=((ui.cd&&ui.cd.gm)||c.gm||[]).slice(); gm.splice(i,1); if(ui.cd) ui.cd.gm=gm; catPatch({gal:g,gm}); break; }
     case "img-rm": { const m=ui.modal; if(m){ m.rmImg=true; delete m.blob; m.prev=""; const im=$("#pr-prev"); if(im) im.style.display="none"; el.hidden=true; } break; }
     case "cat-qr": ui.modal={type:"catqr"}; renderModal(); break;
-    case "cat-qr-print": { const im=$("#qr-img"); if(im) printHtml(S.shop.name,`<div style="text-align:center;font-family:system-ui,sans-serif;padding:24px"><div style="font-size:26px;font-weight:800">${esc(S.shop.name)}</div><div style="font-size:18px;margin:8px 0 18px">${lx("Scannez pour voir nos prix et commander","Scan to see our prices and order")}</div><img src="${im.src}" style="width:320px;height:320px"><div style="font-size:13px;color:#667;margin-top:14px">${esc(catUrl())}</div></div>`); break; }
+    case "cat-qr-print": { const im=$("#qr-img"); if(im){ const sh=S.shop, c=sh.cat||{}, ac=accentOf(sh), ph=sh.phone?fmtPhone(sh.phone):"", tg=String(c.tag||"").slice(0,90), lg=sh.logoData&&String(sh.logoData).indexOf("data:image")===0?sh.logoData:"";
+      printHtml(sh.name,`<style>@page{size:A4;margin:0}body{margin:0!important}.pz{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;text-align:center;color:#16203f;min-height:100vh;display:flex;flex-direction:column}.pz .top{background:${ac};color:#fff;padding:34px 24px 26px}.pz .top img{width:92px;height:92px;border-radius:20px;object-fit:cover;background:#fff;margin-bottom:12px}.pz h1{margin:0;font-size:38px;line-height:1.1;overflow-wrap:anywhere}.pz .tg{margin-top:8px;font-size:18px;opacity:.92}.pz .mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px 24px 10px}.pz h2{margin:0 0 18px;font-size:27px}.pz .qr{width:330px;height:330px;border:10px solid ${ac};border-radius:22px;padding:10px;background:#fff}.pz .ph{margin-top:20px;font-size:23px;font-weight:700}.pz .ph small{display:block;font-size:14px;font-weight:500;color:#667;margin-bottom:2px}.pz .u{margin-top:10px;font-size:16px;color:#667;overflow-wrap:anywhere}.pz .bt{padding:12px 24px 20px;font-size:12px;color:#889}</style><div class="pz"><div class="top">${lg?`<img src="${lg}" alt="">`:""}<h1>${esc(sh.name)}</h1>${tg?`<div class="tg">${esc(tg)}</div>`:""}</div><div class="mid"><h2>${lx("Scannez pour voir nos prix et commander","Scan to see our prices and order")}</h2><img class="qr" src="${im.src}" alt="QR"><div class="u">${esc(catUrl().replace(/^https?:\/\//,""))}</div>${ph?`<div class="ph"><small>${lx("Écrivez-nous sur WhatsApp","Message us on WhatsApp")}</small>${esc(ph)}</div>`:""}</div>${sh.brandOff?"":`<div class="bt">${lx("Fait avec Ecrici · ecrici.com","Made with Ecrici · ecrici.com")}</div>`}</div>`); } break; }
     case "cat-copy": copyText(catUrl()); break;
     case "av-on": { catPatch({av:Date.now()}); toast(lx("Vous apparaissez comme disponible pendant 4 h.","You show as available for the next 4 hours.")); break; }
     case "av-off": { catPatch({av:0}); break; }
     case "rider-x": { try{ localStorage.setItem("ecrici-rider-x","1"); }catch(e){} render(); break; }
-    case "cat-wa": { const c=S.shop.cat; window.open("https://wa.me/?text="+encodeURIComponent((lx("Voici mes prix et mes articles : ","See my prices and items here: "))+catUrl()),"_blank","noopener"); break; }
+    case "cat-wa": { const c=S.shop.cat; window.open("https://wa.me/?text="+encodeURIComponent((lx("Voici mes prix et mes articles : ","See my prices and items here: "))+shareUrl()),"_blank","noopener"); break; }
     case "save-pay": { const out=[]; for(let i=0;i<3;i++){ const n=($("#pay-n-"+i)||{}).value||""; if(n.trim()) out.push({m:($("#pay-m-"+i)||{}).value||"Other",n:n.trim().slice(0,60),a:(($("#pay-a-"+i)||{}).value||"").trim().slice(0,60)}); }
       S.shop.pay=out; S.shop.payinfo=""; save(); render(); toast(t("saved_ok")); break; }
     case "go-pay": ui.modal=null; $("#layer").innerHTML=""; ui.view="set"; (ui.setOpen=ui.setOpen||{}).pay=true; render(); setTimeout(()=>{ const b=$("#pay-box"); if(b) b.scrollIntoView({block:"start"}); },50); break;
