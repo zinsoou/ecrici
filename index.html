@@ -3883,17 +3883,17 @@ const aiThin=c=>c.records_look_thin?`<div class="note aithin">${lx("⚠️ Peu d
 const aiWA=(c,msg)=>{ try{ return c.phone?`<a class="btn small" href="https://wa.me/${intlPhone(c.phone)}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">WhatsApp</a>`:""; }catch(e){ return ""; } };
 const AI_DAYS=[["Dimanche","Sunday"],["Lundi","Monday"],["Mardi","Tuesday"],["Mercredi","Wednesday"],["Jeudi","Thursday"],["Vendredi","Friday"],["Samedi","Saturday"]];
 const AI_FAQ=[
- ["price of the subscription, how much it costs, free trial, trial days","The price depends on your country and is shown on the Ecrici payment screen, in your own currency. New shops start with free days. The payment screen shows how many days you have left.","sub"],
- ["how to pay, payment methods, mobile money, card, renew, subscribe","You pay on the Ecrici payment screen with Mobile Money or a card, depending on your country. After you pay, your account is renewed.","sub"],
- ["account expired, suspended, reactivate, shop offline","If your subscription has ended, pay on the payment screen to reactivate. Your shop page comes back online after payment.","sub"],
- ["web address, link, name.ecrici.com, change my shop address, domain","Each shop has its own address like yourname.ecrici.com. You can customise it in Settings, My online page. After you change it, share the new address with your customers.","page"],
- ["ecrici market, appear in the market, get found, featured, boost, promote","The Ecrici Market lists shops that choose to appear. You can switch it on in Settings, My online page. You can also pay to be featured or boosted at the top.","market"],
- ["is my data safe, where is my data stored, lose my phone, backup","Your records are stored on your phone and, when you are signed in, saved online so you can recover them. Make a backup file regularly in Settings, Back up and restore.","backup"],
- ["works offline, no internet, no network","You can keep working when the internet is weak. Your records are kept on the phone and saved online again when the connection returns. Some actions (payments, publishing your page) need internet.",""],
- ["staff, employees, cashier, pin, several people use the app","You can add employees with their own PIN so each person's sales are recorded under their name. Go to Settings, Employees and PIN codes.","staff"],
- ["language, french, english, dark mode","You can change language and theme in Settings. Ecrici works in French and English.","lang"],
- ["second shop, extra shop, two businesses, branches","A second shop is available as a small monthly add-on. See the payment screen for the price in your currency.","sub"],
- ["install the app, add to home screen","Ecrici installs like an app. Open it in your browser and use the Install button when it appears, or the browser menu, Add to home screen.","install"],
+ ["price of the subscription, ecrici cost, price of ecrici, how much it costs, free trial, trial days, prix de l'abonnement, combien ça coûte, combien coute ecrici, essai gratuit, jours gratuits","The price depends on your country and is shown on the Ecrici payment screen, in your own currency. New shops start with free days. The payment screen shows how many days you have left.","sub","Le prix dépend de votre pays et s'affiche sur l'écran de paiement Ecrici, dans votre monnaie. Les nouvelles boutiques commencent avec des jours gratuits. L'écran de paiement montre combien de jours il vous reste."],
+ ["how to pay, payment methods, mobile money, card, renew, subscribe, comment payer, moyens de paiement, payer mon abonnement, renouveler, abonner","You pay on the Ecrici payment screen with Mobile Money or a card, depending on your country. After you pay, your account is renewed.","sub","Vous payez sur l'écran de paiement Ecrici avec Mobile Money ou une carte, selon votre pays. Après le paiement, votre compte est renouvelé."],
+ ["account expired, suspended, reactivate, shop offline, compte expire, compte suspendu, reactiver, boutique hors ligne","If your subscription has ended, pay on the payment screen to reactivate. Your shop page comes back online after payment.","sub","Si votre abonnement est terminé, payez sur l'écran de paiement pour le réactiver. Votre page boutique revient en ligne après le paiement."],
+ ["web address, link, name.ecrici.com, change my shop address, domain, adresse web, mon lien, changer l'adresse de ma boutique, nom de domaine","Each shop has its own address like yourname.ecrici.com. You can customise it in Settings, My online page. After you change it, share the new address with your customers.","page","Chaque boutique a sa propre adresse, par exemple votrenom.ecrici.com. Vous pouvez la personnaliser dans Réglages, Ma page en ligne. Après un changement, partagez la nouvelle adresse avec vos clients."],
+ ["ecrici market, appear in the market, get found, featured, boost, promote, marche ecrici, apparaitre dans le marche, etre trouve, mise en avant, booster, promouvoir","The Ecrici Market lists shops that choose to appear. You can switch it on in Settings, My online page. You can also pay to be featured or boosted at the top.","market","Le Marché Ecrici affiche les boutiques qui choisissent d'y apparaître. Vous pouvez l'activer dans Réglages, Ma page en ligne. Vous pouvez aussi payer pour être mis en avant ou boosté en haut de la liste."],
+ ["is my data safe, where is my data stored, lose my phone, backup, mes donnees sont-elles en securite, ou sont mes donnees, perdre mon telephone, sauvegarde","Your records are stored on your phone and, when you are signed in, saved online so you can recover them. Make a backup file regularly in Settings, Back up and restore.","backup","Vos données sont gardées sur votre téléphone et, quand vous êtes connecté, enregistrées en ligne pour pouvoir les récupérer. Faites régulièrement un fichier de sauvegarde dans Réglages, Sauvegarde et restauration."],
+ ["works offline, work offline, no internet, no network, fonctionne hors ligne, marche hors ligne, sans internet, pas de reseau","You can keep working when the internet is weak. Your records are kept on the phone and saved online again when the connection returns. Some actions (payments, publishing your page) need internet.","","Vous pouvez continuer à travailler quand internet est faible. Vos données restent sur le téléphone et sont réenregistrées en ligne au retour de la connexion. Certaines actions (paiements, publication de votre page) demandent internet."],
+ ["staff, employees, cashier, pin, several people use the app, employes, caissier, code pin, plusieurs personnes utilisent l'application","You can add employees with their own PIN so each person's sales are recorded under their name. Go to Settings, Employees and PIN codes.","staff","Vous pouvez ajouter des employés avec leur propre code PIN : chaque vente est enregistrée à leur nom. Allez dans Réglages, Employés et codes PIN."],
+ ["language, french, english, dark mode, changer la langue, passer en francais, passer en anglais, mode sombre","You can change language and theme in Settings. Ecrici works in French and English.","lang","Vous pouvez changer la langue et le thème dans Réglages. Ecrici fonctionne en français et en anglais."],
+ ["second shop, extra shop, two businesses, branches, deuxieme boutique, boutique supplementaire, deux commerces, succursales","A second shop is available as a small monthly add-on. See the payment screen for the price in your currency.","sub","Une deuxième boutique est disponible en option mensuelle à petit prix. Le prix dans votre monnaie est sur l'écran de paiement."],
+ ["install the app, add to home screen, installer l'application, ajouter a l'ecran d'accueil","Ecrici installs like an app. Open it in your browser and use the Install button when it appears, or the browser menu, Add to home screen.","install","Ecrici s'installe comme une application. Ouvrez-le dans votre navigateur et touchez le bouton Installer quand il apparaît, ou le menu du navigateur, Ajouter à l'écran d'accueil."],
 ];
 function aiTool2(name,i){
   i=i||{}; const fr=L()==="fr", fmt=n=>money(n);
@@ -4087,10 +4087,40 @@ function aiCtx(){ const A=ui.ai, h=A.hist, out=[]; let lastU=-1; h.forEach((m,k)
 function aiLocal(q){ const A=ui.ai; if(A.busy) return; let h=null; try{ h=aiFallback(q); }catch(e){}
   if(!h){ aiRun(q); return; }
   A.log.push({r:"u",t:q},{r:"a",h:aiX(h)}); A.hist.push({role:"user",content:q},{role:"assistant",content:[{type:"text",text:"(Answered with a card from the shop's records.)"}]}); aiDraw(true); }
+/* ----- free layer: clear, simple questions are answered on this phone (guides, FAQ, standard reports from the records). No AI call, no AI question used.
+   When it is not sure it returns "" and the AI takes over, so unusual wording is never answered wrongly just to save money. ----- */
+const AI_CUE=/^(how|what|whats|why|where|when|can|could|do|does|did|is|are|will|should|comment|combien|quel|quelle|quels|quelles|pourquoi|ou|quand|puis|peut|est|ca|c est|qu est|quoi)\b/;
+const AI_OPS=/\b(record\w*|enregistr\w*|sell|sold|vend\w*|add|ajout\w*|chang\w*|modif\w*|advice|advise|conseil\w*|why|pourquoi|improv\w*|ameliore\w*|logo|banner|banni\w*|remind\w*|relanc\w*|paid|paye\w*|spent|create|cree\w*|grow\w*|strateg\w*|help me|aide moi|set ?up|configur\w*|should|devrais\w*|recommend\w*|predict\w*|forecast|prevoi\w*|compar\w*|versus|vs|delete|supprim\w*|remove|retir\w*|what to do|que faire|tips?|astuces?|ideas?|idees?|best way|meilleure facon|get paid|recouvr\w*|so that|pour que|because|parce que)\b/;
+const AI_REP=["vente","sales","sold","vendu","depense","expense","benefice","profit","meilleur","best","doit","doivent","owe","stock","retard","overdue","dette","debt","solde","balance"];
+function aiFaqFree(q,raw){
+  const cue=AI_CUE.test(q)||/\?/.test(raw);
+  const fr=L()==="fr", words=q.split(" "); let best=-1,bs=0,tie=false;
+  AI_FAQ.forEach((f,k)=>{ let top=0; String(f[0]).split(",").forEach(ph=>{ const sig=aiN(ph).split(" ").filter(w=>w.length>=4); if(!sig.length||(sig.length<2&&!cue)) return;
+      let m=0; const ok=sig.every(w=>{ const hit=words.some(x=>x===w||(w.length>=6&&x.length>=5&&(x.indexOf(w.slice(0,5))===0))); if(hit) m+=w.length; return hit; }); if(ok&&m>top) top=m; });
+    if(top>bs){ bs=top; best=k; tie=false; } else if(top>0&&top===bs) tie=true; });
+  if(best<0||bs<6||tie) return "";
+  const f=AI_FAQ[best], e=f[2]?AI_H.find(x=>x.id===f[2]):null;
+  return `<div class="card" style="margin:6px 0;display:flex;flex-direction:column;align-items:flex-start;gap:8px"><div style="line-height:1.45">${esc(fr&&f[3]?f[3]:f[1])}</div>${e?`<button class="btn" type="button" data-act="ai-go" data-g="${e.id}">${esc(e.b[fr?0:1])}</button>`:""}</div>`;
+}
+function aiFree(raw){
+  const A=ui.ai; if(A.q) return ""; const q=aiN(raw), words=q.split(" ").filter(Boolean); if(!q||words.length>10) return "";
+  const hasNum=/\d{3,}/.test(q), cue=AI_CUE.test(q)||/\?/.test(raw)||/^(montre|montrez|show|explique|aide|help|guide|tuto)/.test(q);
+  /* 1) "how do I…" guides */
+  if(cue&&!hasNum&&words.length<=8&&aiHowMark(q)){ const hw=aiHow(q); if(hw.best.length&&hw.bs>=6) return aiHowOut(hw.best); }
+  /* 2) questions about Ecrici itself (price, payment, address, data, staff…) */
+  const fq=aiFaqFree(q,raw); if(fq) return fq;
+  /* 3) standard reports from the shop's records, only when the question is plainly one of them */
+  if(hasNum||AI_OPS.test(q)||words.length>8) return "";
+  if(!aiHas(q,AI_REP)) return "";
+  let h=null; try{ h=aiAnswer(raw); }catch(e){ h=null; } return h||"";
+}
 async function aiRun(raw){
   const A=ui.ai; if(A.busy) return; raw=aiFix(String(raw||"").trim()).slice(0,400); if(!raw) return;
   { const q=aiN(raw), hw=aiHow(q); if(hw.best.length===1&&hw.best[0].id.indexOf("n-")===0&&hw.bs>=8&&q.split(" ").length<=6){ A.log.push({r:"u",t:raw},{r:"a",h:aiHowOut(hw.best)}); aiDraw(true); return; } }
-  A.busy=true; A.retry=null; A.log.push({r:"u",t:raw}); A.hist.push({role:"user",content:raw}); aiDraw(true); let thin=false, fail=null, text="";
+  { let fh=""; try{ fh=aiFree(raw); }catch(e){ logErr(e&&e.message,"ai-free"); fh=""; } if(fh){ A.free=(A.free||0)+1;
+    A.log.push({r:"u",t:raw},{r:"a",free:1,h:aiX(fh)+`<p class="note aifree" style="margin:6px 0 0;font-size:11px;opacity:.7">${lx("Réponse gratuite · aucune question IA utilisée","Free answer · no AI question used")}</p>`});
+    A.hist.push({role:"user",content:raw},{role:"assistant",content:[{type:"text",text:"(Answered with a card from the shop's records or the Ecrici guides.)"}]}); aiDraw(true); return; } }
+  A.busy=true; A.retry=null; A.q=false; A.log.push({r:"u",t:raw}); A.hist.push({role:"user",content:raw}); aiDraw(true); let thin=false, fail=null, text="";
   try{
     for(let round=0;round<5;round++){
       const r=await window.__aiCall({messages:aiCtx(),lang:L(),biz:biz()});
@@ -4112,7 +4142,7 @@ async function aiRun(raw){
     let h; try{ h=aiFallback(raw); }catch(e){ h=null; }
     const prev=A.log.slice().reverse().find(m=>m.r==="a"), same=prev&&prev.why===fail; A.log.push({r:"a",tag:1,why:fail,h:(same?"":`<p class="note" style="margin:0">${esc(why)}</p>`)+(h?`<p class="note" style="margin:6px 0 0"><i>${lx("Réponse sans IA, à partir de vos données :","Answer without AI, from your records:")}</i></p>`+aiX(h):`<p class="note" style="margin:0">${lx("Essayez une question simple : ventes d'aujourd'hui, qui me doit, stock bas…","Try a simple question: today's sales, who owes me, low stock…")}</p>`)});
     if(fail==="net") A.retry=raw;
-  }else{ A.retry=null; const nn=/^\s*<none>\s*\.?\s*$/i.test(text), shown=A.log.slice(-6).some(m=>m.r!=="u")&&A.log[A.log.length-1].r!=="u"; if(!(nn&&shown)) A.log.push({r:"a",h:(text&&!nn)?aiTxt(text):`<p class="note" style="margin:0">${lx("Voilà.","Here you go.")}</p>`}); }
+  }else{ A.retry=null; A.q=/\?\s*$/.test(text); const nn=/^\s*<none>\s*\.?\s*$/i.test(text), shown=A.log.slice(-6).some(m=>m.r!=="u")&&A.log[A.log.length-1].r!=="u"; if(!(nn&&shown)) A.log.push({r:"a",h:(text&&!nn)?aiTxt(text):`<p class="note" style="margin:0">${lx("Voilà.","Here you go.")}</p>`}); }
   if(A.log.length>60) A.log=A.log.slice(-60);
   A.busy=false; aiDraw(true); const i=$("#ai-in"); if(i&&!/Android|iPhone|iPad/i.test(navigator.userAgent)) i.focus();
 }
@@ -4134,7 +4164,7 @@ function aiDraw(stick){
   const el=document.getElementById("ai-log"); if(!el) return; const A=ui.ai, near=el.scrollHeight-el.scrollTop-el.clientHeight<80, st=el.scrollTop;
   el.innerHTML=(A.log.length?"":aiWelcome())+A.log.map(m=>m.r==="u"?`<div class="aim u">${esc(m.t)}</div>`:m.r==="op"?`<div class="aim a">${aiOpHtml(A.ops[m.id])}</div>`:`<div class="aim a">${m.h}</div>`).join("")+(A.busy?`<div class="aim a ail" role="status" aria-live="polite"><span class="aidots"><i></i><i></i><i></i></span> ${lx("Je consulte vos données…","Checking your records…")}</div>`:"")+(A.retry&&!A.busy?`<div style="margin:6px 0"><button class="aichip" type="button" data-act="ai-chip" data-q="${esc(A.retry)}">↻ ${lx("Réessayer","Try again")}</button></div>`:"");
   if(stick||near) el.scrollTop=el.scrollHeight; else el.scrollTop=st;
-  aiMemSave(); const s=document.getElementById("ai-send"); if(s) s.disabled=!!A.busy; const sub=document.getElementById("ai-sub"); if(sub) sub.textContent=A.left!=null?(A.left>0?A.left+" "+lx("questions IA restantes aujourd'hui","AI questions left today"):lx("Limite du jour · sans IA","Daily limit · no AI")):lx("En ligne · données privées","Online · private");
+  aiMemSave(); const s=document.getElementById("ai-send"); if(s) s.disabled=!!A.busy; const sub=document.getElementById("ai-sub"); if(sub) sub.textContent=A.left!=null?(A.left>0?A.left+" "+lx("questions IA restantes","AI questions left"):lx("Limite du jour · sans IA","Daily limit · no AI")):lx("En ligne · données privées","Online · private");
 }
 function aiVV(){ const el=document.getElementById("aichat"); if(!el) return; const v=window.visualViewport; if(!v) return; el.style.setProperty("--aih",Math.round(v.height)+"px"); el.style.setProperty("--ait",Math.round(v.offsetTop)+"px"); const l=document.getElementById("ai-log"); if(l&&document.activeElement&&document.activeElement.id==="ai-in") l.scrollTop=l.scrollHeight; }
 /* conversation memory: kept on this phone (like the ledger) for 7 days so the assistant remembers the last chat */
@@ -4144,7 +4174,7 @@ function aiMemSave(){ try{ const A=ui.ai; if(!A||A.busy) return; let h=A.hist.sl
   localStorage.setItem(aiMemKey(),JSON.stringify({t:Date.now(),log:A.log.slice(-30),hist:h,ops,left:A.left})); }catch(e){} }
 function aiMemLoad(){ try{ const A=ui.ai; if(A.log.length) return; const j=JSON.parse(localStorage.getItem(aiMemKey())||"null"); if(!j||Date.now()-j.t>7*864e5) return;
   A.log=j.log||[]; A.hist=j.hist||[]; A.ops=j.ops||{}; A.left=j.left; Object.values(A.ops).forEach(o=>{ if(o.state==="pending"||o.state==="working") o.state="cancel"; }); }catch(e){} }
-function aiNew(){ const A=ui.ai; if(!A||A.busy) return; A.log=[]; A.hist=[]; A.ops={}; A.retry=null; try{ localStorage.removeItem(aiMemKey()); }catch(e){} aiDraw(true); }
+function aiNew(){ const A=ui.ai; if(!A||A.busy) return; A.q=false; A.log=[]; A.hist=[]; A.ops={}; A.retry=null; try{ localStorage.removeItem(aiMemKey()); }catch(e){} aiDraw(true); }
 function aiOpen(){
   if(!aiOn()||document.getElementById("aichat")) return; try{ localStorage.setItem("ecrici-ai-seen","1"); }catch(e){}
   const A=ui.ai||(ui.ai={}); A.log=A.log||[]; A.hist=A.hist||[]; A.ops=A.ops||{}; aiMemLoad();

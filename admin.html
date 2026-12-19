@@ -61,7 +61,7 @@ const lsGet=k=>{try{return localStorage.getItem(k);}catch(e){return null;}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,v);}catch(e){}};
 const lsDel=k=>{try{localStorage.removeItem(k);}catch(e){}};
 let sess=null; try{ sess=JSON.parse(lsGet(SK)); }catch(e){}
-let pgq={}, pgqOk=false, actv={}, actOk=false, ann=[], annNoSql=false, annF={fr:"",en:"",link:"",until:""}, shops=[], fpays=[], fpOk=false, fpAll=false, fpUnf=false, claims=[], branches=[], reps=[], pages=[], rvs=[], rvrep={}, promos={}, pmOpen="", pmItems=[], pmSel=[], pmNoSql=false, q="", pq="", filter="all", rf="reported", tab=lsGet("ecrici-admin-tab")||"today", err="", msg="", msgLink="", lastEmail="";
+let aiUse=null, pgq={}, pgqOk=false, actv={}, actOk=false, ann=[], annNoSql=false, annF={fr:"",en:"",link:"",until:""}, shops=[], fpays=[], fpOk=false, fpAll=false, fpUnf=false, claims=[], branches=[], reps=[], pages=[], rvs=[], rvrep={}, promos={}, pmOpen="", pmItems=[], pmSel=[], pmNoSql=false, q="", pq="", filter="all", rf="reported", tab=lsGet("ecrici-admin-tab")||"today", err="", msg="", msgLink="", lastEmail="";
 
 async function http(path,o){
   o=o||{};
@@ -497,6 +497,7 @@ async function annAct(a){
     if(!r.ok){ err="Could not publish ("+r.status+"). Check the SQL step was run."; draw(); return; }
     annF={fr:"",en:"",link:"",until:""};
   }
+  try{ const rau=await api("/rest/v1/rpc/admin_ai_usage",{method:"POST",body:{p_days:30}}); aiUse=(rau.ok&&rau.json&&rau.json.total)?rau.json:null; }catch(e){ aiUse=null; }
   const ra=await api("/rest/v1/announcements?select=*&order=created_at.desc&limit=5"); annNoSql=!ra.ok; ann=(ra.ok&&Array.isArray(ra.json))?ra.json:[];
   msg=a==="stop"?"Notice stopped.":"Published. Shops will see it when they next open Ecrici."; draw();
 }
@@ -527,7 +528,13 @@ function vStats(){
   const rows=Object.values(g).map(r=>({name:r.name,n:r.list.length,paid:r.list.filter(s=>s.ref_status==="due"||s.ref_status==="paid").length,owe:r.list.filter(s=>s.ref_status==="due").map(s=>fmtAmt(rew(s.country),s.country)).join(" + ")})).sort((a,b)=>b.paid-a.paid||b.n-a.n);
   const c={}; shops.forEach(s=>{ const k=bizOf(s); c[k]=(c[k]||0)+1; }); const bz=Object.entries(c).sort((a,b)=>b[1]-a[1]), mx=Math.max(1,...bz.map(x=>x[1]));
   const cc={}; shops.forEach(s=>{ cc[s.country||"?"]=(cc[s.country||"?"]||0)+1; });
-  return `<div class="card"><div class="name">Businesses by type</div>${bz.map(([k,n])=>`<div><div class="sec"><span class="muted">${esc(k)}</span><b>${n}</b></div><div class="bar2"><i style="width:${Math.round(n/mx*100)}%"></i></div></div>`).join("")||`<div class="muted">No shops yet.</div>`}</div>
+  const usd=n=>"$"+(Number(n)||0).toFixed(Number(n)>=1?2:3);
+  const ai=aiUse?`<div class="card"><div class="name">AI assistant · last 30 days</div><div class="muted">${aiUse.total.questions||0} question${aiUse.total.questions===1?"":"s"} · ${aiUse.total.calls||0} AI call${aiUse.total.calls===1?"":"s"} · estimated cost <b>${usd(aiUse.total.cost)}</b>${aiUse.total.errors?` · ${aiUse.total.errors} failed`:""}</div>
+    ${aiUse.total.questions?`<div class="muted">About ${usd(aiUse.total.cost/aiUse.total.questions)} per question. Estimate from token counts; your Anthropic Console has the exact bill.</div>`:""}
+    ${(aiUse.by_shop||[]).slice(0,8).map(x=>`<div class="sec"><span class="muted">${esc(x.name||"(no name)")} · ${x.questions} q</span><b>${usd(x.cost)}</b></div>`).join("")}
+    ${(aiUse.by_model||[]).map(x=>`<div class="muted">${esc(x.model||"?")}: ${x.calls} calls · ${usd(x.cost)}</div>`).join("")}</div>`
+    :`<div class="card"><div class="name">AI assistant</div><div class="muted">No usage yet, or run upgrade-v304-ai-cost.sql in Supabase to see cost here.</div></div>`;
+  return ai+`<div class="card"><div class="name">Businesses by type</div>${bz.map(([k,n])=>`<div><div class="sec"><span class="muted">${esc(k)}</span><b>${n}</b></div><div class="bar2"><i style="width:${Math.round(n/mx*100)}%"></i></div></div>`).join("")||`<div class="muted">No shops yet.</div>`}</div>
     <div class="card"><div class="name">Countries</div><div class="muted">${Object.entries(cc).sort((a,b)=>b[1]-a[1]).map(([k,n])=>esc(k)+": <b>"+n+"</b>").join(" · ")||"–"}</div></div>
     <div class="card"><div class="name">Referrals</div>${rows.length?rows.map(r=>`<div class="muted"><b>${esc(r.name)}</b>: ${r.n} signed up, ${r.paid} paid${r.owe?` · to pay ${esc(r.owe)}`:""}</div>`).join(""):`<div class="muted">No referrals yet.</div>`}</div>`;
 }
