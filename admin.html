@@ -519,7 +519,6 @@ async function annAct(a){
     if(!r.ok){ err="Could not publish ("+r.status+"). Check the SQL step was run."; draw(); return; }
     annF={fr:"",en:"",link:"",until:""};
   }
-  try{ const rau=await api("/rest/v1/rpc/admin_ai_usage",{method:"POST",body:{p_days:30}}); aiUse=(rau.ok&&rau.json&&rau.json.total)?rau.json:null; }catch(e){ aiUse=null; }
   const ra=await api("/rest/v1/announcements?select=*&order=created_at.desc&limit=5"); annNoSql=!ra.ok; ann=(ra.ok&&Array.isArray(ra.json))?ra.json:[];
   msg=a==="stop"?"Notice stopped.":"Published. Shops will see it when they next open Ecrici."; draw();
 }
@@ -588,6 +587,7 @@ async function load(){
   const rpm=await api("/rest/v1/catalog_promos?select=*&limit=1000"); promos={}; pmNoSql=!rpm.ok; if(rpm.ok&&Array.isArray(rpm.json)) rpm.json.forEach(x=>{ promos[x.slug]=x; });
   const rv=await api("/rest/v1/catalog_reviews?select=id,slug,rating,name,body,done_at,hidden&done_at=not.is.null&order=done_at.desc&limit=300"); rvs=(rv.ok&&Array.isArray(rv.json))?rv.json:[];
   const rq=await api("/rest/v1/catalog_review_reports?select=review_id&limit=2000"); rvrep={}; if(rq.ok&&Array.isArray(rq.json)) rq.json.forEach(x=>{ rvrep[x.review_id]=(rvrep[x.review_id]||0)+1; });
+  try{ const rau=await api("/rest/v1/rpc/admin_ai_usage",{method:"POST",body:{p_days:30}}); aiUse=(rau.ok&&rau.json&&rau.json.total)?rau.json:null; }catch(e){ aiUse=null; }
   const ra=await api("/rest/v1/announcements?select=*&order=created_at.desc&limit=5"); annNoSql=!ra.ok; ann=(ra.ok&&Array.isArray(ra.json))?ra.json:[];
   draw();
 }

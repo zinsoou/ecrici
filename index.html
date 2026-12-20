@@ -3815,26 +3815,26 @@ function aiAnswer(raw){
     return aiCard(aiRow(esc(pr.name),`${pr.qty}`,st)); }
   /* overdue debts */
   if(wLate&&(wDebt||!wSales)){ const L=S.customers.filter(c=>!c.example&&balanceOf(c.id)>0.001&&overdueInfo(c.id)).map(c=>({c,b:balanceOf(c.id)})).sort((a,b)=>b.b-a.b);
-    if(!L.length) return `<p class="note">${lx("Aucun client n'est en retard de paiement.","No customer is overdue.")}</p>`;
+    if(!L.length) return `<p class="note" style="margin:0">${lx("Aucun client n'est en retard de paiement.","No customer is overdue.")}</p>`;
     return `<p class="note" style="margin:0">${lx(L.length+" client(s) en retard, total : ","Overdue: "+L.length+" customer(s), total: ")}<b>${money(L.reduce((s,x)=>s+(overdueInfo(x.c.id).owe||x.b),0))}</b></p>`+aiDebtRows(L,8); }
   /* who owes me / total */
   if(wDebt&&!wExp&&!wBest&&!wProfit&&!(wSales&&!aiHas(q,["doit","doivent","dette","owe","debt","impay"]))){ const L=S.customers.filter(c=>!c.example&&balanceOf(c.id)>0.001).map(c=>({c,b:balanceOf(c.id)})).sort((a,b)=>b.b-a.b);
-    if(!L.length) return `<p class="note">${lx("Personne ne vous doit d'argent pour l'instant.","Nobody owes you money right now.")}</p>`;
+    if(!L.length) return `<p class="note" style="margin:0">${lx("Personne ne vous doit d'argent pour l'instant.","Nobody owes you money right now.")}</p>`;
     return `<p class="note" style="margin:0">${lx("Total dû par vos clients : ","Total owed by your customers: ")}<b style="color:var(--owed)">${money(L.reduce((s,x)=>s+x.b,0))}</b> · ${L.length} ${lx("client(s)","customer(s)")}</p>`+aiDebtRows(L,8); }
   /* stock */
-  if(wStock&&!wSales&&!wExp){ if(ns) return `<p class="note">${lx("Ce type d'activité n'a pas de stock à suivre.","This type of business has no stock to track.")}</p>`;
+  if(wStock&&!wSales&&!wExp){ if(ns) return `<p class="note" style="margin:0">${lx("Ce type d'activité n'a pas de stock à suivre.","This type of business has no stock to track.")}</p>`;
     const out=S.products.filter(p=>!p.svc&&p.qty<=0).sort((a,b)=>String(a.name).localeCompare(b.name)), low=S.products.filter(p=>!p.svc&&p.qty>0&&p.low>0&&p.qty<=p.low).sort((a,b)=>a.qty-b.qty);
-    if(!out.length&&!low.length) return `<p class="note">${lx("Aucun produit n'est bas ni épuisé. 👍","No product is low or out of stock. 👍")}</p>`;
+    if(!out.length&&!low.length) return `<p class="note" style="margin:0">${lx("Aucun produit n'est bas ni épuisé. 👍","No product is low or out of stock. 👍")}</p>`;
     return (out.length?`<p class="note" style="margin:0"><b>${lx("Épuisés","Out of stock")} (${out.length})</b></p>`+aiCard(out.slice(0,8).map(p=>aiRow(esc(p.name),"0")).join("")):"")+(low.length?`<p class="note" style="margin:6px 0 0"><b>${lx("Stock bas","Running low")} (${low.length})</b></p>`+aiCard(low.slice(0,8).map(p=>aiRow(esc(p.name),String(p.qty),lx("alerte à ","alert at ")+p.low)).join("")):""); }
   /* periods */
   const P=per||(wBest||wExp||wProfit?["month",0]:["day",0]), [a,b]=startOf(P[0],P[1]), st=stats(a,b), lab=rangeLabel(P[0],a,b);
   if(wBest){ const arr=Object.values(st.prod).sort((x,y)=>y.rev-x.rev).slice(0,5);
-    if(!arr.length) return `<p class="note">${lx("Aucune vente enregistrée sur cette période : ","No sale recorded in this period: ")}${esc(lab)}.</p>`;
+    if(!arr.length) return `<p class="note" style="margin:0">${lx("Aucune vente enregistrée sur cette période : ","No sale recorded in this period: ")}${esc(lab)}.</p>`;
     return `<p class="note" style="margin:0">${lx("Meilleures ventes · ","Best sellers · ")}${esc(lab)}</p>`+aiCard(arr.map((p,k)=>aiRow((k+1)+". "+esc(p.name),money(p.rev),lx("quantité vendue : ","sold: ")+p.q)).join("")); }
-  if(wExp&&!wSales&&!wProfit){ if(!st.expList.length) return `<p class="note">${lx("Aucune dépense enregistrée · ","No expense recorded · ")}${esc(lab)}.</p>`;
+  if(wExp&&!wSales&&!wProfit){ if(!st.expList.length) return `<p class="note" style="margin:0">${lx("Aucune dépense enregistrée · ","No expense recorded · ")}${esc(lab)}.</p>`;
     return `<p class="note" style="margin:0">${lx("Dépenses · ","Expenses · ")}${esc(lab)}: <b>${money(st.expenses)}</b></p>`+aiCard(st.expList.slice(0,6).map(e=>aiRow(esc(e.label||"—"),money(e.amount),esc(fmtDay(String(e.date).slice(0,10))))).join(""))+(st.expList.length>6?`<div class="note">${lx("+ "+(st.expList.length-6)+" autres","+ "+(st.expList.length-6)+" more")}</div>`:""); }
-  if(wProfit){ if(ns) return `<p class="note">${lx("Le bénéfice n'est pas affiché pour ce type d'activité.","Profit is not shown for this type of business.")}</p>`;
-    if(!(st.profitBase>0)) return `<p class="note">${lx("Je ne peux pas calculer le bénéfice : aucun prix d'achat n'est enregistré pour les ventes de cette période (","I can't work out profit: no cost price is recorded for this period's sales (")}${esc(lab)}).</p>`;
+  if(wProfit){ if(ns) return `<p class="note" style="margin:0">${lx("Le bénéfice n'est pas affiché pour ce type d'activité.","Profit is not shown for this type of business.")}</p>`;
+    if(!(st.profitBase>0)) return `<p class="note" style="margin:0">${lx("Je ne peux pas calculer le bénéfice : aucun prix d'achat n'est enregistré pour les ventes de cette période (","I can't work out profit: no cost price is recorded for this period's sales (")}${esc(lab)}).</p>`;
     const cov=Math.round(st.profitBase/Math.max(1,st.sales)*100);
     return `<p class="note" style="margin:0">${lx("Bénéfice · ","Profit · ")}${esc(lab)}</p>`+aiCard(aiRow(lx("Ventes","Sales"),money(st.sales))+aiRow(lx("Bénéfice brut","Gross profit"),money(st.profit),lx("sur "+cov+"% des ventes (celles avec un prix d'achat)","on "+cov+"% of sales (those with a cost price)"))+aiRow(lx("Dépenses","Expenses"),money(st.expenses))+aiRow(lx("Bénéfice après dépenses","After expenses"),money(st.profit-st.expenses)))+(cov<100?`<div class="note">${lx("Chiffre partiel : ajoutez les prix d'achat pour un bénéfice complet.","Partial figure: add cost prices for a complete profit.")}</div>`:""); }
   if(wSales||per){ return `<p class="note" style="margin:0">${lx("Ventes · ","Sales · ")}${esc(lab)}</p>`+aiCard(aiRow(lx("Total des ventes","Total sales"),money(st.sales),st.count+" "+lx("vente(s)","sale(s)"))+aiRow(lx("Encaissé","Cash received"),money(st.collected),lx("dont paiements de dettes : ","incl. debt payments: ")+money(st.debtPaid))+aiRow(lx("Vendu à crédit","Sold on credit"),money(st.credit)))+(st.count===0?`<div class="note">${lx("Aucune vente enregistrée sur cette période.","No sale recorded in this period.")}</div>`:""); }
@@ -3869,7 +3869,7 @@ function aiTool(name,i){
   if(name==="debtors"){ let L=S.customers.filter(c=>!c.example&&balanceOf(c.id)>0.001).map(c=>({c,b:balanceOf(c.id),od:overdueInfo(c.id)})); if(i.overdue_only) L=L.filter(x=>x.od); L.sort((a,b)=>b.b-a.b);
     const lim=Math.max(1,Math.min(15,+i.limit||5)), tot=L.reduce((s,x)=>s+x.b,0);
     return {res:{count:L.length,total_owed:tot,list:L.slice(0,lim).map(x=>({name:x.c.name,owes:x.b,overdue_days:x.od?x.od.days:0})),more:Math.max(0,L.length-lim)},
-      h:L.length?`<p class="note" style="margin:0">${i.overdue_only?lx("En retard : ","Overdue: "):lx("Total dû : ","Total owed: ")}<b style="color:var(--owed)">${money(tot)}</b> · ${L.length} ${lx("client(s)","customer(s)")}</p>`+aiDebtRows(L,lim):`<p class="note">${i.overdue_only?lx("Aucun client n'est en retard.","No customer is overdue."):lx("Personne ne vous doit d'argent pour l'instant.","Nobody owes you money right now.")}</p>`}; }
+      h:L.length?`<p class="note" style="margin:0">${i.overdue_only?lx("En retard : ","Overdue: "):lx("Total dû : ","Total owed: ")}<b style="color:var(--owed)">${money(tot)}</b> · ${L.length} ${lx("client(s)","customer(s)")}</p>`+aiDebtRows(L,lim):`<p class="note" style="margin:0">${i.overdue_only?lx("Aucun client n'est en retard.","No customer is overdue."):lx("Personne ne vous doit d'argent pour l'instant.","Nobody owes you money right now.")}</p>`}; }
   if(name==="customer_info"||name==="prepare_reminder"){ const m=aiCusts(i.name);
     if(!m.length){ const nr=aiNear(i.name,S.customers.filter(c=>!c.example),c=>c.name); return {res:{error:"no customer found with that name",did_you_mean:nr.map(c=>c.name)},h:""}; }
     if(m.length>1) return {res:{ambiguous:m.slice(0,6).map(c=>c.name)},h:""};
@@ -4147,7 +4147,7 @@ async function aiRun(raw){
   const A=ui.ai; if(A.busy) return; raw=aiFix(String(raw||"").trim()).slice(0,400); if(!raw) return;
   { const q=aiN(raw), hw=aiHow(q); if(hw.best.length===1&&hw.best[0].id.indexOf("n-")===0&&hw.bs>=8&&q.split(" ").length<=6){ A.log.push({r:"u",t:raw},{r:"a",h:aiHowOut(hw.best)}); aiDraw(true); return; } }
   { let fh=""; try{ fh=aiFree(raw); }catch(e){ logErr(e&&e.message,"ai-free"); fh=""; } if(fh){ A.free=(A.free||0)+1;
-    A.log.push({r:"u",t:raw},{r:"a",free:1,h:aiX(fh)+`<p class="note aifree" style="margin:6px 0 0;font-size:11px;opacity:.7">${lx("Réponse gratuite · aucune question IA utilisée","Free answer · no AI question used")}</p>`});
+    A.log.push({r:"u",t:raw},{r:"a",free:1,h:aiX(fh)});
     A.hist.push({role:"user",content:raw},{role:"assistant",content:[{type:"text",text:"(Answered with a card from the shop's records or the Ecrici guides.)"}]}); aiDraw(true); return; } }
   A.busy=true; A.retry=null; A.q=false; A.log.push({r:"u",t:raw}); A.hist.push({role:"user",content:raw}); aiDraw(true); let thin=false, fail=null, text="";
   try{
