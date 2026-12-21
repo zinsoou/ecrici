@@ -4228,7 +4228,7 @@ async function aiRun(raw){
     for(let round=0;round<5;round++){
       const r=await window.__aiCall({messages:aiCtx(),lang:L(),biz:biz()});
       if(!r||r.status===0||r.status===-1){ fail="net"; break; }
-      if(r.status!==200||!r.json||!Array.isArray(r.json.content)){ const e=r.json&&r.json.error; fail=e==="limit"?"limit":e==="off"?"off":"down"; break; }
+      if(r.status!==200||!r.json||!Array.isArray(r.json.content)){ const e=r.json&&r.json.error; fail=e==="limit"?"limit":e==="unpaid"?"unpaid":e==="off"?"off":"down"; break; }
       if(typeof r.json.left==="number") A.left=r.json.left;
       const c=r.json.content; A.hist.push({role:"assistant",content:c});
       const uses=c.filter(b=>b.type==="tool_use"); text=c.filter(b=>b.type==="text").map(b=>b.text).join("\n").trim();
@@ -4241,7 +4241,7 @@ async function aiRun(raw){
   }catch(e){ logErr(e&&e.message,"ai-run"); fail="down"; }
   if(fail){ /* the AI is not reachable (or limit reached): never leave the question hanging, answer from the rules, say so */
     A.hist.pop(); while(A.hist.length&&!(A.hist[A.hist.length-1].role==="user"&&typeof A.hist[A.hist.length-1].content==="string")&&A.hist.length>0) A.hist.pop(); if(A.hist.length) A.hist.pop();
-    const why={net:lx("Pas de connexion pour l'assistant IA.","The AI assistant can't connect right now."),limit:lx("Vous avez atteint la limite de l'assistant IA pour aujourd'hui. Elle revient demain, à minuit.","You've reached today's AI assistant limit. It comes back tomorrow, at midnight."),off:lx("L'assistant IA n'est pas activé pour cette boutique.","The AI assistant isn't turned on for this shop."),down:lx("L'assistant IA est indisponible pour le moment.","The AI assistant is unavailable right now.")}[fail];
+    const why={net:lx("Pas de connexion pour l'assistant IA.","The AI assistant can't connect right now."),limit:lx("Vous avez atteint la limite de l'assistant IA pour aujourd'hui. Elle revient demain, à minuit.","You've reached today's AI assistant limit. It comes back tomorrow, at midnight."),unpaid:lx("Vos questions IA gratuites sont épuisées pour aujourd'hui. Elles reviennent demain à minuit, et après votre abonnement vous en avez davantage. Les réponses simples sur Ecrici restent gratuites.","Your free AI questions are used up for today. They come back at midnight, and you get more once you subscribe. Simple Ecrici answers stay free."),off:lx("L'assistant IA n'est pas activé pour cette boutique.","The AI assistant isn't turned on for this shop."),down:lx("L'assistant IA est indisponible pour le moment.","The AI assistant is unavailable right now.")}[fail];
     let h; try{ h=aiFallback(raw); }catch(e){ h=null; }
     const prev=A.log.slice().reverse().find(m=>m.r==="a"), same=prev&&prev.why===fail; A.log.push({r:"a",tag:1,why:fail,h:(same?"":`<p class="note" style="margin:0">${esc(why)}</p>`)+(h?`<p class="note" style="margin:6px 0 0"><i>${lx("Réponse sans IA, à partir de vos données :","Answer without AI, from your records:")}</i></p>`+aiX(h):`<p class="note" style="margin:0">${lx("Essayez une question simple : ventes d'aujourd'hui, qui me doit, stock bas…","Try a simple question: today's sales, who owes me, low stock…")}</p>`)});
     if(fail==="net") A.retry=raw;
