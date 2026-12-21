@@ -113,9 +113,10 @@ function welcomeLink(s){
   const ph=s.biz==="pharmacy", live=pgReal(s), pr=fmtAmt(P(s.country).base,s.country);
   let t;
   if(s.pay_first&&!ph){
+    const pg0=pages.find(p=>p.shop_id===s.id), lk0=pg0&&pg0.slug?subLink(pg0.slug):"";
     t=fr?
-      "Bonjour "+nm+" 👋\n\nBienvenue sur Ecrici ! Votre compte est prêt. ✅\n\n🛠️ *Préparez tout gratuitement"+(dt?" jusqu'au "+dt:"")+" :*\n1️⃣ Ouvrez ecrici.com et connectez-vous\n2️⃣ Touchez la carte « "+lnT(s,1)+" » : ajoutez vos produits, votre logo, et choisissez votre lien (par exemple votre-nom.ecrici.com)\n3️⃣ Installez l'application et activez les notifications\n\n🚀 *Quand tout est prêt :* payez "+pr+" par mois par Mobile Money, directement dans l'appli. Votre boutique passe en ligne tout de suite et vous envoyez le lien à vos clients.\n\n🧾 Leur commande devient votre reçu, sans rien écrire.\n\nUn doute ? Répondez ici, on vous aide.\n— L'équipe Ecrici"
-     :"Hello "+nm+" 👋\n\nWelcome to Ecrici! Your account is ready. ✅\n\n🛠️ *Set everything up for free"+(dt?" until "+dt:"")+":*\n1️⃣ Open ecrici.com and log in\n2️⃣ Tap the “"+lnT(s,0)+"” card: add your products, your logo, and choose your link (for example your-name.ecrici.com)\n3️⃣ Install the app and turn on notifications\n\n🚀 *When it is all ready:* pay "+pr+" a month with Mobile Money, right inside the app. Your shop goes online straight away and you send the link to your customers.\n\n🧾 Their order becomes your receipt, no writing.\n\nNot sure? Reply here, we'll help.\n— The Ecrici team";
+      "Bonjour "+nm+" 👋\n\nVotre compte Ecrici est prêt ✅\n\n🔗 "+(lk0?"Votre lien est réservé : "+lk0:"Votre lien sera du type votre-nom.ecrici.com")+"\n\n👉 *Une seule chose à faire maintenant :* ouvrez ecrici.com, touchez « "+lnT(s,1)+" » et ajoutez 3 produits (2 minutes).\n\nVos clients commandent, et chaque commande devient votre reçu, sans rien écrire.\n\nBloqué ? Répondez ici, on vous aide.\n— L'équipe Ecrici"
+     :"Hello "+nm+" 👋\n\nYour Ecrici account is ready ✅\n\n🔗 "+(lk0?"Your link is reserved: "+lk0:"Your link will look like your-name.ecrici.com")+"\n\n👉 *Just one thing to do now:* open ecrici.com, tap “"+lnT(s,0)+"” and add 3 products (2 minutes).\n\nYour customers order, and every order becomes your receipt, no writing.\n\nStuck? Reply here, we'll help.\n— The Ecrici team";
   } else {
     t=fr?
       "Bonjour "+nm+" 👋\n\nBienvenue sur Ecrici ! Votre compte est actif"+(dt?" jusqu'au "+dt:"")+". ✅\n\n1️⃣ Ouvrez ecrici.com et connectez-vous\n2️⃣ "+(ph?"Ajoutez vos produits, puis enregistrez une vente":live?"Ajoutez une photo à chaque produit":"Touchez la carte « "+lnT(s,1)+" » pour créer votre page")+"\n3️⃣ Installez l'application et activez les notifications\n\n🧾 Envoyez le lien de votre boutique à vos clients : leur commande devient votre reçu, sans rien écrire.\n\n⏳ Votre essai gratuit est déjà en cours : configurez votre page dès aujourd'hui.\n\nUn doute ? Répondez ici.\n— L'équipe Ecrici"
@@ -308,9 +309,10 @@ function nudgeList(){
   const sent=ndGet(), out=[];
   shops.forEach(s=>{
     if(!s.phone||s.status==="suspended"||state(s)==="pending"||!s.created_at) return;
-    const age=Math.floor((Date.now()-new Date(s.created_at).getTime())/864e5); if(age<2||age>30) return;
-    const a=actv[String(s.id)]||{}, pr=+a.products||0, sl=+a.sales||0; if(sl>0) return;
-    const step=age>=7?7:2; if((+sent[s.id]||0)>=step) return;
+    const age=Math.floor((Date.now()-new Date(s.created_at).getTime())/864e5); if(age<1||age>30) return;
+    const a=actv[String(s.id)]||{}, pr=+a.products||0, sl=+a.sales||0; const pf=s.pay_first===true; if(sl>0&&!pf) return; if(!pf&&age<2) return;
+    if(pf&&age>14) return;
+    const step=pf?(age>=6?6:age>=3?3:1):(age>=7?7:2); if((+sent[s.id]||0)>=step) return;
     out.push({s,age,step,pr});
   });
   return out.sort((x,y)=>y.age-x.age);
@@ -320,12 +322,14 @@ function nudgeLink(s,step,pr){
   let dt=""; if(s.paid_until){ const p=String(s.paid_until).slice(0,10).split("-"); dt=fr?p[2]+"/"+p[1]+"/"+p[0]:new Date(s.paid_until+"T00:00:00Z").toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"}); }
   const live=pgLive(s), real=pgReal(s); let t;
   const pfS=!!s.pay_first, prc=fmtAmt(P(s.country).base,s.country), pgn=pages.find(p=>p.shop_id===s.id), rlk=pgn&&pgn.slug?subLink(pgn.slug):"";
-  if(pfS&&step===2){
-    t=fr?"Bonjour "+nm+" 👋\n\nProchaine étape : "+(pr>0?"touchez la carte « "+lnT(s,1)+" », choisissez votre lien et passez au paiement ("+prc+" / mois, Mobile Money). Votre boutique est alors en ligne.":"touchez Ajouter et entrez votre premier produit ou service (1 minute). Ensuite, touchez la carte « "+lnT(s,1)+" » pour préparer votre page.")+"\n\nUn doute ? Répondez ici. 😊\n— L'équipe Ecrici"
-        :"Hello "+nm+" 👋\n\nNext step: "+(pr>0?"tap the “"+lnT(s,0)+"” card, choose your link and go to payment ("+prc+" / month, Mobile Money). Your shop is then online.":"tap Add and enter your first product or service (1 minute). Then tap the “"+lnT(s,0)+"” card to prepare your page.")+"\n\nNot sure? Reply here. 😊\n— The Ecrici team";
-  } else if(pfS){
-    t=fr?"Bonjour "+nm+" 👋\n\nVotre période de préparation gratuite "+(dt?"se termine le "+dt:"se termine bientôt")+"."+(rlk?" Votre lien "+rlk+" est réservé pour vous.":"")+"\n\n🚀 Prêt à passer en ligne ? Payez "+prc+" par mois par Mobile Money (1 minute, dans l'appli) et envoyez votre lien à vos clients.\n\nBesoin d'aide ? Répondez ici.\n— L'équipe Ecrici"
-        :"Hello "+nm+" 👋\n\nYour free setup period "+(dt?"ends on "+dt:"ends soon")+"."+(rlk?" Your link "+rlk+" is reserved for you.":"")+"\n\n🚀 Ready to go online? Pay "+prc+" a month with Mobile Money (1 minute, inside the app) and send your link to your customers.\n\nNeed help? Reply here.\n— The Ecrici team";
+  if(pfS){
+    const lk=rlk||(fr?"votre lien":"your link");
+    if(step===1) t=fr?(pr>0?"Bonjour "+nm+" 👋\n\nBravo, vos produits sont déjà dans Ecrici ! Dernière étape : touchez « "+lnT(s,1)+" », vérifiez votre lien et mettez votre boutique en ligne ("+prc+" / mois, Mobile Money, 1 minute).\n\nBloqué ? Répondez ici.\n— L'équipe Ecrici":"Bonjour "+nm+" 👋\n\nIl manque juste vos produits pour que votre boutique soit prête. Touchez Ajouter et entrez-en 3 (2 minutes). Si vous voulez, envoyez-moi ici la liste avec les prix, je vous guide.\n\n— L'équipe Ecrici")
+      :(pr>0?"Hello "+nm+" 👋\n\nNice, your products are already in Ecrici! Last step: tap “"+lnT(s,0)+"”, check your link and put your shop online ("+prc+" / month, Mobile Money, 1 minute).\n\nStuck? Reply here.\n— The Ecrici team":"Hello "+nm+" 👋\n\nYour shop only needs its products to be ready. Tap Add and enter 3 (2 minutes). If you like, send the list with prices here and we'll guide you.\n\n— The Ecrici team");
+    else if(step===3) t=fr?(pr>0?"Bonjour "+nm+" 👋\n\nVotre boutique est presque prête : "+lk+" n'attend plus que vous. Pour la mettre en ligne, payez "+prc+" par mois par Mobile Money (1 minute, dans l'appli). Ensuite, envoyez le lien à vos clients.\n\n— L'équipe Ecrici":"Bonjour "+nm+" 👋\n\n"+(rlk?"Votre lien "+rlk+" est réservé, mais ":"")+"votre boutique est encore vide. Ajoutez vos 3 premiers produits aujourd'hui : vos clients pourront commander et chaque commande devient votre reçu.\n\nOn vous aide si besoin, répondez ici.\n— L'équipe Ecrici")
+      :(pr>0?"Hello "+nm+" 👋\n\nYour shop is almost ready: "+lk+" is just waiting for you. To put it online, pay "+prc+" a month with Mobile Money (1 minute, inside the app). Then send the link to your customers.\n\n— The Ecrici team":"Hello "+nm+" 👋\n\n"+(rlk?"Your link "+rlk+" is reserved, but ":"")+"your shop is still empty. Add your first 3 products today: customers can order and every order becomes your receipt.\n\nWe'll help if needed, reply here.\n— The Ecrici team");
+    else t=fr?"Bonjour "+nm+" 👋\n\nVotre semaine de préparation gratuite "+(dt?"se termine le "+dt:"se termine bientôt")+"."+(rlk?" Votre lien "+rlk+" est prêt.":"")+"\n\n🚀 Pour mettre votre boutique en ligne et la partager à vos clients : "+prc+" par mois, Mobile Money, 1 minute dans l'appli.\n\nUne question avant de payer ? Répondez ici, je réponds tout de suite.\n— L'équipe Ecrici"
+      :"Hello "+nm+" 👋\n\nYour free setup week "+(dt?"ends on "+dt:"ends soon")+"."+(rlk?" Your link "+rlk+" is ready.":"")+"\n\n🚀 To put your shop online and share it with customers: "+prc+" a month, Mobile Money, 1 minute inside the app.\n\nAny question before paying? Reply here, I'll answer right away.\n— The Ecrici team";
   } else if(step===2){
     const nx=fr?(live?(pr>0?"Prochaine étape : enregistrez votre première vente (1 minute).":real?"Votre page est en ligne. Prochaine étape : ajoutez vos produits, puis enregistrez une vente.":"Prochaine étape : touchez Ajouter et entrez votre premier produit ou service (1 minute)."):(pr>0?"Prochaine étape : publiez votre page gratuite (carte « "+lnT(s,1)+" » sur l'accueil), puis enregistrez une vente.":"Prochaine étape : touchez la carte « "+lnT(s,1)+" » sur l'accueil. Ajoutez votre WhatsApp, vos produits et une photo (3 minutes). Vous pouvez passer des étapes.")):(live?(pr>0?"Next step: record your first sale (1 minute).":real?"Your page is live. Next step: add your products, then record a sale.":"Next step: tap Add and enter your first product or service (1 minute)."):(pr>0?"Next step: publish your free page (the “"+lnT(s,0)+"” card on the home screen), then record a sale.":"Next step: tap the “"+lnT(s,0)+"” card on the home screen. Add your WhatsApp, products and a photo (3 minutes). You can skip steps."));
     t=fr?"Bonjour "+nm+" 👋\n\n"+nx+"\n\nUn doute ? Répondez ici. 😊\n— L'équipe Ecrici"
@@ -555,7 +559,19 @@ function vStats(){
     ${(aiUse.by_shop||[]).slice(0,8).map(x=>`<div class="sec"><span class="muted">${esc(x.name||"(no name)")} · ${x.questions} q</span><b>${usd(x.cost)}</b></div>`).join("")}
     ${(aiUse.by_model||[]).map(x=>`<div class="muted">${esc(x.model||"?")}: ${x.calls} calls · ${usd(x.cost)}</div>`).join("")}</div>`
     :`<div class="card"><div class="name">AI assistant</div><div class="muted">No usage yet, or run upgrade-v304-ai-cost.sql in Supabase to see cost here.</div></div>`;
-  return ai+`<div class="card"><div class="name">Businesses by type</div>${bz.map(([k,n])=>`<div><div class="sec"><span class="muted">${esc(k)}</span><b>${n}</b></div><div class="bar2"><i style="width:${Math.round(n/mx*100)}%"></i></div></div>`).join("")||`<div class="muted">No shops yet.</div>`}</div>
+  const PFC=["BJ","TG","CI","SN","BF","ML","NE"], cut=Date.now()-14*864e5;
+  const co=shops.filter(x=>PFC.includes(String(x.country||"").toUpperCase())&&x.created_at&&new Date(x.created_at).getTime()>=cut);
+  const paidIds=new Set(fpays.filter(p=>p.status==="paid"&&!["branch","feat","boost"].includes(p.kind)).map(p=>p.shop_id));
+  const f1=co.length, f2=actOk?co.filter(x=>(+(actv[String(x.id)]||{}).products||0)>0).length:null, f3=co.filter(x=>pages.find(p=>p.shop_id===x.id&&p.slug)).length, f4=fpOk?co.filter(x=>paidIds.has(x.id)).length:null;
+  const fp=(n,t)=>n==null?"–":`<b>${n}</b>${t&&n!=null?` <span class="muted">(${t?Math.round(n/t*100):0}%)</span>`:""}`;
+  const fun=`<div class="card"><div class="name">Sign-up funnel · last 14 days</div><div class="muted">Benin, Togo, Côte d'Ivoire, Senegal, Burkina, Mali, Niger.</div>
+    <div class="sec"><span class="muted">Signed up</span><b>${f1}</b></div>
+    <div class="sec"><span class="muted">Added at least 1 product</span>${fp(f2,f1)}</div>
+    <div class="sec"><span class="muted">Chose their link</span>${fp(f3,f1)}</div>
+    <div class="sec"><span class="muted">Paid</span>${fp(f4,f1)}</div>
+    ${actOk?"":`<div class="muted">Run upgrade-v163-activity.sql to see the product count.</div>`}${fpOk?"":`<div class="muted">Run upgrade-payments.sql to see paid.</div>`}
+    <div class="muted">The biggest drop shows where to help: before products = help them start; before paid = a reminder to pay.</div></div>`;
+  return fun+ai+`<div class="card"><div class="name">Businesses by type</div>${bz.map(([k,n])=>`<div><div class="sec"><span class="muted">${esc(k)}</span><b>${n}</b></div><div class="bar2"><i style="width:${Math.round(n/mx*100)}%"></i></div></div>`).join("")||`<div class="muted">No shops yet.</div>`}</div>
     <div class="card"><div class="name">Countries</div><div class="muted">${Object.entries(cc).sort((a,b)=>b[1]-a[1]).map(([k,n])=>esc(k)+": <b>"+n+"</b>").join(" · ")||"–"}</div></div>
     <div class="card"><div class="name">Referrals</div>${rows.length?rows.map(r=>`<div class="muted"><b>${esc(r.name)}</b>: ${r.n} signed up, ${r.paid} paid${r.owe?` · to pay ${esc(r.owe)}`:""}</div>`).join(""):`<div class="muted">No referrals yet.</div>`}</div>`;
 }
