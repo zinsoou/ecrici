@@ -1042,6 +1042,7 @@ async function switchLedger(target, force) {
   location.reload();
 }
 window.__pushSaveAll = async function (sub, lang) { if (!active || !sess || member) return -1; try { const ids = [shopId].concat((branches || []).map(b => b.id)).filter(Boolean); const j = sub && sub.toJSON ? sub.toJSON() : sub; const r = await api("/rest/v1/rpc/push_save_ids", { method: "POST", body: { p_ids: ids, p_endpoint: j.endpoint, p_p256dh: (j.keys || {}).p256dh, p_auth: (j.keys || {}).auth, p_lang: lang === "en" ? "en" : "fr" } }); return r.ok && typeof r.json === "number" ? r.json : -1; } catch (e) { return -1; } };
+window.__pushTest = async function () { if (!active || !sess || !lid) return -9; try { const r = await api("/rest/v1/rpc/push_test", { method: "POST", body: { p_id: lid } }); return r.ok && typeof r.json === "number" ? r.json : -9; } catch (e) { return -9; } };
 window.__goLed = async function (led) {
   try { if (!led || led === lid || member || !active) return led === lid; if (led !== shopId && !branches.some(b => b.id === led)) return false; await switchLedger(led); return true; } catch (e) { return false; }
 };

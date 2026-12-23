@@ -1570,11 +1570,21 @@ async function pushFix(){
     return T("✓ Alertes activées sur ce téléphone pour ","✓ Alerts registered on this phone for ")+(S.shop.name||c.slug);
   }catch(e){ return T("Erreur : ","Error: ")+String(e&&e.message||e).slice(0,100); }
 }
+async function pushTest(){
+  const T=(a,b)=>L()==="fr"?a:b; const out=[];
+  try{ const reg=await navigator.serviceWorker.ready; await reg.showNotification("Ecrici · "+T("Test sur ce téléphone","Test on this phone"),{body:T("Si vous voyez ceci, l'affichage marche.","If you see this, showing alerts works."),icon:"icon-192.png",tag:"ecrici-test"}); out.push(T("1) Test local envoyé.","1) Local test sent.")); }catch(e){ out.push(T("1) Test local impossible : ","1) Local test failed: ")+String(e&&e.message||e).slice(0,80)); }
+  const n=window.__pushTest?await window.__pushTest():-9;
+  if(n>0) out.push(T("2) Test du serveur envoyé : appuyez sur Accueil maintenant, il arrive dans 5 secondes.","2) Server test sent: press Home now, it arrives in 5 seconds."));
+  else if(n===0) out.push(T("2) Aucun téléphone enregistré pour cette boutique. Touchez « Activer / réparer les alertes ».","2) No phone registered for this business. Tap “Turn on / repair alerts”."));
+  else if(n===-2) out.push(T("2) Adresse du serveur non configurée.","2) Server address is not set up."));
+  else out.push(T("2) Test du serveur indisponible (le SQL v330 est-il exécuté ?).","2) Server test unavailable (was the v330 SQL run?)."));
+  return out.join(" ");
+}
 function alertsCard(){
   try{ if(!isOwner()||!catOn()||!(S.shop.cat||{}).slug) return "";
     const p=(typeof Notification!=="undefined")?Notification.permission:"";
     const st=p==="granted"?lx("Autorisées","Allowed"):p==="denied"?lx("Bloquées","Blocked"):lx("Pas encore autorisées","Not allowed yet");
-    return `<section class="sec"><h2>🔔 ${lx("Alertes de commandes","Order alerts")}</h2><div class="card form"><p class="note" style="margin:0">${lx("Notifications sur ce téléphone : ","Notifications on this phone: ")}<b>${st}</b>. ${lx("Faites-le pour chaque boutique que vous ouvrez.","Do this for each business you open.")}</p><button class="btn primary wide" data-act="push-fix">${lx("Activer / réparer les alertes","Turn on / repair alerts")}</button><p class="note" id="push-res" style="margin:0"></p></div></section>`;
+    return `<section class="sec"><h2>🔔 ${lx("Alertes de commandes","Order alerts")}</h2><div class="card form"><p class="note" style="margin:0">${lx("Notifications sur ce téléphone : ","Notifications on this phone: ")}<b>${st}</b>. ${lx("Faites-le pour chaque boutique que vous ouvrez.","Do this for each business you open.")}</p><button class="btn primary wide" data-act="push-fix">${lx("Activer / réparer les alertes","Turn on / repair alerts")}</button><button class="btn wide" data-act="push-test">${lx("Envoyer une alerte test","Send a test alert")}</button><p class="note" id="push-res" style="margin:0"></p></div></section>`;
   }catch(e){ return ""; } }
 function bellBtn(){ try{ if(!isOwner()||!pushOk()) return ""; const on=Notification.permission==="granted";
   const ic=on?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.7 21a2 2 0 0 1-3.4 0"/><path d="M18.6 13A17 17 0 0 1 18 8a6 6 0 0 0-9.3-5"/><path d="M6.3 6.3A6 6 0 0 0 6 8c0 7-3 9-3 9h14"/><path d="M2 2l20 20"/></svg>';
@@ -3438,6 +3448,7 @@ document.addEventListener("click",e=>{
       (S.jobs=S.jobs||[]).push({id:uid(),cust:cid,title:title.slice(0,80),price,...(gr>0?{gr}:{}),st:$("#jb-st").value==="quote"?"quote":"prog",created:new Date().toISOString(),u:Date.now()}); save(); ui.modal=null; render(); toast(t("created")); break; }
     case "job-start": { const j=(S.jobs||[]).find(z=>z.id===id); if(j){ j.st="prog"; j.u=Date.now(); save(); render(); } break; }
     case "job-cost": ui.modal={type:"jobcost",id}; renderModal(); break;
+    case "push-test": { const rs=document.getElementById("push-res"); if(rs) rs.textContent=lx("Un instant…","One moment…"); pushTest().then(m=>{ const r2=document.getElementById("push-res"); if(r2) r2.textContent=m; else toast(m); }); break; }
     case "bell": { if(typeof Notification!=="undefined"&&Notification.permission==="denied"){ ui.modal={type:"pushguide"}; renderModal(); } else { toast(lx("Un instant…","One moment…")); pushFix().then(m=>{ toast(m); render(); if(typeof Notification!=="undefined"&&Notification.permission==="denied"){ ui.modal={type:"pushguide"}; renderModal(); } }); } break; }
     case "push-recheck": { const r2=document.getElementById("push-res2"); if(r2) r2.textContent=lx("Un instant…","One moment…"); pushFix().then(m=>{ if(/^✓/.test(m)){ ui.modal=null; renderModal(); render(); toast(m); } else if(r2) r2.textContent=m; }); break; }
     case "push-fix": { if(typeof Notification!=="undefined"&&Notification.permission==="denied"){ ui.modal={type:"pushguide"}; renderModal(); break; } const rs=document.getElementById("push-res"); if(rs) rs.textContent=lx("Un instant…","One moment…"); pushFix().then(m=>{ const r2=document.getElementById("push-res"); if(r2) r2.textContent=m; else toast(m); }); break; }
