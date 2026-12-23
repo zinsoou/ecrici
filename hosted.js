@@ -1041,6 +1041,9 @@ async function switchLedger(target, force) {
   if (target === shopId) lsDel("ecrici-branch"); else lsSet("ecrici-branch", target);
   location.reload();
 }
+window.__goLed = async function (led) {
+  try { if (!led || led === lid || member || !active) return led === lid; if (led !== shopId && !branches.some(b => b.id === led)) return false; await switchLedger(led); return true; } catch (e) { return false; }
+};
 const ledName = () => (S && S.shop && S.shop.name) || "";
 window.__shopChip = () => (!member && active && multiOk && branches.length) ? `<button class="pill" data-lg-act="shops" aria-haspopup="dialog">${esc(g("sh_chip"))} ▾</button>` : "";
 const extraPrice = () => { const c = curCountry(); return "+" + fmtMoney(priceOf(c).extra, c, lang()); };

@@ -1,5 +1,5 @@
 /* Offline cache. Bump VERSION whenever you upload a new index.html. */
-const VERSION = "ecrici-v325";
+const VERSION = "ecrici-v326";
 const FILES = ["./", "index.html", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png", "config.js", "hosted.js", "privacy.html", "terms.html", "qr.js"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(VERSION).then(c => Promise.all(FILES.map(f => c.add(new Request(f,{cache:'reload'})).catch(() => {})))).then(() => self.skipWaiting()));
@@ -37,7 +37,8 @@ self.addEventListener("notificationclick", e => {
   }
   e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(cs => {
     const isApp = c => { try { const p = new URL(c.url).pathname; return p === "/" || p === "/index.html"; } catch (_) { return false; } };
-    for (const c of cs) { if (isApp(c) && "focus" in c) { try { c.postMessage({ t: "order" }); } catch (_) {} return c.focus(); } }
-    return self.clients.openWindow("/?o=1");
+    const m = /[?&]led=([^&]+)/.exec(goto); const led = m ? decodeURIComponent(m[1]) : "";
+    for (const c of cs) { if (isApp(c) && "focus" in c) { try { c.postMessage({ t: "order", led }); } catch (_) {} return c.focus(); } }
+    return self.clients.openWindow("/?o=1" + (led ? "&led=" + encodeURIComponent(led) : ""));
   }));
 });
