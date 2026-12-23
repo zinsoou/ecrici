@@ -1565,6 +1565,8 @@ async function pushFix(){
     const ok=await window.__pushSave(c.slug,sub,S.shop.lang||"fr");
     if(!ok) return T("Enregistrement refusé par le serveur : ","Server refused the registration: ")+(window.__pushErr||"?");
     try{ localStorage.setItem("ecrici-push","on"); }catch(_){}
+    const na=window.__pushSaveAll?await window.__pushSaveAll(sub,S.shop.lang||"fr"):-1;
+    if(na>1) return T("✓ Alertes activées pour vos "+na+" boutiques sur ce téléphone","✓ Alerts on for all "+na+" of your businesses on this phone");
     return T("✓ Alertes activées sur ce téléphone pour ","✓ Alerts registered on this phone for ")+(S.shop.name||c.slug);
   }catch(e){ return T("Erreur : ","Error: ")+String(e&&e.message||e).slice(0,100); }
 }
@@ -1578,9 +1580,9 @@ function pushOk(){ return !!(window.__pushSave&&"serviceWorker" in navigator&&"P
 function pushKey(k){ const p="=".repeat((4-k.length%4)%4), b=(k+p).replace(/-/g,"+").replace(/_/g,"/"), r=atob(b), u=new Uint8Array(r.length); for(let i=0;i<r.length;i++) u[i]=r.charCodeAt(i); return u; }
 async function pushOn(){ try{ if(!pushOk()) return false; const c=S.shop.cat||{}; if(!c.slug) return false; const perm=await Notification.requestPermission(); if(perm!=="granted"){ ui.pushNo=1; return false; }
   const reg=await navigator.serviceWorker.ready; let sub=await reg.pushManager.getSubscription(); if(!sub) sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:pushKey(VAPID_PUB)});
-  const ok=await window.__pushSave(c.slug,sub,S.shop.lang||"fr"); if(ok){ try{ localStorage.setItem("ecrici-push","on"); }catch(_){} } return ok; }catch(e){ return false; } }
-function pushSync(){ try{ if(!pushOk()||!isOwner()||!catOn()) return; if(typeof Notification==="undefined"||Notification.permission!=="granted") return; if(ui._pushSynced) return; ui._pushSynced=1; const c=S.shop.cat||{}; if(!c.slug) return;
-  navigator.serviceWorker.ready.then(async reg=>{ let sub=await reg.pushManager.getSubscription(); if(!sub){ try{ sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:pushKey(VAPID_PUB)}); }catch(_){} } if(sub) window.__pushSave(c.slug,sub,S.shop.lang||"fr"); }).catch(()=>{}); }catch(e){} }
+  const ok=await window.__pushSave(c.slug,sub,S.shop.lang||"fr"); if(ok){ try{ localStorage.setItem("ecrici-push","on"); }catch(_){} try{ if(window.__pushSaveAll) await window.__pushSaveAll(sub,S.shop.lang||"fr"); }catch(_){} } return ok; }catch(e){ return false; } }
+function pushSync(){ try{ if(!pushOk()||!isOwner()) return; if(typeof Notification==="undefined"||Notification.permission!=="granted") return; if(ui._pushSynced) return; ui._pushSynced=1; const c=S.shop.cat||{};
+  navigator.serviceWorker.ready.then(async reg=>{ let sub=await reg.pushManager.getSubscription(); if(!sub){ try{ sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:pushKey(VAPID_PUB)}); }catch(_){} } if(sub){ const n=window.__pushSaveAll?await window.__pushSaveAll(sub,S.shop.lang||"fr"):-1; if(n<1&&c.slug) window.__pushSave(c.slug,sub,S.shop.lang||"fr"); } }).catch(()=>{}); }catch(e){} }
 function instIos(){ try{ return /iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1); }catch(e){ return false; } }
 function instOn(){ try{ return isOwner()&&catOn()&&!!(S.shop.cat||{}).slug; }catch(e){ return false; } }
 function instApp(){ try{ if(window.__instApi) return !!window.__instApp; const t=+localStorage.getItem("ecrici-pwa-seen")||0; return !!t&&Date.now()-t<2592e6; }catch(e){ return false; } }
