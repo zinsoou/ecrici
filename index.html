@@ -2487,7 +2487,7 @@ function lnState(){
     {k:"contact",req:1,ok:!!intlPhone(ph)&&!!cityCanon(c.city||""),t:lx("WhatsApp et ville","WhatsApp and city")},
     {k:"items",req:1,ok:items>=1,t:lx("Ajouter ","Add ")+lnWord(),extra:items>=1&&items<3},
     {k:"look",req:0,ok:!!c.logo,t:persTr()?lx("Votre photo","Your photo"):lx("Logo et photos","Logo and photos")},
-    {k:"hrs",req:0,ok:!!c.hrs,t:lx("Horaires et message","Hours and message")},
+    {k:"hrs",req:0,ok:!!c.hrs,t:lx("Horaires, paiement et message","Hours, payment and message")},
     {k:"go",req:1,ok:live,t:(c.pf&&!live)?lx("Payer et publier","Pay and publish"):lx("Aperçu et publication","Preview and publish")}];
   const blockers=st.filter(x=>x.req&&!x.ok&&x.k!=="go");
   return {st,live,items,blockers,done:st.filter(x=>x.ok).length,nextI:Math.max(0,st.findIndex(x=>!x.ok&&x.req)) };
@@ -2508,6 +2508,12 @@ function lnCard(){
   return `<section class="sec"><div class="card lnc" style="display:block"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>🚀 ${pgSell()?lx("Lancez votre boutique en ligne","Launch your online shop"):lx("Lancez votre page en ligne","Launch your online page")}</b><button class="btn small ghost" data-act="ln-x" aria-label="${lx("Masquer","Hide")}">×</button></div><div class="lnbar"><i style="width:${p}%"></i></div><div class="note" style="margin:0 0 8px">${s.done}/6 · ${lx("Prochaine étape : ","Next step: ")}<b>${esc(nx.t)}</b></div><button class="btn primary" data-act="ln-open">${s.done?lx("Continuer","Continue"):lx("Commencer","Start")}</button></div></section>`;
 }
 function lnHead(i,title,sub){ return `<button class="btn small ghost bk" data-act="ln-list">← ${lx("Étapes","Steps")}</button><div class="lnbar"><i style="width:${Math.round((i+1)/6*100)}%"></i></div><h2 style="margin:6px 0 4px">${title}</h2>${sub?`<p class="note" style="margin:0 0 10px">${sub}</p>`:""}`; }
+function lnPayBlock(){ const rows=payRows(), cur=rows.find(r=>r&&r.m&&r.m!=="Bank"&&r.m!=="Other")||{}, nets=payOpts().filter(m=>m!=="Bank"&&m!=="Other");
+  return `<div class="card" style="margin:0 0 12px;display:block"><b>💰 ${lx("Soyez payé même quand vous dormez","Get paid while you sleep")}</b><p class="note" style="margin:4px 0 8px">${lx("Ajoutez votre numéro Mobile Money. Vos clients vous paient directement, de jour comme de nuit, et vous recevez la commande sur WhatsApp, marquée « Payé ».","Add your Mobile Money number. Customers pay you directly, day or night, and you get the order on WhatsApp marked “Paid”.")}</p>
+  <select id="ln-pmk" aria-label="${lx("Réseau","Network")}">${nets.map(n=>`<option${(cur.m||nets[0])===n?" selected":""}>${esc(n)}</option>`).join("")}</select>
+  <input id="ln-pmn" inputmode="tel" maxlength="20" autocomplete="off" style="margin-top:6px" value="${esc(cur.n||"")}" placeholder="${lx("Numéro Mobile Money","Mobile Money number")}">
+  <input id="ln-pma" maxlength="40" autocomplete="off" style="margin-top:6px" value="${esc(cur.a||"")}" placeholder="${lx("Nom du compte (facultatif)","Account name (optional)")}">
+  <p class="note" style="margin:6px 0 0">${lx("L'argent arrive directement chez vous. Ecrici n'y touche jamais. Vérifiez votre compte avant de livrer.","The money goes straight to you. Ecrici never touches it. Check your account before you deliver.")}</p></div>`; }
 function lnModal(m){
   const s=lnState(), c=S.shop.cat||{}, i=m.i, err=m.err?`<div class="err" role="alert">${esc(m.err)}</div>`:"";
   const nav=(label,act)=>`<div class="actions"><button class="btn primary wide" data-act="${act||"ln-next"}">${label||lx("Enregistrer et continuer","Save and continue")}</button></div>`;
@@ -2545,9 +2551,10 @@ function lnModal(m){
   }
   if(i===4){
     const hs=HRS_(), custom=c.hrs&&!hs.includes(c.hrs);
-    return `<div class="dlg form">${lnHead(4,DLB.includes(biz())?lx("Horaires, livraison et message","Hours, delivery and message"):lx("Horaires et petit message","Hours and short message"),lx("Facultatif. Dites quand vous êtes disponible.","Optional. Say when you are available."))}
+    return `<div class="dlg form">${lnHead(4,DLB.includes(biz())?lx("Horaires, paiement, livraison et message","Hours, payment, delivery and message"):lx("Horaires, paiement et message","Hours, payment and message"),lx("Facultatif. Vous pourrez tout modifier plus tard.","Optional. You can change everything later."))}
+    ${lnPayBlock()}
     <div class="field"><label for="ln-hp">${lx("Horaires","Opening hours")}</label><select id="ln-hp" onchange="document.getElementById('ln-hrs').style.display=this.value==='~'?'':'none'"><option value="">${lx("Choisir…","Choose…")}</option>${hs.map(h=>`<option ${c.hrs===h?"selected":""} value="${esc(h)}">${esc(h)}</option>`).join("")}<option value="~" ${custom?"selected":""}>${lx("Autre…","Other…")}</option></select><input id="ln-hrs" value="${esc(custom?c.hrs:"")}" maxlength="70" placeholder="${lx("ex. Lun-Sam 8h-19h","e.g. Mon-Sat 8am-7pm")}" autocomplete="off" style="margin-top:8px;${custom?"":"display:none"}"></div>
-    <div class="field"><label for="ln-tag">${lx("Petit message","Short message")}</label><input id="ln-tag" value="${esc(c.tag||"")}" maxlength="120" autocomplete="off" placeholder="${pgPh()}"><div class="dtg" style="margin-top:8px">${TAGS_().map(x=>`<button type="button" data-act="ln-tagfill" data-v="${esc(x)}">${esc(x)}</button>`).join("")}</div></div>${dlField(c,"ln")}${skip}</div>`;
+    <div class="field"><label for="ln-tag">${lx("Petit message","Short message")}</label><input id="ln-tag" value="${esc(c.tag||"")}" maxlength="120" autocomplete="off" placeholder="${pgPh()}"><div class="dtg" style="margin-top:8px">${TAGS_().map(x=>`<button type="button" data-act="ln-tagfill" data-v="${esc(x)}">${esc(x)}</button>`).join("")}</div></div>${dlField(c,"ln")}${err}${skip}</div>`;
   }
   if(i===5){
     const its=S.products.filter(p=>!p.hide&&p.name).slice(0,3), col=ACCENTS.includes(c.color)?c.color:accentOf(S.shop), slug=catSlugify(c.slug||S.shop.name);
@@ -2652,7 +2659,11 @@ function lnNext(){
     if(!intlPhone(ph)){ m.err=lx("Entrez un numéro WhatsApp valide.","Enter a valid WhatsApp number."); return renderModal(); }
     if(!city){ m.err=lx("Choisissez votre ville.","Choose your city."); return renderModal(); }
     S.shop.cat=Object.assign({},S.shop.cat||{},{phone:ph,city,area:g("ln-area").trim().slice(0,40)}); if(!S.shop.phone) S.shop.phone=ph; save(); }
-  if(i===4){ const hp=g("ln-hp"), hrs=(hp==="~"?g("ln-hrs"):hp).trim().slice(0,70), tag=g("ln-tag").trim().slice(0,120); const _dl=DLB.includes(biz())?g("ln-dl"):undefined, _da=g("ln-da").trim().slice(0,80); S.shop.cat=Object.assign({},S.shop.cat||{},{hrs,tag},_dl!==undefined?{dl:_dl,da:_dl==="p"?"":_da}:{}); save(); if(S.shop.cat.on&&S.shop.cat.slug) window.__catPub(true).catch(()=>{}); }
+  if(i===4){ const pn=g("ln-pmn").replace(/[^0-9+ ().-]/g,"").trim().slice(0,20);
+    if(pn){ if(pn.replace(/\D/g,"").length<8){ m.err=lx("Entrez un numéro Mobile Money valide, ou laissez vide.","Enter a valid Mobile Money number, or leave it empty."); return renderModal(); }
+      const rows=payRows().map(r=>Object.assign({},r)), k=rows.findIndex(r=>r&&r.m&&r.m!=="Bank"&&r.m!=="Other"), row={m:g("ln-pmk")||"MTN MoMo",n:pn,a:g("ln-pma").trim().slice(0,60)};
+      if(k>=0) rows[k]=row; else rows.unshift(row); S.shop.pay=rows.slice(0,3); S.shop.payinfo=""; save(); }
+    const hp=g("ln-hp"), hrs=(hp==="~"?g("ln-hrs"):hp).trim().slice(0,70), tag=g("ln-tag").trim().slice(0,120); const _dl=DLB.includes(biz())?g("ln-dl"):undefined, _da=g("ln-da").trim().slice(0,80); S.shop.cat=Object.assign({},S.shop.cat||{},{hrs,tag},_dl!==undefined?{dl:_dl,da:_dl==="p"?"":_da}:{}); save(); if(S.shop.cat.on&&S.shop.cat.slug) window.__catPub(true).catch(()=>{}); }
   m.err=""; m.i=Math.min(5,i+1); render();
 }
 /* ===== Tap-to-pick products for shops (v123) ===== */
