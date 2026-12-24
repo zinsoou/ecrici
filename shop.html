@@ -211,7 +211,7 @@ body[data-th=gen] .add{background:var(--ink);border-color:var(--ink);color:var(-
  .pg{grid-template-columns:repeat(5,1fr);gap:16px}
 }
 
-.mm{display:grid;gap:10px}.mm h3{margin:0;font-size:18px}.mm .ms{color:var(--mut);font-size:13.5px;margin:-4px 0 2px}.mm .bx{background:var(--sk,var(--bg));border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;gap:4px}.mm .bx small{color:var(--mut);font-size:12.5px}.mm .bx b{font-size:20px;letter-spacing:.2px;word-break:break-all}.mm .rw{display:flex;align-items:center;justify-content:space-between;gap:10px}.mm .cp{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 12px;font:600 13px inherit;font-family:inherit}.mm input{width:100%;box-sizing:border-box;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px;font:inherit}.mm .go1{height:48px;border:0;border-radius:12px;background:#16a34a;color:#fff;font:700 15px inherit;font-family:inherit}.mm .go2{height:44px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--ink);font:600 14px inherit;font-family:inherit}.mm .go3{border:0;background:transparent;color:var(--mut);font:600 13px inherit;font-family:inherit;padding:6px}
+.mm{display:grid;gap:10px}.mm h3{margin:0;font-size:18px}.mm .ms{color:var(--mut);font-size:13.5px;margin:-4px 0 2px}.mm .bx{background:var(--sk,var(--bg));border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;gap:4px}.mm .bx small{color:var(--mut);font-size:12.5px}.mm .bx b{font-size:20px;letter-spacing:.2px;word-break:break-all}.mm .rw{display:flex;align-items:center;justify-content:space-between;gap:10px}.mm .cp{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 12px;font:600 13px inherit;font-family:inherit}.mm input{width:100%;box-sizing:border-box;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px;font:inherit}.mm .pls{display:flex;gap:8px;flex-wrap:wrap}.mm .pl{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:8px 14px;font:600 13px inherit;font-family:inherit}.mm .pl[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.mm .go1{height:48px;border:0;border-radius:12px;background:#16a34a;color:#fff;font:700 15px inherit;font-family:inherit}.mm .go2{height:44px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--ink);font:600 14px inherit;font-family:inherit}.mm .go3{border:0;background:transparent;color:var(--mut);font:600 13px inherit;font-family:inherit;padding:6px}
 </style>
 </head>
 <body>
@@ -445,7 +445,7 @@ function draw(){
     $("chp").innerHTML=ch.map(x=>`<span>${x}</span>`).join(""); }
   const its=D.items||[]; const lab=(D.lab||[])[lg==="fr"?0:1]||"";
   if(!its.length){ $("m").innerHTML=`<div class="msg">${esc(tx.empty)}</div>`; return; }
-  $("m").innerHTML=`${!SVM&&(D.gal||[]).filter(okU).length?`<div class="gl" id="gl">${(D.gal||[]).filter(okU).slice(0,8).map((u,i)=>`<span class="gw" data-wm="${esc(wmk())}"><img loading="lazy" alt="" src="${esc(u)}" data-gi="${i}"></span>`).join("")}</div>`:""}${SVM?`<div class="shd">${esc(lab||tx.svc)}</div>`:""}<h2>${esc(lab)}</h2><div class="tabs" id="tb" hidden></div><div class="tl" id="tl" hidden></div>${its.length>8?`<input class="s" id="q" placeholder="${esc(tx.srch)}" autocomplete="off">`:""}<div id="l"></div><div class="fm" id="fm" hidden></div><div class="sf">⚠ ${esc(tx.safe)}</div><div class="fu" id="fu" hidden></div><div class="nb" id="nb"><div class="nh"><h3>${esc(tx.nb)}</h3><a href="/market.html">${esc(tx.ma)} →</a></div><div class="ns" id="ns" hidden></div></div>
+  $("m").innerHTML=`${!SVM&&(D.gal||[]).filter(okU).length?`<div class="gl" id="gl">${(D.gal||[]).filter(okU).slice(0,8).map((u,i)=>`<span class="gw" data-wm="${esc(wmk())}"><img loading="lazy" alt="" src="${esc(u)}" data-gi="${i}"></span>`).join("")}</div>`:""}${SVM?`<div class="shd">${esc(lab||tx.svc)}</div>`:""}<h2>${esc(lab)}</h2><div class="tabs" id="tb" hidden></div><div class="tl" id="tl" hidden></div>${its.length>8?`<input class="s" id="q" placeholder="${esc(tx.srch)}" autocomplete="off">`:""}<div id="l"></div><div class="fm" id="fm" hidden></div><div class="sf">⚠ ${esc(tx.safe)}</div><div class="fu" id="fu" hidden></div>
   <div class="pw"><div class="pc2"><span>${esc(tx.pw)} <a href="https://ecrici.com/" target="_blank" rel="noopener">Ecrici</a></span><a class="mk" href="https://ecrici.com/" target="_blank" rel="noopener">${esc(tx.mk)}</a></div><div class="pl"><a href="/terms.html" style="font-weight:600;color:var(--mut)">${esc(tx.tm)}</a><a href="/privacy.html" style="font-weight:600;color:var(--mut)">${esc(tx.pv)}</a></div></div>
   <div class="rp" id="rp"></div><div class="bar"><div class="w"><button class="go" id="go" disabled><span>${esc(tx.send)}</span><span id="tt"></span></button><p class="hint">${esc(hintTx())}</p></div></div>`;
   const cats=[...new Set(its.map(x=>x.c).filter(Boolean))];
@@ -463,7 +463,7 @@ function draw(){
   $("l").addEventListener("click",e=>{ if(e.target.closest("button,a")) return; const z=e.target.closest("[data-it]"); if(z) openItem(+z.dataset.it); });
   $("l").addEventListener("scroll",e=>{const c=e.target; if(c.classList&&c.classList.contains("cs")){ const k=Math.round(c.scrollLeft/Math.max(1,c.clientWidth)); c.parentNode.querySelectorAll(".cdt i").forEach((d,j)=>d.classList.toggle("on",j===k)); }},true);
   if($("gl")) $("gl").addEventListener("click",e=>{const z=e.target.closest("img[data-gi]");if(z)openGal((D.gal||[]).filter(okU).slice(0,8),+z.dataset.gi);});
-  $("rp").innerHTML=`<button id="rb">${esc(tx.rep)}</button>`;$("rb").onclick=report; try{ fuDraw(); }catch(e){} try{ nbDraw(); nbLoad(); }catch(e){}
+  $("rp").innerHTML=`<button id="rb">${esc(tx.rep)}</button>`;$("rb").onclick=report; try{ fuDraw(); }catch(e){} /* v340: no other shops on a shop's own page (they stay in the Market) */
 }
 const FM={
  hotel:[{k:"d1",t:"date",fr:"Arrivée",en:"Check-in",req:1},{k:"d2",t:"date",fr:"Départ",en:"Check-out",req:1},{k:"g",t:"number",fr:"Nombre de personnes",en:"Number of guests"}],
@@ -519,18 +519,21 @@ function list(){
   let c=0,tot=0;Object.keys(Q).forEach(k=>{c+=Q[k];tot+=Q[k]*D.items[k].p;});
   $("go").disabled=!c; { const bb=document.querySelector(".bar"); if(bb) bb.hidden=!c; const ff=$("fm"); if(ff&&!SVM) ff.hidden=!c; document.body.classList.toggle("hasbar",!!c); } $("tt").textContent=c?(tot>0&&!NOTOT.includes(D.biz)?tx.total+" "+fm(tot):"×"+c):"";
 }
-function mmOk(){ const m=D.mm; return !!(m&&String(m.n||"").replace(/\D/g,"").length>=8); }
+function mmL(){ const a=Array.isArray(D.pm)?D.pm:(D.mm?[D.mm]:[]); return a.filter(m=>m&&String(m.n||"").replace(/\D/g,"").length>=8).slice(0,3); }
+function mmOk(){ return mmL().length>0; }
 function mmSheet(tot){
-  const m=D.mm, ref="EC-"+Array.from({length:4},()=>"ABCDEFGHJKMNPQRSTUVWXYZ23456789"[Math.floor(Math.random()*31)]).join(""), net=String(m.k||"Mobile Money").slice(0,24), num=String(m.n).slice(0,22), o=document.createElement("div"); o.className="qs"; o.setAttribute("role","dialog");
+  const MS=mmL(); let cur=MS[0]; const ref="EC-"+Array.from({length:4},()=>"ABCDEFGHJKMNPQRSTUVWXYZ23456789"[Math.floor(Math.random()*31)]).join(""), o=document.createElement("div"); o.className="qs"; o.setAttribute("role","dialog");
   o.innerHTML=`<div class="mm"><h3>${esc(tx.mmt)}</h3><div class="ms">${esc(tx.mms)}</div>
   <div class="bx"><small>${esc(tx.mm1)}</small><b>${esc(fm(tot))}</b></div>
-  <div class="bx"><div class="rw"><div><small>${esc(tx.mm2)} · ${esc(net)}</small><div><b>${esc(num)}</b></div></div><button class="cp" type="button" id="mmcp">${esc(tx.mmcp)}</button></div>${m.a?`<small>${esc(tx.mm4)}: ${esc(String(m.a).slice(0,40))}</small>`:""}</div>
+  ${MS.length>1?`<div class="pls">${MS.map((m,i)=>`<button type="button" class="pl" data-k="${i}" aria-pressed="${i===0}">${esc(String(m.k||"Mobile Money"))}</button>`).join("")}</div>`:""}<div class="bx"><div class="rw"><div><small id="mmnet"></small><div><b id="mmnum"></b></div></div><button class="cp" type="button" id="mmcp">${esc(tx.mmcp)}</button></div><small id="mmacc"></small></div>
   <div class="bx"><small>${esc(tx.mm3)}</small><b>${esc(ref)}</b></div>
   <input id="mmid" maxlength="30" autocomplete="off" placeholder="${esc(tx.mmid)}">
   <button class="go1" type="button" id="mmp">${esc(tx.mmp)}</button><button class="go2" type="button" id="mmc">${esc(tx.mmc)}</button><button class="go3" type="button" id="mmx">${esc(tx.mmx)}</button></div>`;
   document.body.appendChild(o); const q=i=>o.querySelector("#"+i);
-  q("mmcp").onclick=()=>{ const b=q("mmcp"); const done=()=>{ b.textContent=tx.mmok; setTimeout(()=>{ b.textContent=tx.mmcp; },1500); }; try{ navigator.clipboard.writeText(num.replace(/[^0-9+]/g,"")).then(done,done); }catch(_){ done(); } };
-  const go=p=>{ window.__pay={p:p,ref:ref,id:p?(q("mmid").value||"").replace(/[^A-Za-z0-9 ._-]/g,"").trim().slice(0,30):""}; window.__mmDone=1; o.remove(); send(); };
+  const draw=()=>{ q("mmnet").textContent=tx.mm2+" · "+String(cur.k||"Mobile Money").slice(0,24); q("mmnum").textContent=String(cur.n).slice(0,22); q("mmacc").textContent=cur.a?tx.mm4+": "+String(cur.a).slice(0,40):""; }; draw();
+  o.querySelectorAll(".pl").forEach(b=>b.onclick=()=>{ cur=MS[+b.dataset.k]; o.querySelectorAll(".pl").forEach(x=>x.setAttribute("aria-pressed",String(x===b))); draw(); });
+  q("mmcp").onclick=()=>{ const b=q("mmcp"); const done=()=>{ b.textContent=tx.mmok; setTimeout(()=>{ b.textContent=tx.mmcp; },1500); }; try{ navigator.clipboard.writeText(String(cur.n).replace(/[^0-9+]/g,"")).then(done,done); }catch(_){ done(); } };
+  const go=p=>{ window.__pay={p:p,ref:ref,k:String(cur.k||"Mobile Money"),t:String(cur.n),id:p?(q("mmid").value||"").replace(/[^A-Za-z0-9 ._-]/g,"").trim().slice(0,30):""}; window.__mmDone=1; o.remove(); send(); };
   q("mmp").onclick=()=>go(1); q("mmc").onclick=()=>go(0); q("mmx").onclick=()=>o.remove(); o.addEventListener("click",e=>{ if(e.target===o) o.remove(); });
 }
 function send(){
@@ -543,7 +546,7 @@ function send(){
     if(f.t==="sel") v=f.o[+v][sl==="fr"?0:1]; if(f.t==="date") v=new Date(v+"T12:00").toLocaleDateString(sl==="fr"?"fr-FR":"en-GB",{day:"numeric",month:"short",year:"numeric"}); ex.push((sl==="fr"?f.fr:f.en).replace(/\s*\(.*\)$/,"")+": "+v); }
   if(D.biz==="hotel"){ const a=$("f_d1").value, b=$("f_d2").value; if(!a||!b||b<=a){ fe.textContent=tx.e1; fe.hidden=false; $("fm").scrollIntoView({block:"center"}); return; } }
   let payTx="", payEx="";
-  if(mmOk()&&tot>0&&!NOTOT.includes(D.biz)&&!SVM){ if(!window.__mmDone){ mmSheet(tot); return; } window.__mmDone=0; const P=window.__pay||{}, sp=T[sl]; payTx="\n"+(P.p?sp.mpaid.replace("{a}",fm(tot,sl)).replace("{n}",String(D.mm.k||"Mobile Money")).replace("{t}",String(D.mm.n)).replace("{r}",P.ref)+(P.id?" "+sp.mid+" "+P.id:""):sp.mcod); payEx=payTx.trim(); }
+  if(mmOk()&&tot>0&&!NOTOT.includes(D.biz)&&!SVM){ if(!window.__mmDone){ mmSheet(tot); return; } window.__mmDone=0; const P=window.__pay||{}, sp=T[sl]; payTx="\n"+(P.p?sp.mpaid.replace("{a}",fm(tot,sl)).replace("{n}",P.k||"Mobile Money").replace("{t}",P.t||"").replace("{r}",P.ref)+(P.id?" "+sp.mid+" "+P.id:""):sp.mcod); payEx=payTx.trim(); }
   const bk=BOOK.includes(D.biz);
   const sx=T[sl]; const text=sx.hi+" "+D.name+", "+(bk?sx.askB:sx.ask)+"\n"+ls.join("\n")+(tot>0&&!NOTOT.includes(D.biz)?"\n"+sx.total+": "+fm(tot,sl):"")+(ex.length?"\n"+ex.join("\n"):"")+(nm?"\n"+sx.nm+" "+nm:"")+payTx;
   try{ const OL=Object.keys(Q).map(k=>{const it=D.items[k];return {n:String(it.n||"").slice(0,120),q:Q[k],p:(+it.p>0?+it.p:0)};}); fetch(String(ECRICI.url).replace(/\/+$/,"")+"/rest/v1/rpc/order_create",{method:"POST",keepalive:true,headers:{apikey:ECRICI.key,"Content-Type":"application/json"},body:JSON.stringify({p_slug:slug,p_name:nm,p_lines:OL,p_total:(tot>0&&!NOTOT.includes(D.biz)?tot:0),p_extra:((()=>{ const pv=($("cph")&&$("cph").value||"").trim(); return (/^[+0-9 ()\-.]{7,22}$/.test(pv)&&pv.replace(/\D/g,"").length>=8?"Tel: "+pv+"\n":"")+ex.join("\n")+(payEx?"\n"+payEx:""); })()).trim()})}).catch(()=>{}); }catch(_){}
