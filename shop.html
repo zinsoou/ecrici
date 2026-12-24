@@ -164,6 +164,7 @@ body.nocov #hd::after{aspect-ratio:auto;height:22px;background:var(--hd,#0E1A4F)
 .pc .pr2{font-size:16.5px;font-weight:800;margin-top:4px}
 .add{height:34px;border-radius:9px;font-size:13px}.q{height:34px;border-radius:9px}.q button{height:34px}
 .pc .b{padding:10px 11px 11px}.pc .ct{padding-top:8px}
+body.nolg .id .lgw{display:none}body.nolg .id{grid-template-columns:1fr}body.nolg .id h1,body.nolg .id .vb,body.nolg .id .tag{grid-column:1}
 /* looks */
 body[data-th=beauty]{--bg:#FBF7F1;--card:#fff;--ink:#2A211B;--mut:#7A6C60;--line:#EADFD2;--acc:#9A7226;--sk:#F1E8DC;--sh:0 1px 2px rgba(60,40,20,.05),0 8px 22px rgba(60,40,20,.07);--vf:#067647;--vfb:#ECFDF3}
 body[data-th=beauty] h1,body[data-th=beauty] .pc .n,body[data-th=beauty] h2{font-family:Georgia,"Times New Roman",serif}
@@ -423,7 +424,7 @@ function svSetup(){ document.body.classList.add("svm"); const f=$("fm"); if(f) f
   pfRender(); }
 function draw(){
   SVM=SVB.includes(D.biz); _pg=null; document.body.classList.toggle("svm",SVM);
-  try{ const t=String(D.tr||""),b=String(D.biz||""); document.body.dataset.th=/^(cardealer|carhire|autoparts|mechanic|autoelec|bodywork|tyres|motofix|caracbat|towing|carwash|driver|bus)$/.test(t)?"auto":/^(cosmetics|hairdresser|barber|makeup|lashes|henna|nails|spa|wigs)$/.test(t)||b==="beauty"?"beauty":/^(clothes|tailor|cobbler|jeweller|embroidery|sewfix)$/.test(t)?"fashion":(b==="food"||/^(bakery|restaurant|fastfood|maquis|grill|cafe|bar|caterer|drinks)$/.test(t))?"food":(b==="electronics"||/^(phones|computers|tv|generators|appliances|computerfix|phonefix|tvfix|appfix|cctv|it)$/.test(t))?"tech":"gen"; document.body.classList.toggle("nocov",!okU(D.cover)); }catch(e){}
+  try{ const t=String(D.tr||""),b=String(D.biz||""); document.body.dataset.th=["beauty","auto","fashion","tech","food","gen"].includes(D.th)?D.th:/^(cardealer|carhire|autoparts|mechanic|autoelec|bodywork|tyres|motofix|caracbat|towing|carwash|driver|bus)$/.test(t)?"auto":/^(cosmetics|hairdresser|barber|makeup|lashes|henna|nails|spa|wigs)$/.test(t)||b==="beauty"?"beauty":/^(clothes|tailor|cobbler|jeweller|embroidery|sewfix)$/.test(t)?"fashion":(b==="food"||/^(bakery|restaurant|fastfood|maquis|grill|cafe|bar|caterer|drinks)$/.test(t))?"food":(b==="electronics"||/^(phones|computers|tv|generators|appliances|computerfix|phonefix|tvfix|appfix|cctv|it)$/.test(t))?"tech":"gen"; document.body.classList.toggle("nocov",!okU(D.cover)); document.body.classList.toggle("nolg",!!D.nl); }catch(e){}
   document.title=D.name; $("nm").textContent=nice(D.name); $("sh").textContent="↗ "+tx.share; $("sh").hidden=false; $("sh").onclick=share; try{ const ml=$("mylg"); if(ml&&isOwn()){ ml.textContent=(dl==="fr"?"← Mon espace":"← My ledger"); ml.hidden=false; } }catch(e){ console.error("mylg",e.message); }
   if(/^#[0-9a-f]{6}$/i.test(D.col||"")){ document.documentElement.style.setProperty("--hd",D.col); document.querySelector('meta[name=theme-color]').content=D.col; }
   if(okU(D.cover)) $("hd").style.setProperty("--bn","url('"+encodeURI(D.cover).replace(/'/g,"%27")+"')");
