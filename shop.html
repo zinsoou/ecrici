@@ -250,6 +250,40 @@ body:not([data-th=fashion]) .hc{padding:18px 16px 16px}
 .fr .pc .b{flex:1;display:flex;flex-direction:column}
 .fr .pc .ct{margin-top:auto}
 [data-th=fashion] .pc .pr2{font-weight:700;font-size:15.5px;color:var(--ink)}
+
+/* v337 round 1: whole photos, compact hero, compact buttons, desktop */
+#hd{height:150px}
+body:not([data-th=fashion]) #hd{height:158px}
+.pc .im{background:#fff}
+body:not([data-th=fashion]):not([data-th=food]) .pc .im img{object-fit:contain}
+[data-th=gen] .pc .im{aspect-ratio:1/1}
+body:not([data-th=fashion]) .hc .lgw{width:60px;height:60px;border-radius:16px}
+body:not([data-th=fashion]) .hc{column-gap:12px;padding:14px 16px 14px}
+body:not([data-th=fashion]) .hc h1{font-size:22px}
+[data-th=fashion] .hc .lgw{width:68px;height:68px;margin-bottom:6px}
+[data-th=fashion] .hc{padding:16px 16px 14px}
+.hc .chp{margin-top:10px;padding-top:10px}
+.add{height:34px;border-radius:9px;font-size:13px}
+.pc .q button{height:34px}
+.pc .n{font-size:14px;font-weight:600;line-height:1.3}
+.pc .pr2{font-size:16px;font-weight:800;margin-top:4px}
+.pc .ct{padding-top:8px}
+.pc .b{padding:10px 11px 11px}
+[data-th=fashion] .pc .b{padding:10px 2px}
+@media(min-width:900px){
+ .w{max-width:1120px}
+ #hd{height:230px}body:not([data-th=fashion]) #hd{height:230px}
+ body:not([data-th=fashion]) .hc .lgw{width:84px;height:84px;border-radius:22px}
+ body:not([data-th=fashion]) .hc h1{font-size:30px}
+ [data-th=fashion] .hc .lgw{width:96px;height:96px}
+ body:not([data-th=fashion]) .hc .qa{max-width:480px}
+ [data-th=fashion] .hc .qa{max-width:480px;margin-left:auto;margin-right:auto}
+ .pg{grid-template-columns:repeat(5,1fr);gap:16px}
+ .fr{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));overflow:visible;margin:0;padding:2px 0 10px}
+ body .fr .pc{flex:none;flex-basis:auto}
+ .more{max-width:360px;margin-left:auto;margin-right:auto}
+}
+@media(min-width:1280px){.pg{grid-template-columns:repeat(6,1fr)}}
 </style>
 </head>
 <body>
@@ -573,7 +607,8 @@ function ownPh(){ if(SVM||!isOwn()||!D||!Array.isArray(D.items)) return; const f
 function list(){
   const q=($("q")?$("q").value:"").trim().toLowerCase(); let g="",v="",rows="",mt=0;
   const pv=i=>D.items[i].p>0?D.items[i].p:(srt==="a"?1e15:-1); const ord=D.items.map((x,i)=>i).sort((a,b)=>(D.items[b].x?1:0)-(D.items[a].x?1:0)||(srt==="a"?pv(a)-pv(b):srt==="d"?pv(b)-pv(a):0)||a-b);
-  ord.forEach(i=>{ const x=D.items[i]; if(q&&!x.n.toLowerCase().includes(q)) return; if(cat==="~other"?x.c:cat&&x.c!==cat) return; if(brd&&x.b!==brd) return; mt++; if(mt>LM) return; const n=Q[i]||0;
+  const filt=!!(q||cat||brd||srt), fx=filt?[]:featIdx(), fxs=new Set(fx);
+  ord.forEach(i=>{ const x=D.items[i]; if(fxs.has(i)) return; if(q&&!x.n.toLowerCase().includes(q)) return; if(cat==="~other"?x.c:cat&&x.c!==cat) return; if(brd&&x.b!==brd) return; mt++; if(mt>LM) return; const n=Q[i]||0;
     const im=imgs(x), ctl=x.a?(n?`<div class="q"><button data-i="${i}" data-d="-1" aria-label="-1">−</button><i>${n}</i><button data-i="${i}" data-d="1" aria-label="+1">+</button></div>`:`<button class="add" data-i="${i}" data-d="1">${esc(addTx())}</button>`):`<span class="outl">${esc(tx.out)}</span>`;
     const pr=x.p>0?`<div class="pr2">${esc(x.f||fm(x.p))}</div>`:(x.q?`<div class="pr2">${esc(x.q)}</div>`:"");
     if(SVM){ const u=waLink(svMsg(x)); rows+=`<div class="sv${x.a?"":" off"}" data-it="${i}"><div class="si">${icoFor(x.n)}</div><div class="st"><b>${esc(nice(x.n))}</b>${itRt(x)}${dsc(x)?`<small>${esc(dsc(x).slice(0,90))}</small>`:""}${x.p>0?`<span class="sp">${esc(x.f||fm(x.p))}</span>`:(x.q?`<span class="sp qt">${esc(x.q)}</span>`:"")}</div>${x.a?(u?`<a class="sw" href="${esc(u)}" rel="noopener" aria-label="${esc(tx.wa)}">${SV.wa}${esc(D.biz==="beauty"||D.biz==="health"?tx.bk:D.biz==="school"?tx.inq:tx.rq)}</a>`:""):`<span class="outl">${esc(tx.unv)}</span>`}</div>`; return; }
@@ -582,7 +617,6 @@ function list(){
     else g+=gcard(i); });
   const moreB=mt>LM?`<button class="more" type="button" data-more="1">${esc(tx.more.replace("{n}",mt-LM))}</button>`:"";
   if(SVM){ $("l").innerHTML=rows?`<div class="svl">${rows}</div>`+moreB:(D.items.length?`<div class="msg">${esc(tx.none)}</div>`:emptyCard()); try{ ownPh(); }catch(e){} return; }
-  const filt=!!(q||cat||brd||srt), fx=filt?[]:featIdx();
   const feat=fx.length?`<div class="fh"><h3>${esc(tx.feat)}</h3></div><div class="fr">${fx.map(gcard).join("")}</div>`:""; if($("ft")) $("ft").innerHTML=feat;
   $("l").innerHTML=!D.items.length?emptyCard():((v||"")+(g?`<div class="pg${D.items.some(x=>imgs(x).length)?"":" nm"}">${g}</div>`:"")+moreB)||`<div class="msg">${esc(tx.none)}</div>`;
   try{ ownPh(); }catch(e){}
