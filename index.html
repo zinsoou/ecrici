@@ -1000,7 +1000,7 @@ const PAYM=(()=>{ const base=["MTN MoMo","Moov Money","Orange Money","Wave","Air
 /* payment methods: this country's own come first (nothing is removed from the list) */
 const payOpts=()=>{ const loc=(C().pay||[]).filter(m=>PAYM.includes(m)); return [...loc,...PAYM.filter(m=>!loc.includes(m))]; };
 const payRows=()=>{ const sh=S.shop; if(Array.isArray(sh.pay)) return sh.pay; return String(sh.payinfo||"").split(/\r?\n/).map(v=>v.trim()).filter(Boolean).map(v=>({m:"Other",n:v,a:""})); };
-const pmList=()=>payRows().filter(r=>r&&r.m&&r.m!=="Bank"&&r.m!=="Other"&&String(r.n||"").replace(/\D/g,"").length>=8).slice(0,3).map(r=>({k:String(r.m).slice(0,24),n:String(r.n).replace(/[^0-9+ ().-]/g,"").trim().slice(0,20),...(String(r.a||"").trim()?{a:String(r.a).trim().slice(0,40)}:{})}));
+const pmList=()=>payRows().filter(r=>r&&r.m&&r.m!=="Other"&&String(r.n||"").replace(/\D/g,"").length>=8).slice(0,3).map(r=>({k:String(r.m).slice(0,24),n:String(r.n).replace(r.m==="Bank"?/[^0-9A-Za-z+ ().,'\/-]/g:/[^0-9+ ().-]/g,"").trim().slice(0,r.m==="Bank"?60:20),...(String(r.a||"").trim()?{a:String(r.a).trim().slice(0,40)}:{})}));
 const payLabel=m=>m==="Bank"?t("pay_bank"):m==="Other"?"":m;
 const payLines=()=>payRows().filter(r=>r&&String(r.n||"").trim()).map(r=>{ const lb=payLabel(r.m); return `${lb?lb+": ":""}${String(r.n).trim()}${String(r.a||"").trim()?` (${String(r.a).trim()})`:""}`; });
 const custPhone=id=>{ const c=id?custById(id):null; return c&&c.phone?fmtPhone(c.phone):""; };
@@ -2508,10 +2508,12 @@ function lnCard(){
   return `<section class="sec"><div class="card lnc" style="display:block"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>🚀 ${pgSell()?lx("Lancez votre boutique en ligne","Launch your online shop"):lx("Lancez votre page en ligne","Launch your online page")}</b><button class="btn small ghost" data-act="ln-x" aria-label="${lx("Masquer","Hide")}">×</button></div><div class="lnbar"><i style="width:${p}%"></i></div><div class="note" style="margin:0 0 8px">${s.done}/6 · ${lx("Prochaine étape : ","Next step: ")}<b>${esc(nx.t)}</b></div><button class="btn primary" data-act="ln-open">${s.done?lx("Continuer","Continue"):lx("Commencer","Start")}</button></div></section>`;
 }
 function lnHead(i,title,sub){ return `<button class="btn small ghost bk" data-act="ln-list">← ${lx("Étapes","Steps")}</button><div class="lnbar"><i style="width:${Math.round((i+1)/6*100)}%"></i></div><h2 style="margin:6px 0 4px">${title}</h2>${sub?`<p class="note" style="margin:0 0 10px">${sub}</p>`:""}`; }
-function lnPayBlock(){ const rows=payRows(), cur=rows.find(r=>r&&r.m&&r.m!=="Bank"&&r.m!=="Other")||{}, nets=payOpts().filter(m=>m!=="Bank"&&m!=="Other");
-  return `<div class="card" style="margin:0 0 12px;display:block"><b>💰 ${lx("Soyez payé même quand vous dormez","Get paid while you sleep")}</b><p class="note" style="margin:4px 0 8px">${lx("Ajoutez votre numéro Mobile Money. Vos clients vous paient directement, de jour comme de nuit, et vous recevez la commande sur WhatsApp, marquée « Payé ».","Add your Mobile Money number. Customers pay you directly, day or night, and you get the order on WhatsApp marked “Paid”.")}</p>
-  <select id="ln-pmk" aria-label="${lx("Réseau","Network")}">${nets.map(n=>`<option${(cur.m||nets[0])===n?" selected":""}>${esc(n)}</option>`).join("")}</select>
-  <input id="ln-pmn" inputmode="tel" maxlength="20" autocomplete="off" style="margin-top:6px" value="${esc(cur.n||"")}" placeholder="${lx("Numéro Mobile Money","Mobile Money number")}">
+const pmPh=m=>m==="Bank"?lx("Banque et numéro de compte, ex. Ecobank 0123456789","Bank and account number, e.g. GTBank 0123456789"):["OPay","PalmPay"].includes(m)?lx("Numéro de compte","Account number"):lx("Numéro Mobile Money","Mobile Money number");
+window.pmPh=pmPh;
+function lnPayBlock(){ const rows=payRows(), cur=rows.find(r=>r&&r.m&&r.m!=="Other")||{}, nets=payOpts().filter(m=>m!=="Other"), sel=cur.m||nets[0];
+  return `<div class="card" style="margin:0 0 12px;display:block"><b>💰 ${lx("Soyez payé même quand vous dormez","Get paid while you sleep")}</b><p class="note" style="margin:4px 0 8px">${lx("Ajoutez votre numéro Mobile Money ou votre compte bancaire. Vos clients vous paient directement, de jour comme de nuit, et vous recevez la commande sur WhatsApp, marquée « Payé ».","Add your Mobile Money number or bank account. Customers pay you directly, day or night, and you get the order on WhatsApp marked “Paid”.")}</p>
+  <select id="ln-pmk" aria-label="${lx("Moyen de paiement","Payment method")}" onchange="document.getElementById('ln-pmn').placeholder=window.pmPh(this.value)">${nets.map(n=>`<option value="${esc(n)}"${sel===n?" selected":""}>${esc(n==="Bank"?lx("Banque (virement)","Bank (transfer)"):n)}</option>`).join("")}</select>
+  <input id="ln-pmn" inputmode="${sel==="Bank"?"text":"tel"}" maxlength="${sel==="Bank"?60:20}" autocomplete="off" style="margin-top:6px" value="${esc(cur.n||"")}" placeholder="${esc(pmPh(sel))}">
   <input id="ln-pma" maxlength="40" autocomplete="off" style="margin-top:6px" value="${esc(cur.a||"")}" placeholder="${lx("Nom du compte (facultatif)","Account name (optional)")}">
   <p class="note" style="margin:6px 0 0">${lx("L'argent arrive directement chez vous. Ecrici n'y touche jamais. Vérifiez votre compte avant de livrer.","The money goes straight to you. Ecrici never touches it. Check your account before you deliver.")}</p></div>`; }
 function lnModal(m){
@@ -2659,9 +2661,9 @@ function lnNext(){
     if(!intlPhone(ph)){ m.err=lx("Entrez un numéro WhatsApp valide.","Enter a valid WhatsApp number."); return renderModal(); }
     if(!city){ m.err=lx("Choisissez votre ville.","Choose your city."); return renderModal(); }
     S.shop.cat=Object.assign({},S.shop.cat||{},{phone:ph,city,area:g("ln-area").trim().slice(0,40)}); if(!S.shop.phone) S.shop.phone=ph; save(); }
-  if(i===4){ const pn=g("ln-pmn").replace(/[^0-9+ ().-]/g,"").trim().slice(0,20);
-    if(pn){ if(pn.replace(/\D/g,"").length<8){ m.err=lx("Entrez un numéro Mobile Money valide, ou laissez vide.","Enter a valid Mobile Money number, or leave it empty."); return renderModal(); }
-      const rows=payRows().map(r=>Object.assign({},r)), k=rows.findIndex(r=>r&&r.m&&r.m!=="Bank"&&r.m!=="Other"), row={m:g("ln-pmk")||"MTN MoMo",n:pn,a:g("ln-pma").trim().slice(0,60)};
+  if(i===4){ const pk=g("ln-pmk")||"MTN MoMo", pn=g("ln-pmn").replace(pk==="Bank"?/[^0-9A-Za-z+ ().,'\/-]/g:/[^0-9+ ().-]/g,"").trim().slice(0,pk==="Bank"?60:20);
+    if(pn){ if(pn.replace(/\D/g,"").length<8){ m.err=lx("Entrez un numéro valide, ou laissez vide.","Enter a valid number, or leave it empty."); return renderModal(); }
+      const rows=payRows().map(r=>Object.assign({},r)), k=rows.findIndex(r=>r&&r.m===pk), row={m:pk,n:pn,a:g("ln-pma").trim().slice(0,60)};
       if(k>=0) rows[k]=row; else rows.unshift(row); S.shop.pay=rows.slice(0,3); S.shop.payinfo=""; save(); }
     const hp=g("ln-hp"), hrs=(hp==="~"?g("ln-hrs"):hp).trim().slice(0,70), tag=g("ln-tag").trim().slice(0,120); const _dl=DLB.includes(biz())?g("ln-dl"):undefined, _da=g("ln-da").trim().slice(0,80); S.shop.cat=Object.assign({},S.shop.cat||{},{hrs,tag},_dl!==undefined?{dl:_dl,da:_dl==="p"?"":_da}:{}); save(); if(S.shop.cat.on&&S.shop.cat.slug) window.__catPub(true).catch(()=>{}); }
   m.err=""; m.i=Math.min(5,i+1); render();
