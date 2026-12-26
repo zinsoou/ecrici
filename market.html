@@ -146,7 +146,7 @@ let _rl=false;try{ const n=performance.getEntriesByType("navigation")[0]; _rl=!!
 if(_rl&&(sp.has("q")||sp.has("c")||sp.has("b")||sp.has("o")||(function(){ try{ return !!localStorage.getItem("ecrici-market-co"); }catch(e){ return false; } })())){ const l0=sp.get("l"); sp=new URLSearchParams(); if(l0) sp.set("l",l0); try{ localStorage.removeItem("ecrici-market-co"); }catch(e){} try{ history.replaceState(null,"",location.pathname+(l0?"?l="+encodeURIComponent(l0):"")); }catch(e){} }
 let lg=sp.get("l")||(localStorage.getItem("ecrici-lang")||((navigator.language||"en").slice(0,2)==="fr"?"fr":"en"));lg=lg==="fr"?"fr":"en";
 let q=(sp.get("q")||"").slice(0,60),co=(sp.get("c")||"").toUpperCase(),bz=sp.get("b")||"",off=0,poff=0,tm=null,seq=0;
-let v4=true,vid="";try{ vid=localStorage.getItem("ecrici-vid")||""; if(!vid){ vid=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now()).replace(/-/g,"").slice(0,32); localStorage.setItem("ecrici-vid",vid); } }catch(e){ vid=String(Math.random()).slice(2,14)+"x"; }
+let carry=[],v4=true,vid="";try{ vid=localStorage.getItem("ecrici-vid")||""; if(!vid){ vid=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now()).replace(/-/g,"").slice(0,32); localStorage.setItem("ecrici-vid",vid); } }catch(e){ vid=String(Math.random()).slice(2,14)+"x"; }
 const trk=(slug,item,kind)=>{ try{ rpc("promo_track",{p_slug:slug,p_item:String(item||"").slice(0,120),p_kind:kind,p_vid:vid}).catch(()=>{}); }catch(e){} };
 let sort=["price_asc","price_desc","new"].includes(sp.get("o"))?sp.get("o"):"",v2=true,v3=true;
 const BASE=String(ECRICI.url).replace(/\/+$/,""), IMGP=BASE+"/storage/v1/object/public/catalog/";
@@ -253,10 +253,10 @@ async function call(fn,base){ if(v4&&fn==="market_products"){ try{ const r4=awai
   let r=await rpc(fn,withNear(base)); if(!r.ok&&fn==="market_search") r=await rpc(fn,base); return r; }
 async function loadProducts(more,my){
   try{ const r=await call("market_products",{p_q:q,p_country:co||null,p_biz:bz||null,p_limit:8,p_offset:poff}); if(!r.ok) throw 0; const j=await r.json(); if(my!==seq) return;
-    let ok=j.filter(x=>okImg(x.i)), spk=new Set(), xt=0; if(!more){ const sps=sort==="price_asc"||sort==="price_desc"?[]:ok.filter(x=>x.boost).slice(0,6); ok=ok.filter(x=>!sps.includes(x)); sps.forEach(x=>spk.add(x.slug+"|"+x.n)); $("sp").innerHTML=sps.length?`<h2>${esc(tx().sph)}</h2><div class="spr">${sps.map(pcard).join("")}</div><p class="spd">${esc(tx().spd)}</p>`:""; $("sp").hidden=!sps.length; }
+    let ok=(more?carry.splice(0):[]).concat(j.filter(x=>okImg(x.i))), spk=new Set(), xt=0; if(!more) carry=[]; if(!more){ const sps=sort==="price_asc"||sort==="price_desc"?[]:ok.filter(x=>x.boost).slice(0,6); ok=ok.filter(x=>!sps.includes(x)); sps.forEach(x=>spk.add(x.slug+"|"+x.n)); $("sp").innerHTML=sps.length?`<h2>${esc(tx().sph)}</h2><div class="spr">${sps.map(pcard).join("")}</div><p class="spd">${esc(tx().spd)}</p>`:""; $("sp").hidden=!sps.length; }
     let last=j.length;
     while(!more&&last>=8&&ok.length<6&&xt<2){ const r2=await call("market_products",{p_q:q,p_country:co||null,p_biz:bz||null,p_limit:8,p_offset:poff+8*(xt+1)}); xt++; if(!r2.ok) break; const j2=await r2.json(); if(my!==seq) return; last=j2.length; j2.forEach(x=>{ if(okImg(x.i)&&!spk.has(x.slug+"|"+x.n)) ok.push(x); }); }
-    const pr=ok.filter(x=>!isSv(x)), sv=ok.filter(isSv); if(!more){ $("pg").innerHTML=""; $("sg2").innerHTML=""; $("ps").hidden=!pr.length; $("ss").hidden=!sv.length; }
+    const pr=ok.filter(x=>!isSv(x)), sv=ok.filter(isSv); { const hasMore=(xt?last:j.length)>=8, shown=$("pg").querySelectorAll(".pc").length*(more?1:0); if(hasMore&&(shown+pr.length)%2===1&&pr.length){ carry.push(pr.pop()); } } if(!more){ $("pg").innerHTML=""; $("sg2").innerHTML=""; $("ps").hidden=!pr.length; $("ss").hidden=!sv.length; }
     $("pg").insertAdjacentHTML("beforeend",pr.map(pcard).join("")); $("sg2").insertAdjacentHTML("beforeend",sv.map(pcard).join("")); if(sv.length) $("ss").hidden=false; if(pr.length) $("ps").hidden=false; poff+=j.length+8*xt; $("pm").innerHTML=(xt?last:j.length)>=8?`<button class="more" id="pmb" type="button">${esc(tx().more)}</button>`:""; if($("pmb")) $("pmb").onclick=()=>loadProducts(true,seq);
   }catch(e){ if(!more){ $("ps").hidden=true; $("ss").hidden=true; } } }
 async function load(more){ const my=++seq;
