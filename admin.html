@@ -468,7 +468,7 @@ function vBoost(){
     <label class="muted" style="display:block;margin-top:8px"><input type="checkbox" data-bf="${esc(id)}|active" ${p.active===false?"":"checked"}> Available to sellers</label>
     <div class="row" style="margin-top:8px"><button class="p" data-bo="save" data-id="${esc(id)}">Save package</button></div></details></div>`; };
   const shown=cs.filter(c=>boShow==="all"||(boShow==="active"?["active","paused","suspended","pending"].includes(c.status):c.status===boShow));
-  const row=c=>{ const live=["active","paused","suspended"].includes(c.status); return `<div class="card"><div class="item"><div class="grow"><div class="name">${esc(c.item)}</div><div class="muted">${esc(c.slug)} · ${esc(c.pkg||"")} · ${boMoney(c.amount)} ${esc(c.currency||"")} · <b>${esc(c.status)}</b>${c.until?" · until "+esc(c.until):""}</div><div class="muted">${c.imp||0} impressions · ${c.vw||0} views · ${c.clk||0} clicks · ${c.wa||0} WhatsApp</div></div></div>
+  const row=c=>{ const live=["active","paused","suspended"].includes(c.status); return `<div class="card"><div class="item"><div class="grow"><div class="name">${esc(c.item)}</div><div class="muted">${esc(c.slug)} · ${c.pkg==="admin"?"free (admin)":esc(c.pkg||"")} · ${c.pkg==="admin"?"0":boMoney(c.amount)} ${esc(c.currency||"")} · <b>${esc(c.status)}</b>${c.until?" · until "+esc(c.until):""}</div><div class="muted">${c.imp||0} impressions · ${c.vw||0} views · ${c.clk||0} clicks · ${c.wa||0} WhatsApp</div></div></div>
     ${live?`<div class="row" style="margin-top:6px">${c.status==="paused"||c.status==="suspended"?`<button class="p" data-bo="set" data-id="${esc(c.id)}" data-st="active">Resume</button>`:`<button data-bo="set" data-id="${esc(c.id)}" data-st="paused">Pause</button>`}${c.status!=="suspended"?`<button class="d" data-bo="set" data-id="${esc(c.id)}" data-st="suspended">Suspend</button>`:""}<button data-bo="set" data-id="${esc(c.id)}" data-st="refunded">Mark refunded</button><button class="d" data-bo="set" data-id="${esc(c.id)}" data-st="cancelled">Cancel</button></div>`:""}</div>`; };
   return `<h2>Product boosts</h2><div class="muted">Sellers pay in the app. Packages and prices below are what they see. Refunds are done in FedaPay first, then marked here.</div>${kp}${sub}
    <h2>Packages</h2>${(bo.packages||[]).map(p=>pk(p,false)).join("")}${boNew?pk(null,true):`<div class="row"><button data-bo="new">+ Add a package</button></div>`}
@@ -498,7 +498,7 @@ function vPromo(live){
     const eligible=p.verified&&p.logo&&/^https:\/\//.test(p.logo);
     h+=`<div class="muted" style="margin:8px 0 4px"><b>Featured page</b> (on top in its city, marked Sponsored)</div>`;
     h+=eligible?`<div class="row">${[7,14,30].map(n=>`<button class="p" data-pm="feat" data-days="${n}" data-slug="${esc(p.slug)}">${f?"Extend ":""}${n} days</button>`).join("")}${f?`<button class="d" data-pm="unfeat" data-slug="${esc(p.slug)}">Remove</button>`:""}</div>`:`<div class="muted">Needs the Verified badge and a logo first.</div>`;
-    h+=`<div class="muted" style="margin:12px 0 4px"><b>Boost products or services</b> (up to 3, first in Popular products)</div>`;
+    h+=`<div class="muted" style="margin:12px 0 4px"><b>Boost products or services</b> (up to 5 once the boost SQL is installed, 3 before; first in Popular products)</div>`;
     if(bs.length) h+=`<div class="muted">Active: ${bs.map(b=>esc(b.n)+" (until "+esc(b.until)+")").join(", ")}</div>`;
     h+=pmItems.length?pmItems.map((n,i)=>`<div class="row" style="margin:4px 0"><button data-pmi="${i}" class="${pmSel.includes(i)?"p":""}" style="text-align:left">${pmSel.includes(i)?"✔ ":""}${esc(n)}</button></div>`).join(""):`<div class="muted">Loading items…</div>`;
     h+=`<div class="row" style="margin-top:8px">${[7,14,30].map(n=>`<button class="p" data-pm="boost" data-days="${n}" data-slug="${esc(p.slug)}">Boost ${n} days</button>`).join("")}${bs.length?`<button class="d" data-pm="unboost" data-slug="${esc(p.slug)}">Clear boosts</button>`:""}</div>`;
@@ -521,8 +521,13 @@ async function pmAct(slug,a,days){
   const until=n=>{ const d=new Date(); d.setUTCDate(d.getUTCDate()+Number(n)); return d.toISOString().slice(0,10); };
   if(a==="feat"){ const base=feat&&feat>today()?feat:today(); const d=new Date(base+"T12:00:00Z"); d.setUTCDate(d.getUTCDate()+Number(days)); feat=d.toISOString().slice(0,10); }
   else if(a==="unfeat") feat=null;
-  else if(a==="unboost") bs=[];
-  else if(a==="boost"){ if(!pmSel.length){ err="Tap up to 3 items to boost first."; draw(); return; } bs=pmSel.slice(0,3).map(i=>({n:pmItems[i],until:until(days)})); }
+  else if(a==="unboost"){ bs=[]; if(bo&&!boNo) await api("/rest/v1/rpc/admin_boost_clear",{method:"POST",body:{p_slug:slug}}); }
+  else if(a==="boost"){ if(!pmSel.length){ err="Tap up to "+((bo&&!boNo)?5:3)+" items to boost first."; draw(); return; }
+    if(bo&&!boNo){ const g=await api("/rest/v1/rpc/admin_boost_grant",{method:"POST",body:{p_slug:slug,p_items:pmSel.map(i=>pmItems[i]),p_days:Number(days)}});
+      const gr=g.ok?String(g.json==null?"":g.json).replace(/^"|"$/g,""):"";
+      if(!g.ok){ err="Not saved."; draw(); return; } if(gr==="limit"){ err="Maximum 5 boosted products running at the same time for one shop."; } else if(gr&&gr!=="ok"){ err="Not saved ("+gr+")."; }
+      await boLoad(); pmSel=[]; if(!err) msg="Free boost active: "+slug+" ("+days+" days)"; draw(); return; }
+    bs=pmSel.slice(0,3).map(i=>({n:pmItems[i],until:until(days)})); }
   const r=await api("/rest/v1/rpc/admin_promo_set",{method:"POST",body:{p_slug:slug,p_feat:feat,p_boost:bs}});
   const res=r.ok?String(r.json==null?"":r.json).replace(/^"|"$/g,""):"";
   if(!r.ok){ err=r.status===404?"Run upgrade-v135-featured.sql in Supabase first.":r.status===401?"Session ended. Log in again.":"Not saved."; draw(); return; }
@@ -533,7 +538,7 @@ async function pmAct(slug,a,days){
   const rp=await api("/rest/v1/catalog_promos?select=*&limit=1000"); promos={}; if(rp.ok&&Array.isArray(rp.json)) rp.json.forEach(y=>{ promos[y.slug]=y; });
   pmSel=[]; msg=a==="feat"?"Featured until "+feat+": "+slug:a==="unfeat"?"Featured removed: "+slug:a==="boost"?"Boost active: "+slug:"Boosts cleared: "+slug; draw();
 }
-function pmTog(i){ i=Number(i); const k=pmSel.indexOf(i); if(k>=0) pmSel.splice(k,1); else if(pmSel.length<3) pmSel.push(i); draw(); }
+function pmTog(i){ i=Number(i); const k=pmSel.indexOf(i); if(k>=0) pmSel.splice(k,1); else if(pmSel.length<((bo&&!boNo)?5:3)) pmSel.push(i); draw(); }
 /* ---- NOTICE (one message shown to every shop) ---- */
 const annLive=()=>ann.find(x=>x.active&&(!x.until||x.until>=today()));
 function vNotice(){ return vNotice0()+vMsgs(); }
