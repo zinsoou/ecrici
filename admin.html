@@ -201,7 +201,7 @@ function vMoney(){
   if(claims.length) out.push(`<h2>Payments to check (${claims.length})</h2>`+claims.map(c=>{ const s=shops.find(x=>x.id===c.shop_id)||{}; const amt=fmtAmt(P(s.country).base*c.months,s.country);
     return `<div class="card"><div class="item"><div class="av">₣</div><div class="grow"><div class="name">${esc(s.name||s.phone||"Unknown")}</div><div class="muted">${c.months} month${c.months>1?"s":""} · ${esc(amt)} · ref: ${esc(c.ref||"none")}</div></div></div><div class="muted">Check the money arrived, then confirm.</div><div class="row"><button class="p" data-id="${esc(c.shop_id)}" data-cid="${esc(c.id)}" data-a="claim-ok">Confirm</button><button data-id="${esc(c.shop_id)}" data-cid="${esc(c.id)}" data-a="claim-no">Reject</button></div></div>`; }).join(""));
   const due=shops.filter(s=>s.ref_status==="due"); if(due.length) out.push(`<h2>Rewards to pay (${due.length})</h2>`+due.map(s=>`<div class="card"><div class="item"><div class="av">★</div><div class="grow"><div class="name">${esc(s.referred_by)} · ${esc(fmtAmt(rew(s.country),s.country))}</div><div class="muted">for ${esc(s.name||s.phone)}</div></div><button class="p" data-id="${esc(s.id)}" data-a="refpaid">Mark paid</button></div></div>`).join(""));
-  return (out.length?out.join(""):`<div class="card"><div class="empty"><b>✓</b>No payment to check and no reward to pay.</div></div>`)+vPays();
+  return (out.length?out.join(""):`<div class="card"><div class="empty"><b>✓</b>No payment to check and no reward to pay.</div></div>`)+vFunnel()+vPays();
 }
 
 const wbGet=()=>{ try{ return JSON.parse(lsGet("ecrici-winback")||"{}"); }catch(e){ return {}; } };
@@ -450,6 +450,15 @@ function vPages(){
   const vf=`<h2>Verified badge</h2><div class="muted">Call the owner and check the shop first (phone, photo or ID). Then tap Verify. Verified pages show a green badge and come first in Market.</div><input id="pq" type="search" placeholder="Search pages" value="${esc(pq)}">`+list.map(p=>`<div class="card"><div class="item"><div class="av">${esc(ini(p.name||p.slug))}</div><div class="grow"><div class="name">${esc(p.name||p.slug)}${p.verified?` <span class="chip active">✔ Verified</span>`:""}</div><div class="muted">${esc(p.slug)}${p.phone?" · "+esc(p.phone):""}${p.listed?" · in Market":""}</div></div></div><div class="row"><a class="b" href="/shop.html?s=${encodeURIComponent(p.slug)}" target="_blank" rel="noopener">View page</a><button class="${p.verified?"":"p"}" data-vf="${p.verified?"off":"on"}" data-slug="${esc(p.slug)}">${p.verified?"Remove badge":"Verify"}</button></div></div>`).join("")+(live.length>40&&!pq?`<div class="muted">Showing 40 of ${live.length}. Use search.</div>`:"")+(!live.length?`<div class="card"><div class="empty">No live pages yet.</div></div>`:"");
   return kp+fl+vPromo(live)+vBoost()+vf;
 }
+/* ---- SIGNUP FUNNEL ---- */
+let fn=null, fnNo=false;
+async function fnLoad(){ const r=await api("/rest/v1/rpc/admin_funnel",{method:"POST",body:{p_days:30}}); if(r.ok&&r.json&&r.json.steps){ fn=r.json; fnNo=false; } else { fnNo=true; } }
+function vFunnel(){
+  if(fnNo) return `<h2>Signup funnel</h2><div class="muted">Run upgrade-v352-funnel.sql in Supabase to see where people stop.</div>`;
+  if(!fn) return "";
+  const L={preview:"Saw the preview",full:"Opened the full page",registered:"Finished setup",paypage:"Reached the payment page",started:"Started a payment",paid:"Paid"}, st=fn.steps||[], top=Math.max(1,...st.map(x=>x.n));
+  return `<h2>Signup funnel · last ${fn.days} days</h2><div class="card">`+st.map((x,i)=>{ const pv=i>0?st[i-1].n:0, pct=i>0&&pv>0?Math.round(100*x.n/pv)+"% of the step before":""; return `<div style="margin:6px 0"><div class="row" style="justify-content:space-between"><span>${esc(L[x.k]||x.k)}</span><b>${x.n}</b></div><div style="height:8px;border-radius:99px;background:rgba(127,127,127,.2);overflow:hidden"><div style="height:8px;width:${Math.round(100*x.n/top)}%;background:var(--acc,#4f6bff)"></div></div>${pct?`<div class="muted" style="font-size:12px">${pct}</div>`:""}</div>`; }).join("")+`<div class="muted" style="font-size:12px;margin-top:6px">Each person is counted once per step. Counts start from the day the update is installed.</div></div>`;
+}
 /* ---- PRODUCT BOOST SYSTEM ---- */
 let bo=null, boNo=false, boNew=false, boShow="active";
 const boMoney=n=>Number(n||0).toLocaleString("en-US");
@@ -642,7 +651,7 @@ async function load(){
   try{ const rf=await api("/rest/v1/fedapay_pay?select=*&order=created_at.desc&limit=100"); fpOk=rf.ok&&Array.isArray(rf.json); fpays=fpOk?rf.json:[]; }catch(e){ fpOk=false; fpays=[]; }
   const rr=await api("/rest/v1/catalog_reports?select=*&order=created_at.desc&limit=500"); reps=(rr.ok&&Array.isArray(rr.json))?rr.json:[];
   let rp=await api("/rest/v1/catalogs?select=slug,shop_id,active,blocked,listed,verified,created_at,city,country,logo:data->>logo,cover:data->>cover,name:data->>name,phone:data->>phone&order=created_at.desc&limit=1000"); if(!rp.ok) rp=await api("/rest/v1/catalogs?select=slug,shop_id,active,blocked,listed,verified,created_at,name:data->>name,phone:data->>phone&order=created_at.desc&limit=1000"); if(!rp.ok) rp=await api("/rest/v1/catalogs?select=slug,shop_id,active,blocked,listed,name:data->>name&limit=1000"); pages=(rp.ok&&Array.isArray(rp.json))?rp.json:[];
-  boLoad().then(()=>{ if(typeof draw==="function") draw(); });
+  boLoad().then(()=>{ if(typeof draw==="function") draw(); }); fnLoad().then(()=>{ if(typeof draw==="function") draw(); });
   const rpm=await api("/rest/v1/catalog_promos?select=*&limit=1000"); promos={}; pmNoSql=!rpm.ok; if(rpm.ok&&Array.isArray(rpm.json)) rpm.json.forEach(x=>{ promos[x.slug]=x; });
   const rv=await api("/rest/v1/catalog_reviews?select=id,slug,rating,name,body,done_at,hidden&done_at=not.is.null&order=done_at.desc&limit=300"); rvs=(rv.ok&&Array.isArray(rv.json))?rv.json:[];
   const rq=await api("/rest/v1/catalog_review_reports?select=review_id&limit=2000"); rvrep={}; if(rq.ok&&Array.isArray(rq.json)) rq.json.forEach(x=>{ rvrep[x.review_id]=(rvrep[x.review_id]||0)+1; });

@@ -559,6 +559,8 @@ async function catPublish(force, reserve) {
   } catch (e) { return { ok: false, offline: !!e.offline }; }
 }
 window.__catPub = catPublish;
+/* signup funnel: one private count per person, per step, per day (best effort, never blocks anything) */
+window.__fnl = step => { try { if (!sess || member) return; const k = "ecrici-fn-" + step, d = new Date().toISOString().slice(0, 10); if (lsGet(k) === d) return; lsSet(k, d); api("/rest/v1/rpc/track_funnel", { method: "POST", body: { p_step: step } }).catch(() => {}); } catch (e) {} };
 window.__openPay = () => openPay();
 window.__price = () => { try { const p = priceOf(curCountry()); return p.cur === "FCFA" ? String(p.base).replace(/\B(?=(\d{3})+$)/g, " ") + " FCFA " + (S.shop.lang === "en" ? "per month" : "par mois") : ""; } catch (e) { return ""; } };
 window.__waAdmin = txt => waLink(txt);
