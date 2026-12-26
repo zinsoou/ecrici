@@ -2936,12 +2936,12 @@ const DOC_CSS=`
 .doc .dp b{font-size:14px}.doc .dp span{display:block;font-size:12.5px;color:#5d6784}
 .doc .th,.doc .it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:start}
 .doc .th{margin-top:12px;padding:6px 8px;background:#f2f4fa;border-radius:6px;font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:#5d6784;font-weight:700}
-.doc .it{padding:9px 8px;border-bottom:1px solid #edf0f6}
+.doc .it{padding:9px 8px}.doc .qp{font-weight:500}
 .doc .it .d b{font-weight:600;display:block}.doc .it .d small{display:block;font-size:12px;color:#5d6784}
 .doc .a{text-align:right;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
 .doc .q,.doc .u{display:none}
 .doc .th .a{font-weight:700}
-.doc .tt{margin:12px 0 0 auto;max-width:300px}
+.doc .tt{margin:8px 0 0;border-top:0}.doc .tt .tr.b{border-top:2px solid var(--acc)}.doc .it:last-of-type{margin-bottom:6px}
 .doc .tr{display:flex;justify-content:space-between;gap:12px;padding:5px 8px;font-size:13.5px}
 .doc .tr.b{font-weight:800;font-size:15px;border-top:2px solid var(--acc);margin-top:4px;padding-top:9px}
 .doc .tr.s,.doc .tr.m{font-size:12px;color:#5d6784}
@@ -2957,7 +2957,7 @@ const DOC_CSS=`
 @media (min-width:481px){
  .doc{padding:26px 28px 22px}
  .doc .th,.doc .it{grid-template-columns:minmax(0,1fr) 70px 100px 110px}
- .doc .q,.doc .u{display:block;text-align:right;white-space:nowrap}.doc .qu{display:none}
+ .doc .q,.doc .u{display:block;text-align:right;white-space:nowrap}.doc .qu,.doc .qp,.doc .it .d small.qu{display:none}
  .doc.nq .th,.doc.nq .it{grid-template-columns:minmax(0,1fr) 110px}.doc.nq .q,.doc.nq .u{display:none}
 }`;
 (function(){ const s=document.createElement("style"); s.id="doccss"; s.textContent=DOC_CSS; document.head.appendChild(s); })();
@@ -2965,7 +2965,7 @@ function docHtml(m){
   const sh=m.sh, logo=sh.logoData&&/^data:image\//.test(sh.logoData)?sh.logoData:"";
   const nq=m.noq;
   const head=`<div class="th"><span>${esc(m.itemH)}</span>${nq?"":`<span class="q">${lx("Qté","Qty")}</span><span class="u">${lx("Prix unit.","Unit price")}</span>`}<span class="a">${lx("Montant","Amount")}</span></div>`;
-  const rows=m.rows.map(r=>`<div class="it"><div class="d"><b>${esc(r.d)}</b>${r.det?`<small>${esc(r.det)}</small>`:""}${(!nq&&!(r.qt==="1"&&m.kind==="receipt"))?`<small class="qu">${esc(r.qt)} × ${esc(r.u)}</small>`:""}</div>${nq?"":`<span class="q">${esc(r.qt)}</span><span class="u">${esc(r.u)}</span>`}<span class="a">${esc(r.a)}</span></div>`).join("");
+  const rows=m.rows.map(r=>`<div class="it"><div class="d"><b>${!nq?`<span class="qp">${esc(r.qt)} × </span>`:""}${esc(r.d)}</b>${r.det?`<small>${esc(r.det)}</small>`:""}${(!nq&&!(r.qt==="1"&&m.kind==="receipt"))?`<small class="qu">${esc(r.u)} ${lx("l'unité","each")}</small>`:""}</div>${nq?"":`<span class="q">${esc(r.qt)}</span><span class="u">${esc(r.u)}</span>`}<span class="a">${esc(r.a)}</span></div>`).join("");
   return `<article class="doc${nq?" nq":""}" style="--acc:${m.acc}">
   <div class="dh"><div class="dbr">${logo?`<img class="lg" alt="" src="${esc(logo)}">`:`<div class="mn">${esc(initialsOf(sh.name))}</div>`}<div class="dn"><b>${esc(sh.name)}</b>${m.contact.map(c=>`<span>${esc(c)}</span>`).join("")}</div></div>
    <div class="dti"><i>${esc(m.title)}</i><b>${esc(m.no)}</b><span>${esc(m.date)}</span></div></div>
@@ -3019,8 +3019,8 @@ function docPdfBuild(m,W,HP,fit){
     if(y+rh>BOT-30){ newPage(true); tableHead(); }
     let yy=y+19; dl.forEach(s=>{ txt(s,M+8,yy,"F2",10,INK); yy+=13; }); yy-=1; tl2.forEach(s=>{ txt(s,M+8,yy,"F1",8.5,MUT); yy+=11; });
     if(!m.noq){ txt(r.qt,QR,y+19,"F1",10,INK,"r"); txt(r.u,UR,y+19,"F1",10,INK,"r"); } txt(r.a,AR,y+19,"F2",10,INK,"r");
-    y+=rh; ln(M,W-M,y,LINE,0.6); });
-  const TW=wide?250:Math.round(IW*0.66), TX=W-M-TW; let th=14; m.tot.forEach(r=>{ th+=(r[2]==="hl"||r[2]==="red")?36:(r[2]==="b"?28:20); }); if(m.dueTxt) th+=22;
+    y+=rh; });
+  const TW=IW, TX=M; let th=14; m.tot.forEach(r=>{ th+=(r[2]==="hl"||r[2]==="red")?36:(r[2]==="b"?28:20); }); if(m.dueTxt) th+=22;
   if(y+th>BOT-20) newPage(true);
   y+=14;
   m.tot.forEach(r=>{ const kd=r[2]||"";

@@ -397,6 +397,7 @@ document.addEventListener("click",e=>{
   else if(d.vf) vfAct(d.slug,d.vf==="on");
   else if(d.rv) rvAct(d.id,d.rv);
   else if(d.pm) pmAct(d.slug,d.pm,d.days);
+  else if(d.bo) boAct(d.bo,d.id,d.st);
   else if(d.pmi!==undefined) pmTog(d.pmi);
 });
 /* ---- TODAY ---- */
@@ -447,7 +448,43 @@ function vPages(){
     return `<div class="card"><div class="item"><div class="av">${esc(ini(p.name||r.slug))}</div><div class="grow"><div class="name">${esc(p.name||r.slug)}</div><div class="muted">${esc(r.slug)} · ${r.n} report${r.n===1?"":"s"}${Object.keys(r.why).length?": "+Object.entries(r.why).map(([k,v])=>esc(k)+" ×"+v).join(", "):""}</div></div>${p.blocked?`<span class="chip suspended">OFF</span>`:""}</div><div class="row"><a class="b" href="${link}" target="_blank" rel="noopener">View page</a><button class="${p.blocked?"p":"d"}" data-pg="${p.blocked?"on":"off"}" data-slug="${esc(r.slug)}">${p.blocked?"Turn back on":"Turn off"}</button>${r.n?`<button data-pg="clear" data-slug="${esc(r.slug)}">Dismiss reports</button>`:""}</div></div>`; }).join(""):"";
   const list=live.filter(p=>!pq||((p.name||"")+" "+p.slug+" "+(p.phone||"")).toLowerCase().includes(pq.toLowerCase())).sort((a,b)=>(a.verified?1:0)-(b.verified?1:0)).slice(0,40);
   const vf=`<h2>Verified badge</h2><div class="muted">Call the owner and check the shop first (phone, photo or ID). Then tap Verify. Verified pages show a green badge and come first in Market.</div><input id="pq" type="search" placeholder="Search pages" value="${esc(pq)}">`+list.map(p=>`<div class="card"><div class="item"><div class="av">${esc(ini(p.name||p.slug))}</div><div class="grow"><div class="name">${esc(p.name||p.slug)}${p.verified?` <span class="chip active">✔ Verified</span>`:""}</div><div class="muted">${esc(p.slug)}${p.phone?" · "+esc(p.phone):""}${p.listed?" · in Market":""}</div></div></div><div class="row"><a class="b" href="/shop.html?s=${encodeURIComponent(p.slug)}" target="_blank" rel="noopener">View page</a><button class="${p.verified?"":"p"}" data-vf="${p.verified?"off":"on"}" data-slug="${esc(p.slug)}">${p.verified?"Remove badge":"Verify"}</button></div></div>`).join("")+(live.length>40&&!pq?`<div class="muted">Showing 40 of ${live.length}. Use search.</div>`:"")+(!live.length?`<div class="card"><div class="empty">No live pages yet.</div></div>`:"");
-  return kp+fl+vPromo(live)+vf;
+  return kp+fl+vPromo(live)+vBoost()+vf;
+}
+/* ---- PRODUCT BOOST SYSTEM ---- */
+let bo=null, boNo=false, boNew=false, boShow="active";
+const boMoney=n=>Number(n||0).toLocaleString("en-US");
+const boCp=o=>Object.entries(o||{}).map(([k,v])=>k+":"+v).join(", ");
+function vBoost(){
+  if(boNo) return `<h2>Product boosts</h2><div class="err" style="background:var(--bad-bg);padding:10px 12px;border-radius:12px;margin:8px 0">Run upgrade-v347-boost.sql in Supabase first.</div>`;
+  if(!bo) return `<h2>Product boosts</h2><div class="muted">Loading…</div>`;
+  const r=bo.rev||{}, cs=bo.campaigns||[];
+  const kp=`<div class="kpi"><button><b>${boMoney(r.total)}</b><span>earned (FCFA)</span></button><button><b>${r.active||0}</b><span>active</span></button><button><b>${r.expired||0}</b><span>expired</span></button><button><b>${r.paused||0}</b><span>paused</span></button></div>`;
+  const by=Object.entries(r.by_pkg||{}).map(([k,v])=>esc(k)+": "+boMoney(v)).join(" · "), cn=Object.entries(r.by_country||{}).map(([k,v])=>esc(k)+": "+boMoney(v)).join(" · ");
+  const sub=`<div class="muted">Payments: ${r.success||0} paid · ${r.pending||0} pending · ${r.failed||0} failed · ${boMoney(r.refunded)} refunded</div>${by?`<div class="muted">By package: ${by}</div>`:""}${cn?`<div class="muted">By country: ${cn}</div>`:""}`;
+  const fld=(id,f,l,v,t)=>`<label class="muted" style="display:block;margin-top:6px">${l}</label><input data-bf="${esc(id)}|${f}" ${t==="n"?'type="number" inputmode="numeric"':""} value="${esc(v)}">`;
+  const pk=(p,isNew)=>{ const id=isNew?"new":p.id; p=p||{}; return `<div class="card"><details ${isNew?"open":""}><summary class="name" style="cursor:pointer">${isNew?"New package":esc(p.name_en||p.id)+(p.active===false?" (off)":"")+" · "+p.days+" days · "+boMoney(p.price)}</summary>
+    ${isNew?fld(id,"id","ID (letters, e.g. weekend)","",""):""}${fld(id,"name_en","Name (English)",p.name_en||"")}${fld(id,"name_fr","Name (French)",p.name_fr||"")}${fld(id,"perk_en","Short line (English)",p.perk_en||"")}${fld(id,"perk_fr","Short line (French)",p.perk_fr||"")}
+    ${fld(id,"days","Days",p.days||7,"n")}${fld(id,"price","Default price (FCFA)",p.price||1000,"n")}${fld(id,"cprices","Country prices, e.g. BJ:500, CI:600",boCp(p.country_prices))}${fld(id,"priority","Priority (higher shows first)",p.priority||1,"n")}${fld(id,"sort","Order",p.sort||0,"n")}
+    <label class="muted" style="display:block;margin-top:8px"><input type="checkbox" data-bf="${esc(id)}|active" ${p.active===false?"":"checked"}> Available to sellers</label>
+    <div class="row" style="margin-top:8px"><button class="p" data-bo="save" data-id="${esc(id)}">Save package</button></div></details></div>`; };
+  const shown=cs.filter(c=>boShow==="all"||(boShow==="active"?["active","paused","suspended","pending"].includes(c.status):c.status===boShow));
+  const row=c=>{ const live=["active","paused","suspended"].includes(c.status); return `<div class="card"><div class="item"><div class="grow"><div class="name">${esc(c.item)}</div><div class="muted">${esc(c.slug)} · ${esc(c.pkg||"")} · ${boMoney(c.amount)} ${esc(c.currency||"")} · <b>${esc(c.status)}</b>${c.until?" · until "+esc(c.until):""}</div><div class="muted">${c.imp||0} impressions · ${c.vw||0} views · ${c.clk||0} clicks · ${c.wa||0} WhatsApp</div></div></div>
+    ${live?`<div class="row" style="margin-top:6px">${c.status==="paused"||c.status==="suspended"?`<button class="p" data-bo="set" data-id="${esc(c.id)}" data-st="active">Resume</button>`:`<button data-bo="set" data-id="${esc(c.id)}" data-st="paused">Pause</button>`}${c.status!=="suspended"?`<button class="d" data-bo="set" data-id="${esc(c.id)}" data-st="suspended">Suspend</button>`:""}<button data-bo="set" data-id="${esc(c.id)}" data-st="refunded">Mark refunded</button><button class="d" data-bo="set" data-id="${esc(c.id)}" data-st="cancelled">Cancel</button></div>`:""}</div>`; };
+  return `<h2>Product boosts</h2><div class="muted">Sellers pay in the app. Packages and prices below are what they see. Refunds are done in FedaPay first, then marked here.</div>${kp}${sub}
+   <h2>Packages</h2>${(bo.packages||[]).map(p=>pk(p,false)).join("")}${boNew?pk(null,true):`<div class="row"><button data-bo="new">+ Add a package</button></div>`}
+   <h2>Campaigns</h2><div class="row">${["active","expired","refunded","all"].map(k=>`<button class="${boShow===k?"p":""}" data-bo="show" data-id="${k}">${k}</button>`).join("")}</div>${shown.map(row).join("")||`<div class="card"><div class="empty">No campaigns here.</div></div>`}`;
+}
+async function boLoad(){ const r=await api("/rest/v1/rpc/admin_boost_overview",{method:"POST",body:{}}); if(r.ok&&r.json&&typeof r.json==="object"){ bo=r.json; boNo=false; } else { boNo=true; } }
+async function boAct(a,id,st){
+  err=""; msg="";
+  if(a==="new"){ boNew=true; draw(); return; }
+  if(a==="show"){ boShow=id; draw(); return; }
+  if(a==="set"){ const r=await api("/rest/v1/rpc/admin_boost_set",{method:"POST",body:{p_id:id,p_status:st}}); if(!r.ok){ err="Could not update."; draw(); return; } await boLoad(); msg="Campaign "+st; draw(); return; }
+  if(a==="save"){ const v={}; document.querySelectorAll('[data-bf^="'+id+'|"]').forEach(el=>{ v[el.dataset.bf.split("|")[1]]=el.type==="checkbox"?el.checked:el.value; });
+    const cp={}; String(v.cprices||"").split(",").forEach(x=>{ const m=x.trim().match(/^([A-Za-z]{2})\s*[:=]\s*(\d+)$/); if(m) cp[m[1].toUpperCase()]=Number(m[2]); });
+    const pid=id==="new"?String(v.id||"").trim():id; if(!pid||!(+v.days>0)||!(+v.price>=100)){ err="Add an ID, days, and a price of at least 100."; draw(); return; }
+    const r=await api("/rest/v1/rpc/admin_boost_pkg_save",{method:"POST",body:{p_id:pid,p_name_fr:v.name_fr||"",p_name_en:v.name_en||"",p_perk_fr:v.perk_fr||"",p_perk_en:v.perk_en||"",p_days:+v.days,p_price:+v.price,p_cprices:cp,p_prio:+v.priority||1,p_active:v.active!==false,p_sort:+v.sort||0}});
+    if(!r.ok){ err="Could not save the package."; draw(); return; } boNew=false; await boLoad(); msg="Package saved"; draw(); }
 }
 /* ---- PROMOTIONS ---- */
 const pmFeat=p=>{ const x=promos[p.slug]; return x&&x.feat_until&&x.feat_until>=today()?x.feat_until:""; };
@@ -600,6 +637,7 @@ async function load(){
   try{ const rf=await api("/rest/v1/fedapay_pay?select=*&order=created_at.desc&limit=100"); fpOk=rf.ok&&Array.isArray(rf.json); fpays=fpOk?rf.json:[]; }catch(e){ fpOk=false; fpays=[]; }
   const rr=await api("/rest/v1/catalog_reports?select=*&order=created_at.desc&limit=500"); reps=(rr.ok&&Array.isArray(rr.json))?rr.json:[];
   let rp=await api("/rest/v1/catalogs?select=slug,shop_id,active,blocked,listed,verified,created_at,city,country,logo:data->>logo,cover:data->>cover,name:data->>name,phone:data->>phone&order=created_at.desc&limit=1000"); if(!rp.ok) rp=await api("/rest/v1/catalogs?select=slug,shop_id,active,blocked,listed,verified,created_at,name:data->>name,phone:data->>phone&order=created_at.desc&limit=1000"); if(!rp.ok) rp=await api("/rest/v1/catalogs?select=slug,shop_id,active,blocked,listed,name:data->>name&limit=1000"); pages=(rp.ok&&Array.isArray(rp.json))?rp.json:[];
+  boLoad().then(()=>{ if(typeof draw==="function") draw(); });
   const rpm=await api("/rest/v1/catalog_promos?select=*&limit=1000"); promos={}; pmNoSql=!rpm.ok; if(rpm.ok&&Array.isArray(rpm.json)) rpm.json.forEach(x=>{ promos[x.slug]=x; });
   const rv=await api("/rest/v1/catalog_reviews?select=id,slug,rating,name,body,done_at,hidden&done_at=not.is.null&order=done_at.desc&limit=300"); rvs=(rv.ok&&Array.isArray(rv.json))?rv.json:[];
   const rq=await api("/rest/v1/catalog_review_reports?select=review_id&limit=2000"); rvrep={}; if(rq.ok&&Array.isArray(rq.json)) rq.json.forEach(x=>{ rvrep[x.review_id]=(rvrep[x.review_id]||0)+1; });
