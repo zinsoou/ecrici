@@ -42,6 +42,7 @@ button.p,a.b.p{background:var(--accent);color:var(--accent-ink);border-color:var
 .bar2{height:8px;border-radius:99px;background:var(--soft);overflow:hidden}.bar2 i{display:block;height:100%;background:var(--accent)}
 .star{color:var(--amber);letter-spacing:2px;white-space:nowrap}
 details>summary{cursor:pointer;font-weight:650;color:var(--muted);font-size:14px;list-style:none}details>summary::-webkit-details-marker{display:none}details>summary:after{content:" ▾"}
+details.fold>summary{position:relative;display:block;padding:8px 30px 8px 2px;min-height:40px;font-size:inherit}details.fold>summary h2{margin:0}details.fold>summary:after{content:"▾";position:absolute;right:6px;top:50%;margin-top:-10px;font-size:18px;line-height:20px;color:var(--muted);transition:transform .15s}details.fold[open]>summary:after{transform:rotate(180deg)}details.fold>summary:focus-visible{outline:2px solid var(--acc);border-radius:8px}details.fold>*:not(summary){margin-top:8px}details.fold>*:not(summary):first-of-type{margin-top:0}.secbar{display:flex;gap:8px;justify-content:flex-end}.secbar button{font-size:13px;min-height:34px;padding:0 12px}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -112,7 +113,7 @@ function welcomeLink(s){
   let dt=""; if(s.paid_until){ const p=String(s.paid_until).slice(0,10).split("-"); dt=fr?p[2]+"/"+p[1]+"/"+p[0]:new Date(s.paid_until+"T00:00:00Z").toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"}); }
   const ph=s.biz==="pharmacy", live=pgReal(s), pr=fmtAmt(P(s.country).base,s.country), xt=fmtAmt(P(s.country).extra,s.country);
   const suOn=["BJ","TG","CI","SN","BF","ML","NE","CM"].includes(String(s.country||"").toUpperCase()), sp=fmtAmt(5000,s.country);
-  const suF=suOn?"\n\n🛠️ Pas le temps ? Nous créons votre boutique pour vous (produits, photos, logo) : "+sp+", paiement unique, dans l'appli (Réglages).":"", suE=suOn?"\n\n🛠️ No time? We can set up your shop for you (products, photos, logo): "+sp+" one-time, inside the app (Settings).":"";
+  const suF=suOn?"\n\n🛠️ Pas le temps ? Nous créons votre boutique pour vous (produits, photos, logo) : "+sp+" avec 1 mois d'Ecrici inclus, dans l'appli (Réglages).":"", suE=suOn?"\n\n🛠️ No time? We can set up your shop for you (products, photos, logo): "+sp+" with 1 month of Ecrici included, inside the app (Settings).":"";
   let t;
   if(s.pay_first&&!ph){
     const pg0=pages.find(p=>p.shop_id===s.id), lk0=pg0&&pg0.slug?subLink(pg0.slug):"", day=fmtAmt(Math.round(P(s.country).base/30),s.country);
@@ -203,8 +204,8 @@ function vMoney(){
   if(claims.length) out.push(`<h2>Payments to check (${claims.length})</h2>`+claims.map(c=>{ const s=shops.find(x=>x.id===c.shop_id)||{}; const amt=fmtAmt(P(s.country).base*(c.months===12?10:c.months),s.country);
     return `<div class="card"><div class="item"><div class="av">₣</div><div class="grow"><div class="name">${esc(s.name||s.phone||"Unknown")}</div><div class="muted">${c.months} month${c.months>1?"s":""} · ${esc(amt)} · ref: ${esc(c.ref||"none")}</div></div></div><div class="muted">Check the money arrived, then confirm.</div><div class="row"><button class="p" data-id="${esc(c.shop_id)}" data-cid="${esc(c.id)}" data-a="claim-ok">Confirm</button><button data-id="${esc(c.shop_id)}" data-cid="${esc(c.id)}" data-a="claim-no">Reject</button></div></div>`; }).join(""));
   const due=shops.filter(s=>s.ref_status==="due"); if(due.length) out.push(`<h2>Rewards to pay (${due.length})</h2>`+due.map(s=>`<div class="card"><div class="item"><div class="av">★</div><div class="grow"><div class="name">${esc(s.referred_by)} · ${esc(fmtAmt(rew(s.country),s.country))}</div><div class="muted">for ${esc(s.name||s.phone)}</div></div><button class="p" data-id="${esc(s.id)}" data-a="refpaid">Mark paid</button></div></div>`).join(""));
-  const su1=vSetup(); if(su1) out.push(su1);
-  return (out.length?out.join(""):`<div class="card"><div class="empty"><b>✓</b>No payment to check and no reward to pay.</div></div>`)+vExpiring()+vAgents()+vFunnel()+vPays();
+  
+  return (out.length?out.join(""):`<div class="card"><div class="empty"><b>✓</b>No payment to check and no reward to pay.</div></div>`)+vSetup()+vExpiring()+vAgentApps()+vAgents()+vFunnel()+vPays();
 }
 
 const wbGet=()=>{ try{ return JSON.parse(lsGet("ecrici-winback")||"{}"); }catch(e){ return {}; } };
@@ -359,17 +360,32 @@ function frame(inner){
     <nav class="tabs" role="tablist">${T.map(([k,l,n])=>`<button role="tab" aria-selected="${tab===k}" data-tab="${k}">${l}${n?`<span class="n">${n}</span>`:""}</button>`).join("")}</nav></div></header>
     <main>${err?`<div class="err" id="er" style="background:var(--bad-bg);padding:10px 12px;border-radius:12px">${esc(err)}</div>`:""}${msg?`<div class="ok">${esc(msg)}${msgLink?` · <a href="${esc(msgLink)}" target="_blank" rel="noopener">Send on WhatsApp</a>`:""}</div>`:""}${inner}</main>`;
 }
+const suNew=()=>{ try{ return su&&!suNo?su.filter(r=>r.status==="paid").length:0; }catch(e){ return 0; } };
 function todoCounts(){
   const pend=shops.filter(s=>state(s)==="pending").length, br=branches.filter(b=>b.status==="pending").length, mk=shops.filter(s=>s.market_ok===false&&s.market_asked).length, rw=shops.filter(s=>s.ref_status==="due").length;
   const gp=Object.keys(repsBy()).length, rrep=rvFlag().length;
-  return {pend,br,mk,rw,claims:claims.length,pg:gp,rv:rrep,money:rw+claims.length,total:pend+br+mk+gp+rrep+((rw+claims.length)?1:0)};
+  return {pend,br,mk,rw,claims:claims.length,pg:gp,rv:rrep,money:rw+claims.length+suNew()+apNew(),total:pend+br+mk+gp+rrep+((rw+claims.length+suNew()+apNew())?1:0)};
 }
 const repsBy=()=>{ const g={}; reps.forEach(r=>{ (g[r.slug]=g[r.slug]||{slug:r.slug,n:0,why:{}}).n++; g[r.slug].why[r.reason]=(g[r.slug].why[r.reason]||0)+1; }); return g; };
 const rvFlag=()=>rvs.filter(r=>(rvrep[r.id]||0)>0||r.hidden);
 function draw(){ draw0(); const sg=err+"|"+msg; if((err||msg)&&sg!==window.__sg) window.scrollTo(0,0); window.__sg=sg; }
+
+const secGet=()=>{ try{ return JSON.parse(lsGet("ecrici-admin-sec")||"{}"); }catch(e){ return {}; } };
+const secKey=h=>String(h).replace(/<[^>]*>/g,"").replace(/&amp;/g,"and").replace(/\(.*?\)|[^a-zA-Z]+/g,"").toLowerCase().slice(0,40);
+const SEC_OPEN=/check|to pay|waiting|requests|set-up orders|decide|renewals|applications|notice to all|help new shops|help them|improve live/i;
+function fold(html){
+  const parts=String(html).split(/(?=<h2>)/); if(parts.length<3&&tab!=="money") return html;
+  const st=secGet(); let out="", n=0;
+  parts.forEach(p=>{ const m=p.match(/^<h2>(.*?)<\/h2>([\s\S]*)$/); if(!m){ out+=p; return; }
+    const k=tab+"-"+secKey(m[1]), op=k in st?!!st[k]:(tab==="today"||SEC_OPEN.test(m[1])); n++;
+    out+=`<details class="fold" data-sec-k="${esc(k)}"${op?" open":""}><summary><h2>${m[1]}</h2></summary>${m[2]}</details>`; });
+  return n>2?`<div class="secbar"><button data-sec="all">Open all</button><button data-sec="none">Close all</button></div>`+out:out;
+}
+function secAll(open){ const st=secGet(); document.querySelectorAll("details.fold").forEach(d=>{ d.open=open; st[d.dataset.secK]=open?1:0; }); try{ lsSet("ecrici-admin-sec",JSON.stringify(st)); }catch(e){} }
+document.addEventListener("toggle",e=>{ const d=e.target; if(!d||!d.classList||!d.classList.contains("fold")) return; const st=secGet(); st[d.dataset.secK]=d.open?1:0; try{ lsSet("ecrici-admin-sec",JSON.stringify(st)); }catch(x){} },true);
 function draw0(){
   const v={today:vToday,shops:vShops,pages:vPages,reviews:vReviews,notice:vNotice,stats:vStats,money:vMoney}[tab]||vToday;
-  frame(v());
+  frame(tab==="stats"||tab==="reviews"?v():fold(v()));
   const keep=document.activeElement&&document.activeElement.id;
   $("#out").onclick=()=>{ sess=null; lsDel(SK); err=""; login(); };
   const qi=$("#q"); if(qi) qi.oninput=e=>{ q=e.target.value; const pos=e.target.selectionStart; draw(); const n=$("#q"); n.focus(); n.setSelectionRange(pos,pos); };
@@ -389,6 +405,9 @@ document.addEventListener("click",e=>{
   if(d.xm){ xmMark(d.xm); setTimeout(draw,400); return; }
   if(d.cp){ try{ navigator.clipboard.writeText(d.cp).then(()=>{ msg="Copied"; draw(); },()=>{}); }catch(x){} return; }
   if(d.ag){ agAct(d.ag,d.id); return; }
+  if(d.ap){ apAct(d.ap,d.id); return; }
+  if(d.sec){ secAll(d.sec==="all"); return; }
+  if(d.su==="cfg"){ suCfgSave(); return; }
   if(d.su){ suAct(d.id,d.st); return; }
   if(d.kp){ kpMark(d.kp); draw(); return; }
   if(d.fs){ fsMark(d.fs); setTimeout(draw,400); return; }
@@ -478,9 +497,12 @@ function vExpiring(){
     return `<div class="card"><div class="item"><div class="av">${esc(ini(s.name))}</div><div class="grow"><div class="name">${esc(s.name||s.phone||"(no name)")}</div><div class="muted">Ends ${n===0?"today":n===1?"tomorrow":"in "+n+" days"} · ${esc(String(s.paid_until).slice(0,10))}</div><div class="muted">+${esc(s.phone||"")}</div></div><span class="chip ${n<=2?"expired":"pending"}">${n===0?"today":n+" d"}</span></div>
     <div class="row">${s.phone?`<a class="${sd?"b":"b p"}" data-xm="${esc(s.id)}" href="${esc(xmLink(s))}" target="_blank" rel="noopener">${sd?"Reminder sent ✓ (again)":"Send renewal reminder"}</a>`:`<span class="muted">No phone</span>`}</div></div>`; }).join("");
 }
-let ag=null, agNo=false, agForm=false, su=null, suNo=false;
+let ag=null, agNo=false, agForm=false, su=null, suNo=false, apps=null, apNo=false, apOpen="";
+async function apLoad(){ const r=await api("/rest/v1/rpc/admin_agent_apps",{method:"POST",body:{}}); if(r.ok&&Array.isArray(r.json)){ apps=r.json; apNo=false; } else { apNo=true; } }
+const apNew=()=>{ try{ return apps&&!apNo?apps.filter(a=>a.status==="new").length:0; }catch(e){ return 0; } };
 async function agLoad(){ const r=await api("/rest/v1/rpc/admin_agents",{method:"POST",body:{}}); if(r.ok&&r.json&&r.json.agents){ ag=r.json; agNo=false; } else { agNo=true; } }
-async function suLoad(){ const r=await api("/rest/v1/rpc/admin_setup_list",{method:"POST",body:{}}); if(r.ok&&Array.isArray(r.json)){ su=r.json; suNo=false; } else { suNo=true; } }
+let suCfg=null;
+async function suLoad(){ const r=await api("/rest/v1/rpc/admin_setup_list",{method:"POST",body:{}}); if(r.ok&&r.json&&Array.isArray(r.json.list)){ su=r.json.list; suCfg=r.json.cfg||null; suNo=false; } else { suNo=true; } }
 const cAmt=c=>Math.round((c.amount!=null?Number(c.amount):P(c.country).base*(c.months===12?10:c.months))*c.rate/100);
 function vAgents(){
   if(agNo) return `<h2>Agents</h2><div class="muted">Run upgrade-v357-growth.sql in Supabase to use sales agents.</div>`;
@@ -496,8 +518,35 @@ function vAgents(){
     <div class="row">${av.length?`<button class="p" data-ag="pay" data-id="${esc(a.code)}">Mark ${av.length} as paid · ${esc(fmtAmt(money(av),cur))}</button>`:""}<button data-cp="${esc(refLn)}">Copy signup link</button><button data-cp="${esc(pgLn)}">Copy agent page</button>${wa?`<a class="b" href="${esc(wa)}" target="_blank" rel="noopener">Send to agent</a>`:""}<button data-ag="${a.active?"off":"on"}" data-id="${esc(a.code)}">${a.active?"Pause":"Activate"}</button></div></div>`; };
   const f=(id,l,t,v,ph)=>`<label class="muted" style="display:block;margin-top:6px">${l}</label><input id="${id}" ${t||""} value="${esc(v||"")}" ${ph?`placeholder="${esc(ph)}"`:""}>`;
   const form=agForm?`<div class="card"><div class="name">New agent</div>${f("ag-n","Name","", "", "Kofi")}${f("ag-c","Code (letters and numbers, shown to shops as the referral name)","","","KOFI")}${f("ag-p","WhatsApp number with country code",'type="tel" inputmode="numeric"',"","22997000000")}${f("ag-r","Commission % of the first payment",'type="number" inputmode="numeric"',"20")}
-    <div class="row" style="margin-top:8px"><button class="p" data-ag="save">Save agent</button><button data-ag="cancel">Cancel</button></div></div>`:`<div class="row"><button data-ag="new">+ Add an agent</button></div>`;
+    <div class="row" style="margin-top:8px"><button class="p" data-ag="save">Save agent</button><button data-ag="cancel">Cancel</button></div></div>`:`<div class="row"><button data-ag="new">+ Add an agent</button><button data-cp="${esc(base+"/become-agent.html")}">Copy application form link</button></div>`;
   return `<h2>Agents</h2><div class="muted">An agent shares a link. When a shop they brought pays for the first time, the commission is recorded. It becomes payable after 7 days.</div>${ag.agents.map(card).join("")}${form}`;
+}
+
+function vAgentApps(){
+  if(apNo||!apps) return "";
+  const nw=apps.filter(a=>a.status==="new"); if(!nw.length) return "";
+  const sug=n=>String(n||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^A-Za-z0-9]/g,"").toUpperCase().slice(0,8);
+  const row=a=>{ const open=apOpen===a.id;
+    return `<div class="card"><div class="item"><div class="av">${esc(ini(a.name))}</div><div class="grow"><div class="name">${esc(a.name)}</div><div class="muted">+${esc(a.phone)}${a.city?" · "+esc(a.city):""} · ${esc(String(a.created).slice(0,10))}</div>${a.note?`<div class="muted">“${esc(a.note)}”</div>`:""}</div></div>
+    ${open?`<label class="muted" style="display:block;margin-top:6px">Code for this agent (letters and numbers)</label><input id="ap-c" value="${esc(sug(a.name))}"><label class="muted" style="display:block;margin-top:6px">Commission % of the first payment</label><input id="ap-r" type="number" inputmode="numeric" value="20">
+    <div class="row" style="margin-top:8px"><button class="p" data-ap="ok" data-id="${esc(a.id)}">Approve and create agent</button><button data-ap="close">Cancel</button></div>`
+    :`<div class="row"><a class="b" href="${esc(suWa(a,"Hello "+a.name+" 👋 Thank you for applying to be an Ecrici agent. A quick question: "))}" target="_blank" rel="noopener">WhatsApp</a><button class="p" data-ap="open" data-id="${esc(a.id)}">Approve</button><button data-ap="no" data-id="${esc(a.id)}">Decline</button></div>`}</div>`; };
+  return `<h2>Agent applications (${nw.length})</h2><div class="muted">People who applied on the agent form. Approve to create their code and link.</div>`+nw.map(row).join("");
+}
+async function apAct(a,id){
+  err=""; msg=""; msgLink="";
+  if(a==="open"){ apOpen=id; draw(); return; } if(a==="close"){ apOpen=""; draw(); return; }
+  const x=(apps||[]).find(z=>z.id===id); if(!x) return;
+  if(a==="no"){ const r=await api("/rest/v1/rpc/admin_agent_app_set",{method:"POST",body:{p_id:id,p_action:"decline"}}); if(!r.ok){ err="Could not update."; draw(); return; } await apLoad(); msg="Application declined"; draw(); return; }
+  if(a==="ok"){ const g=i=>(document.getElementById(i)||{}).value||"";
+    const code=g("ap-c"), rate=Number(g("ap-r"))||0;
+    const r=await api("/rest/v1/rpc/admin_agent_app_set",{method:"POST",body:{p_id:id,p_action:"approve",p_code:code,p_rate:rate}}); const y=r.ok?r.json:"";
+    if(y!=="ok"){ err=y==="bad_code"?"Code: 3 to 20 letters or numbers, with at least one letter.":y==="bad_rate"?"Commission must be between 1 and 90.":y==="taken"?"This code is already used. Choose another.":"Could not approve."; draw(); return; }
+    apOpen=""; await agLoad(); await apLoad();
+    const ag1=ag&&ag.agents.find(z=>z.code===String(code).toUpperCase().replace(/[^A-Z0-9]/g,""));
+    if(ag1){ const base=location.origin, pg=base+"/agent.html?c="+ag1.code+"&k="+ag1.key, ref=base+"/?ref="+ag1.code;
+      msgLink=suWa(x,"Hello "+(x.name||"")+" 👋\nWelcome to the Ecrici agents! Your agent page, where you see your shops and your earnings (commission "+ag1.rate+"%):\n"+pg+"\n\nYour link to share with shop owners:\n"+ref); }
+    msg="Agent approved"; draw(); return; }
 }
 async function agAct(a,id){
   err=""; msg="";
@@ -510,20 +559,32 @@ async function agAct(a,id){
   if(a==="pay"){ const r=await api("/rest/v1/rpc/admin_agent_pay",{method:"POST",body:{p_code:id}}); if(!r.ok){ err="Could not update."; draw(); return; } await agLoad(); msg=(Number(r.json)||0)+" commission(s) marked as paid"; draw(); return; }
   if(a==="on"||a==="off"){ const x=ag.agents.find(z=>z.code===id); if(!x) return; const r=await api("/rest/v1/rpc/admin_agent_save",{method:"POST",body:{p_code:x.code,p_name:x.name,p_phone:x.phone,p_rate:x.rate,p_active:a==="on"}}); if(!r.ok){ err="Could not update."; draw(); return; } await agLoad(); draw(); }
 }
+function suWa(r,t){ return r&&r.phone?"https://wa.me/"+String(r.phone).replace(/\D/g,"")+"?text="+encodeURIComponent(t):""; }
 function suLink(r){
-  if(!r||!r.phone) return "";
   const fr=FRC.includes(String(r.country||"").toUpperCase()), nm=(r.name||"").trim()||(fr?"":"there");
-  const t=fr?"Bonjour "+nm+" 👋\n\nNous avons bien reçu votre demande de mise en place Ecrici. Merci ! 🙏\n\nPour préparer votre boutique, envoyez-nous ici :\n1️⃣ Votre logo (ou le nom de votre boutique)\n2️⃣ Les photos de vos produits\n3️⃣ Les noms et les prix\n\nOn s'occupe du reste. 😊\n— L'équipe Ecrici"
-   :"Hello "+nm+" 👋\n\nWe received your Ecrici set-up request. Thank you! 🙏\n\nTo prepare your shop, please send us here:\n1️⃣ Your logo (or your shop name)\n2️⃣ Photos of your products\n3️⃣ Names and prices\n\nWe take care of the rest. 😊\n— The Ecrici team";
-  return "https://wa.me/"+String(r.phone).replace(/\D/g,"")+"?text="+encodeURIComponent(t);
+  return suWa(r,fr?"Bonjour "+nm+" 👋\n\nNous avons bien reçu votre commande de mise en place Ecrici. Merci ! 🙏\n\nPour préparer votre boutique, envoyez-nous ici :\n1️⃣ Votre logo (pas de logo ? on vous en crée un)\n2️⃣ Les photos de vos produits\n3️⃣ Les noms et les prix\n\nOn s'occupe du reste. 😊\n— L'équipe Ecrici"
+   :"Hello "+nm+" 👋\n\nWe received your Ecrici set-up order. Thank you! 🙏\n\nTo prepare your shop, please send us here:\n1️⃣ Your logo (no logo? we will design one)\n2️⃣ Photos of your products\n3️⃣ Names and prices\n\nWe take care of the rest. 😊\n— The Ecrici team");
 }
+function suReadyLink(r){
+  const fr=FRC.includes(String(r.country||"").toUpperCase()), nm=(r.name||"").trim()||(fr?"":"there");
+  return suWa(r,fr?"Bonjour "+nm+" 🎉\n\nVotre boutique Ecrici est prête ! Ouvrez l'appli pour la voir et partagez le lien avec vos clients.\n\nBesoin d'un changement ? Répondez ici.\n— L'équipe Ecrici":"Hello "+nm+" 🎉\n\nYour Ecrici shop is ready! Open the app to see it and share your link with your customers.\n\nNeed a change? Reply here.\n— The Ecrici team");
+}
+const SU_LBL={paid:["Paid · needs products","expired"],submitted:["Products received","pending"],progress:["In progress","pending"],done:["Ready","active"]};
 function vSetup(){
   if(suNo||!su) return "";
-  const open=su.filter(r=>r.status!=="done"); if(!open.length) return "";
-  return `<h2>Set-up requests (${open.length})</h2>`+open.map(r=>`<div class="card"><div class="item"><div class="av">${esc(ini(r.name))}</div><div class="grow"><div class="name">${esc(r.name||r.phone||"(no name)")}</div><div class="muted">Paid ${esc(String(r.created).slice(0,10))}</div><div class="muted">+${esc(r.phone||"")} · ${esc(r.country||"")}</div></div><span class="chip ${r.status==="new"?"expired":"pending"}">${r.status==="new"?"new":"in progress"}</span></div>
-    <div class="row">${r.phone?`<a class="b p" href="${esc(suLink(r))}" target="_blank" rel="noopener">WhatsApp</a>`:""}${r.status==="new"?`<button data-su="set" data-id="${esc(r.id)}" data-st="progress">Start</button>`:""}<button data-su="set" data-id="${esc(r.id)}" data-st="done">Done</button></div></div>`).join("");
+  const open=su.filter(r=>r.status!=="done"), cfg=suCfg||{extra_price:200,included:20,wa:""};
+  const cfgCard=`<div class="card"><div class="name">Set-up service settings</div><div class="muted">Base price 5,000 FCFA (includes 1 month of Ecrici). Included products: ${cfg.included}.</div>
+    <label class="muted" style="display:block;margin-top:6px">Price per extra product (FCFA)</label><input id="su-ep" type="number" inputmode="numeric" value="${esc(cfg.extra_price)}">
+    <label class="muted" style="display:block;margin-top:6px">Your WhatsApp number for customers (with country code)</label><input id="su-wa" type="tel" inputmode="numeric" value="${esc(cfg.wa||"")}" placeholder="22997000000">
+    <div class="row" style="margin-top:8px"><button class="p" data-su="cfg">Save</button></div></div>`;
+  const list=open.map(r=>{ const l=SU_LBL[r.status]||SU_LBL.paid;
+    return `<div class="card"><div class="item"><div class="av">${esc(ini(r.name))}</div><div class="grow"><div class="name">${esc(r.name||r.phone||"(no name)")}</div><div class="muted">Paid ${esc(String(r.created).slice(0,10))} · ${esc(fmtAmt(r.amount||5000,r.country||"BJ"))}</div><div class="muted">+${esc(r.phone||"")} · ${esc(r.country||"")} · up to ${r.max} products${r.extra?" (+"+r.extra+" extra)":""}</div><div style="margin-top:6px"><span class="chip ${l[1]}">${esc(l[0])}</span></div></div></div>
+    <div class="row">${r.phone?`<a class="b p" href="${esc(suLink(r))}" target="_blank" rel="noopener">WhatsApp</a>`:""}${r.status==="paid"?`<button data-su="set" data-id="${esc(r.id)}" data-st="submitted">Products received</button>`:""}${r.status!=="progress"?`<button data-su="set" data-id="${esc(r.id)}" data-st="progress">Start</button>`:""}<button class="p" data-su="set" data-id="${esc(r.id)}" data-st="done">Shop ready</button></div></div>`; }).join("");
+  const done=su.filter(r=>r.status==="done").slice(0,5).map(r=>`<div class="card"><div class="item"><div class="av">${esc(ini(r.name))}</div><div class="grow"><div class="name">${esc(r.name||r.phone)}</div><div class="muted">Ready ${esc(String(r.done_at||"").slice(0,10))}</div></div>${r.phone?`<a class="b" href="${esc(suReadyLink(r))}" target="_blank" rel="noopener">Tell owner</a>`:""}</div></div>`).join("");
+  return `<h2>Set-up orders${open.length?" ("+open.length+")":""}</h2>${list||`<div class="muted">No open order.</div>`}${done?`<div class="muted" style="margin-top:8px">Recently ready</div>${done}`:""}${cfgCard}`;
 }
-async function suAct(id,st){ err=""; msg=""; const r=await api("/rest/v1/rpc/admin_setup_set",{method:"POST",body:{p_id:id,p_status:st}}); if(!r.ok){ err="Could not update."; draw(); return; } await suLoad(); msg=st==="done"?"Marked as done":"Started"; draw(); }
+async function suAct(id,st){ err=""; msg=""; const r=await api("/rest/v1/rpc/admin_setup_set",{method:"POST",body:{p_id:id,p_status:st}}); if(!r.ok){ err="Could not update."; draw(); return; } await suLoad(); msg=st==="done"?"Marked ready. Use \"Tell owner\" to message them.":"Updated"; draw(); }
+async function suCfgSave(){ err=""; msg=""; const g2=i=>(document.getElementById(i)||{}).value||""; const r=await api("/rest/v1/rpc/admin_setup_cfg_save",{method:"POST",body:{p_extra:Math.round(Number(g2("su-ep"))),p_wa:g2("su-wa")}}); const x=r.ok?r.json:""; if(x!=="ok"){ err=x==="bad_price"?"Price must be between 0 and 5000.":"Could not save."; draw(); return; } await suLoad(); msg="Saved"; draw(); }
 /* ---- SIGNUP FUNNEL ---- */
 let fn=null, fnNo=false;
 async function fnLoad(){ const r=await api("/rest/v1/rpc/admin_funnel",{method:"POST",body:{p_days:30}}); if(r.ok&&r.json&&r.json.steps){ fn=r.json; fnNo=false; } else { fnNo=true; } }
@@ -725,7 +786,7 @@ async function load(){
   try{ const rf=await api("/rest/v1/fedapay_pay?select=*&order=created_at.desc&limit=100"); fpOk=rf.ok&&Array.isArray(rf.json); fpays=fpOk?rf.json:[]; }catch(e){ fpOk=false; fpays=[]; }
   const rr=await api("/rest/v1/catalog_reports?select=*&order=created_at.desc&limit=500"); reps=(rr.ok&&Array.isArray(rr.json))?rr.json:[];
   let rp=await api("/rest/v1/catalogs?select=slug,shop_id,active,blocked,listed,verified,created_at,city,country,logo:data->>logo,cover:data->>cover,name:data->>name,phone:data->>phone&order=created_at.desc&limit=1000"); if(!rp.ok) rp=await api("/rest/v1/catalogs?select=slug,shop_id,active,blocked,listed,verified,created_at,name:data->>name,phone:data->>phone&order=created_at.desc&limit=1000"); if(!rp.ok) rp=await api("/rest/v1/catalogs?select=slug,shop_id,active,blocked,listed,name:data->>name&limit=1000"); pages=(rp.ok&&Array.isArray(rp.json))?rp.json:[];
-  boLoad().then(()=>{ if(typeof draw==="function") draw(); }); fnLoad().then(()=>{ if(typeof draw==="function") draw(); }); agLoad().then(()=>{ if(typeof draw==="function") draw(); }); suLoad().then(()=>{ if(typeof draw==="function") draw(); });
+  boLoad().then(()=>{ if(typeof draw==="function") draw(); }); fnLoad().then(()=>{ if(typeof draw==="function") draw(); }); agLoad().then(()=>{ if(typeof draw==="function") draw(); }); suLoad().then(()=>{ if(typeof draw==="function") draw(); }); apLoad().then(()=>{ if(typeof draw==="function") draw(); });
   const rpm=await api("/rest/v1/catalog_promos?select=*&limit=1000"); promos={}; pmNoSql=!rpm.ok; if(rpm.ok&&Array.isArray(rpm.json)) rpm.json.forEach(x=>{ promos[x.slug]=x; });
   const rv=await api("/rest/v1/catalog_reviews?select=id,slug,rating,name,body,done_at,hidden&done_at=not.is.null&order=done_at.desc&limit=300"); rvs=(rv.ok&&Array.isArray(rv.json))?rv.json:[];
   const rq=await api("/rest/v1/catalog_review_reports?select=review_id&limit=2000"); rvrep={}; if(rq.ok&&Array.isArray(rq.json)) rq.json.forEach(x=>{ rvrep[x.review_id]=(rvrep[x.review_id]||0)+1; });

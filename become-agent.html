@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="google" content="notranslate">
+<meta name="theme-color" content="#0E1A4F">
+<title>Become an Ecrici agent</title>
+<link rel="icon" href="/icon.svg">
+<style>
+:root{--bg:#F6F7FB;--card:#fff;--ink:#0E1A4F;--mut:#5F6989;--line:#E4E8F2;--acc:#2447D6;--accf:#fff;--ok:#0A8F5A;--okb:#E3F6EC;--warn:#8A5A00;--warnb:#FFF1D6;--sh:0 1px 2px rgba(14,26,79,.06),0 8px 22px rgba(14,26,79,.06)}
+@media(prefers-color-scheme:dark){:root{--bg:#0A0F2C;--card:#131B47;--ink:#F2F4FF;--mut:#AEB6DC;--line:#2B3672;--acc:#8FA6FF;--accf:#0E1A4F;--ok:#6CE9A6;--okb:#0E3B2A;--warn:#F3D78A;--warnb:#3A2D0B;--sh:none}}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:560px;margin:0 auto;padding:16px 16px 40px}
+.top{display:flex;align-items:center;justify-content:space-between;padding:4px 0 14px}
+.brand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:18px;letter-spacing:-.3px}.brand i{display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:var(--ink);color:var(--bg);font-style:normal;font-size:16px}.brand small{color:var(--mut);font-weight:650;font-size:13px}
+.lg{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:7px 13px;font:inherit;font-size:13px;font-weight:650;cursor:pointer;min-height:36px}
+h1{margin:6px 0 2px;font-size:24px;letter-spacing:-.5px;line-height:1.15}
+.sub{margin:0 0 16px;color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:0 0 14px;box-shadow:var(--sh)}
+.kp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.kp div{background:var(--bg);border-radius:14px;padding:12px 8px;text-align:center;min-width:0}
+.kp b{display:block;font-size:17px;letter-spacing:-.3px;overflow-wrap:anywhere}.kp span{display:block;font-size:12px;color:var(--mut);margin-top:2px}
+.kp .a b{color:var(--ok)}
+h2{margin:0 0 10px;font-size:16px;letter-spacing:-.2px}
+.lnk{word-break:break-all;background:var(--bg);border-radius:12px;padding:10px 12px;font-weight:650;margin:0 0 10px}
+.row{display:flex;gap:8px}
+.btn{flex:1;min-height:46px;border-radius:13px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;text-align:center;padding:0 10px}
+.btn.p{background:var(--acc);border-color:var(--acc);color:var(--accf)}
+.it{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.it:first-of-type{border-top:0}
+.it .g{flex:1;min-width:0}.it .n{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.it .d{font-size:13px;color:var(--mut)}
+.chip{flex:none;font-size:12px;font-weight:700;border-radius:99px;padding:4px 10px;background:var(--bg);color:var(--mut)}.chip.ok{background:var(--okb);color:var(--ok)}.chip.w{background:var(--warnb);color:var(--warn)}
+.note{font-size:13px;color:var(--mut);margin:0}
+.empty{color:var(--mut);padding:6px 0}
+label{display:block;font-size:13px;font-weight:650;color:var(--mut);margin:12px 0 5px}
+input,textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:13px;padding:12px;min-height:46px}
+textarea{min-height:76px;resize:vertical}
+.err{color:#C0392B;font-size:14px;margin:10px 0 0}
+ul.pt{margin:6px 0 0;padding-left:20px}ul.pt li{margin:3px 0}
+</style>
+</head>
+<body>
+<body>
+<main id="app"></main>
+<script src="/config.js"></script>
+<script>
+(function(){
+"use strict";
+var q=new URLSearchParams(location.search);
+var lang=(q.get("l")||((navigator.language||"en").slice(0,2)==="fr"?"fr":"en")).slice(0,2)==="fr"?"fr":"en";
+try{ var sl=localStorage.getItem("ecrici-agent-lang"); if(!q.get("l")&&sl) lang=sl; }catch(e){}
+var T={
+ fr:{h:"Devenez agent Ecrici",sub:"Aidez des commerçants à lancer leur boutique en ligne et gagnez une commission sur chaque abonnement.",
+  p1:"Vous recevez un lien personnel à partager",p2:"Vous gagnez un pourcentage du premier paiement de chaque boutique que vous amenez",p3:"Vous suivez vos boutiques et vos gains sur votre page privée",p4:"Paiement par Mobile Money",
+  n:"Votre nom",ph:"Numéro WhatsApp (avec l'indicatif)",ci:"Ville",no:"Pourquoi voulez-vous être agent ? (facultatif)",go:"Envoyer ma demande",
+  ok:"Merci ! Nous avons bien reçu votre demande. Nous vous répondons sur WhatsApp très bientôt.",exists:"Ce numéro a déjà une demande en cours ou est déjà agent.",bn:"Entrez votre nom.",bp:"Entrez un numéro WhatsApp valide, avec l'indicatif (ex. 22997000000).",busy:"Beaucoup de demandes aujourd'hui. Réessayez demain.",err:"Impossible d'envoyer. Réessayez.",lg:"EN",wait:"Envoi…"},
+ en:{h:"Become an Ecrici agent",sub:"Help shop owners start their online shop and earn a commission on every subscription.",
+  p1:"You get a personal link to share",p2:"You earn a percentage of the first payment of every shop you bring",p3:"You follow your shops and earnings on your private page",p4:"Paid by Mobile Money",
+  n:"Your name",ph:"WhatsApp number (with country code)",ci:"City",no:"Why do you want to be an agent? (optional)",go:"Send my application",
+  ok:"Thank you! We received your application. We will reply to you on WhatsApp very soon.",exists:"This number already has a pending application or is already an agent.",bn:"Enter your name.",bp:"Enter a valid WhatsApp number with country code (e.g. 22997000000).",busy:"Many applications today. Please try again tomorrow.",err:"Could not send. Try again.",lg:"FR",wait:"Sending…"}
+};
+var t=T[lang], app=document.getElementById("app"), done=false, msg="", busy=false;
+document.documentElement.lang=lang;
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function v(id){var e=document.getElementById(id);return e?e.value:"";}
+var keep={};
+function draw(){
+  var top='<div class="top"><div class="brand"><i>E</i><span>Ecrici <small>Agent</small></span></div><button class="lg" id="lg">'+t.lg+'</button></div>';
+  if(done){ app.innerHTML=top+'<div class="card"><h1>✓</h1><p>'+t.ok+'</p></div>'; bind(); return; }
+  app.innerHTML=top+'<h1>'+t.h+'</h1><p class="sub">'+t.sub+'</p>'
+   +'<div class="card"><ul class="pt"><li>'+t.p1+'</li><li>'+t.p2+'</li><li>'+t.p3+'</li><li>'+t.p4+'</li></ul></div>'
+   +'<div class="card"><label for="an" style="margin-top:0">'+t.n+'</label><input id="an" maxlength="60" autocomplete="name" value="'+esc(keep.n)+'">'
+   +'<label for="ap">'+t.ph+'</label><input id="ap" type="tel" inputmode="numeric" autocomplete="tel" placeholder="22997000000" value="'+esc(keep.p)+'">'
+   +'<label for="ac">'+t.ci+'</label><input id="ac" maxlength="60" value="'+esc(keep.c)+'">'
+   +'<label for="ao">'+t.no+'</label><textarea id="ao" maxlength="300">'+esc(keep.o)+'</textarea>'
+   +(msg?'<div class="err">'+esc(msg)+'</div>':'')
+   +'<div class="row" style="margin-top:14px"><button class="btn p" id="go"'+(busy?' disabled':'')+'>'+(busy?t.wait:t.go)+'</button></div></div>';
+  bind();
+}
+function bind(){
+  document.getElementById("lg").onclick=function(){ lang=lang==="fr"?"en":"fr"; try{localStorage.setItem("ecrici-agent-lang",lang);}catch(e){} t=T[lang]; document.documentElement.lang=lang; save(); draw(); };
+  var g=document.getElementById("go"); if(g) g.onclick=send;
+}
+function save(){ if(done) return; keep={n:v("an"),p:v("ap"),c:v("ac"),o:v("ao")}; }
+async function send(){
+  save(); msg="";
+  if(keep.n.trim().length<2){ msg=t.bn; draw(); return; }
+  if(keep.p.replace(/\D/g,"").length<8){ msg=t.bp; draw(); return; }
+  if(!window.ECRICI){ msg=t.err; draw(); return; }
+  busy=true; draw();
+  try{
+    var base=String(ECRICI.url).replace(/\/+$/,"");
+    var r=await fetch(base+"/rest/v1/rpc/agent_apply",{method:"POST",headers:{apikey:ECRICI.key,"Content-Type":"application/json"},body:JSON.stringify({p_name:keep.n,p_phone:keep.p,p_city:keep.c,p_note:keep.o})});
+    var x=r.ok?await r.json():"";
+    busy=false;
+    if(x==="ok"){ done=true; draw(); return; }
+    msg=x==="exists"?t.exists:x==="bad_name"?t.bn:x==="bad_phone"?t.bp:x==="busy"?t.busy:t.err; draw();
+  }catch(e){ busy=false; msg=t.err; draw(); }
+}
+draw();
+})();
+</script>
+</body>
+</html>
