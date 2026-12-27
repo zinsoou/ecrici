@@ -111,16 +111,18 @@ function welcomeLink(s){
   const fr=FRC.includes(String(s.country||"").toUpperCase()), nm=(s.name||"").trim()||(fr?"":"there");
   let dt=""; if(s.paid_until){ const p=String(s.paid_until).slice(0,10).split("-"); dt=fr?p[2]+"/"+p[1]+"/"+p[0]:new Date(s.paid_until+"T00:00:00Z").toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"}); }
   const ph=s.biz==="pharmacy", live=pgReal(s), pr=fmtAmt(P(s.country).base,s.country), xt=fmtAmt(P(s.country).extra,s.country);
+  const suOn=["BJ","TG","CI","SN","BF","ML","NE","CM"].includes(String(s.country||"").toUpperCase()), sp=fmtAmt(5000,s.country);
+  const suF=suOn?"\n\n🛠️ Pas le temps ? Nous créons votre boutique pour vous (produits, photos, logo) : "+sp+", paiement unique, dans l'appli (Réglages).":"", suE=suOn?"\n\n🛠️ No time? We can set up your shop for you (products, photos, logo): "+sp+" one-time, inside the app (Settings).":"";
   let t;
   if(s.pay_first&&!ph){
     const pg0=pages.find(p=>p.shop_id===s.id), lk0=pg0&&pg0.slug?subLink(pg0.slug):"", day=fmtAmt(Math.round(P(s.country).base/30),s.country);
     t=fr?
-      "Bonjour "+nm+" 👋\n\nVotre compte Ecrici est prêt ✅"+(lk0?"\n\n🔗 Votre lien est réservé : "+lk0:"")+"\n\n👉 *Une seule chose à faire maintenant :* ouvrez ecrici.com, touchez « "+lnT(s,1)+" » et ajoutez 3 produits (2 minutes).\n\n🚀 Ensuite, votre boutique passe en ligne tout de suite pour *"+pr+" par mois* (environ "+day+" par jour), par Mobile Money, directement dans l'appli. Vos clients commandent sur votre lien et le reçu se fait tout seul : fini les reçus écrits à la main.\n\n👥 Plusieurs commerces ou plusieurs employés ? Pas besoin d'un autre compte ni d'un autre numéro : tout se gère au même endroit. Boutique en plus : seulement "+xt+" par mois.\n\nBloqué ? Répondez ici, on vous aide.\n— L'équipe Ecrici"
-     :"Hello "+nm+" 👋\n\nYour Ecrici account is ready ✅"+(lk0?"\n\n🔗 Your link is reserved: "+lk0:"")+"\n\n👉 *Just one thing to do now:* open ecrici.com, tap “"+lnT(s,0)+"” and add 3 products (2 minutes).\n\n🚀 Then your shop goes online right away for *"+pr+" a month* (about "+day+" a day), by Mobile Money, inside the app. Your customers order on your link and the receipt writes itself: no more handwritten receipts.\n\n👥 More than one business or several employees? No need for another account or phone number: everything is managed in one place. Extra shop: just "+xt+" a month.\n\nStuck? Reply here, we'll help.\n— The Ecrici team";
+      "Bonjour "+nm+" 👋\n\nVotre compte Ecrici est prêt ✅"+(lk0?"\n\n🔗 Votre lien est réservé : "+lk0:"")+"\n\n👉 *Une seule chose à faire maintenant :* ouvrez ecrici.com, touchez « "+lnT(s,1)+" » et ajoutez 3 produits (2 minutes).\n\n🚀 Ensuite, votre boutique passe en ligne tout de suite pour *"+pr+" par mois* (environ "+day+" par jour), par Mobile Money, directement dans l'appli. Vos clients commandent sur votre lien et le reçu se fait tout seul : fini les reçus écrits à la main.\n\n👥 Plusieurs commerces ou plusieurs employés ? Pas besoin d'un autre compte ni d'un autre numéro : tout se gère au même endroit. Boutique en plus : seulement "+xt+" par mois."+suF+"\n\nBloqué ? Répondez ici, on vous aide.\n— L'équipe Ecrici"
+     :"Hello "+nm+" 👋\n\nYour Ecrici account is ready ✅"+(lk0?"\n\n🔗 Your link is reserved: "+lk0:"")+"\n\n👉 *Just one thing to do now:* open ecrici.com, tap “"+lnT(s,0)+"” and add 3 products (2 minutes).\n\n🚀 Then your shop goes online right away for *"+pr+" a month* (about "+day+" a day), by Mobile Money, inside the app. Your customers order on your link and the receipt writes itself: no more handwritten receipts.\n\n👥 More than one business or several employees? No need for another account or phone number: everything is managed in one place. Extra shop: just "+xt+" a month."+suE+"\n\nStuck? Reply here, we'll help.\n— The Ecrici team";
   } else {
     t=fr?
-      "Bonjour "+nm+" 👋\n\nBienvenue sur Ecrici ! Votre compte est actif"+(dt?" jusqu'au "+dt:"")+". ✅\n\n1️⃣ Ouvrez ecrici.com et connectez-vous\n2️⃣ "+(ph?"Ajoutez vos produits, puis enregistrez une vente":live?"Ajoutez une photo à chaque produit":"Touchez la carte « "+lnT(s,1)+" » pour créer votre page")+"\n3️⃣ Installez l'application et activez les notifications\n\n🧾 Envoyez le lien de votre boutique à vos clients : leur commande devient votre reçu, sans rien écrire.\n\n⏳ Votre essai gratuit est déjà en cours : configurez votre page dès aujourd'hui.\n\n👥 Plusieurs commerces ou plusieurs employés ? Pas besoin d'un autre compte ni d'un autre numéro : tout se gère au même endroit. Boutique en plus : seulement "+xt+" par mois.\n\nUn doute ? Répondez ici.\n— L'équipe Ecrici"
-     :"Hello "+nm+" 👋\n\nWelcome to Ecrici! Your account is active"+(dt?" until "+dt:"")+". ✅\n\n1️⃣ Open ecrici.com and log in\n2️⃣ "+(ph?"Add your products, then record a sale":live?"Add a photo to each product":"Tap the “"+lnT(s,0)+"” card to create your page")+"\n3️⃣ Install the app and turn on notifications\n\n🧾 Send your shop link to customers: their order becomes your receipt, no writing.\n\n⏳ Your free trial is already running: set up your page today.\n\n👥 More than one business or several employees? No need for another account or phone number: everything is managed in one place. Extra shop: just "+xt+" a month.\n\nNot sure? Reply here.\n— The Ecrici team";
+      "Bonjour "+nm+" 👋\n\nBienvenue sur Ecrici ! Votre compte est actif"+(dt?" jusqu'au "+dt:"")+". ✅\n\n1️⃣ Ouvrez ecrici.com et connectez-vous\n2️⃣ "+(ph?"Ajoutez vos produits, puis enregistrez une vente":live?"Ajoutez une photo à chaque produit":"Touchez la carte « "+lnT(s,1)+" » pour créer votre page")+"\n3️⃣ Installez l'application et activez les notifications\n\n🧾 Envoyez le lien de votre boutique à vos clients : leur commande devient votre reçu, sans rien écrire.\n\n⏳ Votre essai gratuit est déjà en cours : configurez votre page dès aujourd'hui.\n\n👥 Plusieurs commerces ou plusieurs employés ? Pas besoin d'un autre compte ni d'un autre numéro : tout se gère au même endroit. Boutique en plus : seulement "+xt+" par mois."+suF+"\n\nUn doute ? Répondez ici.\n— L'équipe Ecrici"
+     :"Hello "+nm+" 👋\n\nWelcome to Ecrici! Your account is active"+(dt?" until "+dt:"")+". ✅\n\n1️⃣ Open ecrici.com and log in\n2️⃣ "+(ph?"Add your products, then record a sale":live?"Add a photo to each product":"Tap the “"+lnT(s,0)+"” card to create your page")+"\n3️⃣ Install the app and turn on notifications\n\n🧾 Send your shop link to customers: their order becomes your receipt, no writing.\n\n⏳ Your free trial is already running: set up your page today.\n\n👥 More than one business or several employees? No need for another account or phone number: everything is managed in one place. Extra shop: just "+xt+" a month."+suE+"\n\nNot sure? Reply here.\n— The Ecrici team";
   }
   return "https://wa.me/"+String(s.phone).replace(/\D/g,"")+"?text="+encodeURIComponent(t);
 }
@@ -189,7 +191,7 @@ function vPays(){
   const mon=paid.filter(p=>String(p.paid_at||p.created_at).slice(0,7)===m0).reduce((a,p)=>a+Number(p.amount||0),0);
   const row=p=>{ const s=shops.find(x=>x.id===p.shop_id)||{}; const d=new Date(p.paid_at||p.created_at);
     const st=p.status==="paid"?`<span class="chip active">paid</span>`:`<span class="chip pending">${esc(p.status==="pending"?"not finished":p.status)}</span>`;
-    return `<div class="item" style="padding:8px 0"><div class="grow"><div class="name" style="font-size:15px">${esc(s.name||s.phone||"Unknown")}</div><div class="muted">${esc(p.kind==="branch"?"Extra shop":p.kind==="feat"?"Featured "+((p.ref||{}).days||"")+" days":p.kind==="boost"?"Boost "+((p.ref||{}).days||"")+" days":p.months+" month"+(p.months>1?"s":""))} · ${esc(fmtAmt(p.amount,s.country))} · ${esc(d.toLocaleDateString("en-GB",{day:"numeric",month:"short"}))} ${esc(d.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"}))}</div></div>${st}</div>`; };
+    return `<div class="item" style="padding:8px 0"><div class="grow"><div class="name" style="font-size:15px">${esc(s.name||s.phone||"Unknown")}</div><div class="muted">${esc(p.kind==="branch"?"Extra shop":p.kind==="feat"?"Featured "+((p.ref||{}).days||"")+" days":p.kind==="boost"?"Boost "+((p.ref||{}).days||"")+" days":p.kind==="setup"?"Set-up service":p.months+" month"+(p.months>1?"s":""))} · ${esc(fmtAmt(p.amount,s.country))} · ${esc(d.toLocaleDateString("en-GB",{day:"numeric",month:"short"}))} ${esc(d.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"}))}</div></div>${st}</div>`; };
   const shown=fpAll?paid:paid.slice(0,5);
   let h=`<h2>Online payments</h2><div class="card"><div class="muted">This month: <b>${esc(fmtAmt(mon,"BJ"))}</b> · ${paid.length} paid in total</div>${shown.map(row).join("")||`<div class="muted">No online payment yet.</div>`}`;
   if(paid.length>5) h+=`<div class="row"><button data-fpt="all">${fpAll?"Show fewer":"Show all "+paid.length+" paid"}</button></div>`;
@@ -198,10 +200,11 @@ function vPays(){
 }
 function vMoney(){
   const t=todoCounts(), out=[];
-  if(claims.length) out.push(`<h2>Payments to check (${claims.length})</h2>`+claims.map(c=>{ const s=shops.find(x=>x.id===c.shop_id)||{}; const amt=fmtAmt(P(s.country).base*c.months,s.country);
+  if(claims.length) out.push(`<h2>Payments to check (${claims.length})</h2>`+claims.map(c=>{ const s=shops.find(x=>x.id===c.shop_id)||{}; const amt=fmtAmt(P(s.country).base*(c.months===12?10:c.months),s.country);
     return `<div class="card"><div class="item"><div class="av">₣</div><div class="grow"><div class="name">${esc(s.name||s.phone||"Unknown")}</div><div class="muted">${c.months} month${c.months>1?"s":""} · ${esc(amt)} · ref: ${esc(c.ref||"none")}</div></div></div><div class="muted">Check the money arrived, then confirm.</div><div class="row"><button class="p" data-id="${esc(c.shop_id)}" data-cid="${esc(c.id)}" data-a="claim-ok">Confirm</button><button data-id="${esc(c.shop_id)}" data-cid="${esc(c.id)}" data-a="claim-no">Reject</button></div></div>`; }).join(""));
   const due=shops.filter(s=>s.ref_status==="due"); if(due.length) out.push(`<h2>Rewards to pay (${due.length})</h2>`+due.map(s=>`<div class="card"><div class="item"><div class="av">★</div><div class="grow"><div class="name">${esc(s.referred_by)} · ${esc(fmtAmt(rew(s.country),s.country))}</div><div class="muted">for ${esc(s.name||s.phone)}</div></div><button class="p" data-id="${esc(s.id)}" data-a="refpaid">Mark paid</button></div></div>`).join(""));
-  return (out.length?out.join(""):`<div class="card"><div class="empty"><b>✓</b>No payment to check and no reward to pay.</div></div>`)+vFunnel()+vPays();
+  const su1=vSetup(); if(su1) out.push(su1);
+  return (out.length?out.join(""):`<div class="card"><div class="empty"><b>✓</b>No payment to check and no reward to pay.</div></div>`)+vExpiring()+vAgents()+vFunnel()+vPays();
 }
 
 const wbGet=()=>{ try{ return JSON.parse(lsGet("ecrici-winback")||"{}"); }catch(e){ return {}; } };
@@ -383,6 +386,10 @@ document.addEventListener("click",e=>{
   if(d.ans){ anMark(d.ans); draw(); return; }
   if(d.ns){ ndMark(d.ns,99); draw(); return; }
   if(d.wb){ wbMark(d.wb); setTimeout(draw,400); return; }
+  if(d.xm){ xmMark(d.xm); setTimeout(draw,400); return; }
+  if(d.cp){ try{ navigator.clipboard.writeText(d.cp).then(()=>{ msg="Copied"; draw(); },()=>{}); }catch(x){} return; }
+  if(d.ag){ agAct(d.ag,d.id); return; }
+  if(d.su){ suAct(d.id,d.st); return; }
   if(d.kp){ kpMark(d.kp); draw(); return; }
   if(d.fs){ fsMark(d.fs); setTimeout(draw,400); return; }
   if(d.an){ annAct(d.an); return; }
@@ -418,7 +425,7 @@ function vToday(){
 function refLine(s){
   if(!s.referred_by) return "";
   const amt=fmtAmt(rew(s.country),s.country);
-  const st=s.ref_status==="paid"?`Reward paid (${esc(amt)})`:s.ref_status==="due"?`<b>Reward to pay: ${esc(amt)}</b>`:"Reward starts after first payment";
+  const st=s.ref_status==="agent"?"Agent commission: see Money, Agents":s.ref_status==="paid"?`Reward paid (${esc(amt)})`:s.ref_status==="due"?`<b>Reward to pay: ${esc(amt)}</b>`:"Reward starts after first payment";
   return `<div class="muted">Referred by <b>${esc(s.referred_by)}</b> · ${st}</div>`;
 }
 function shopsBlock(s){
@@ -450,6 +457,73 @@ function vPages(){
   const vf=`<h2>Verified badge</h2><div class="muted">Call the owner and check the shop first (phone, photo or ID). Then tap Verify. Verified pages show a green badge and come first in Market.</div><input id="pq" type="search" placeholder="Search pages" value="${esc(pq)}">`+list.map(p=>`<div class="card"><div class="item"><div class="av">${esc(ini(p.name||p.slug))}</div><div class="grow"><div class="name">${esc(p.name||p.slug)}${p.verified?` <span class="chip active">✔ Verified</span>`:""}</div><div class="muted">${esc(p.slug)}${p.phone?" · "+esc(p.phone):""}${p.listed?" · in Market":""}</div></div></div><div class="row"><a class="b" href="/shop.html?s=${encodeURIComponent(p.slug)}" target="_blank" rel="noopener">View page</a><button class="${p.verified?"":"p"}" data-vf="${p.verified?"off":"on"}" data-slug="${esc(p.slug)}">${p.verified?"Remove badge":"Verify"}</button></div></div>`).join("")+(live.length>40&&!pq?`<div class="muted">Showing 40 of ${live.length}. Use search.</div>`:"")+(!live.length?`<div class="card"><div class="empty">No live pages yet.</div></div>`:"");
   return kp+fl+vPromo(live)+vBoost()+vf;
 }
+/* ---- GROWTH: renewals due soon, sales agents, set-up requests ---- */
+const xmGet=()=>{ try{ return JSON.parse(lsGet("ecrici-xm")||"{}"); }catch(e){ return {}; } };
+const xmMark=id=>{ const o=xmGet(); o[id]=Date.now(); lsSet("ecrici-xm",JSON.stringify(o)); };
+function expiring(){ return shops.filter(s=>state(s)==="active"&&s.paid_until&&daysLeft(s)!=null&&daysLeft(s)>=0&&daysLeft(s)<=7).sort((a,b)=>daysLeft(a)-daysLeft(b)); }
+function xmLink(s){
+  if(!s||!s.phone) return "";
+  const fr=FRC.includes(String(s.country||"").toUpperCase()), nm=(s.name||"").trim()||(fr?"":"there"), n=daysLeft(s), cc=s.country, link="https://www.ecrici.com/?pay=1";
+  const m1=fmtAmt(P(cc).base,cc), y1=fmtAmt(P(cc).base*10,cc);
+  const when=fr?(n===0?"aujourd'hui":n===1?"demain":"dans "+n+" jours"):(n===0?"today":n===1?"tomorrow":"in "+n+" days");
+  const t=fr?
+    "Bonjour "+nm+" 👋\n\n⏰ Votre abonnement Ecrici se termine *"+when+"*.\n\nPour que votre boutique reste en ligne et que vos clients continuent de commander :\n\n💳 *1 mois : "+m1+"*\n⭐ *12 mois : "+y1+"* → 2 mois offerts (vous payez 10 mois)\n\nPaiement en 1 minute par Mobile Money, directement dans l'appli.\n\n👉 Renouvelez en un clic :\n"+link+"\n\nUn doute ? Répondez ici, on vous aide.\n— L'équipe Ecrici"
+   :"Hello "+nm+" 👋\n\n⏰ Your Ecrici subscription ends *"+when+"*.\n\nTo keep your shop online and your customers ordering:\n\n💳 *1 month: "+m1+"*\n⭐ *12 months: "+y1+"* → 2 months free (you pay for 10)\n\nPay in 1 minute with Mobile Money, right inside the app.\n\n👉 Renew in one tap:\n"+link+"\n\nNot sure? Reply here, we'll help.\n— The Ecrici team";
+  return "https://wa.me/"+String(s.phone).replace(/\D/g,"")+"?text="+encodeURIComponent(t);
+}
+function vExpiring(){
+  const l=expiring(); if(!l.length) return "";
+  const sent=xmGet();
+  return `<h2>Renewals due this week (${l.length})</h2>`+l.map(s=>{ const n=daysLeft(s), sd=sent[s.id]&&Date.now()-sent[s.id]<6*864e5;
+    return `<div class="card"><div class="item"><div class="av">${esc(ini(s.name))}</div><div class="grow"><div class="name">${esc(s.name||s.phone||"(no name)")}</div><div class="muted">Ends ${n===0?"today":n===1?"tomorrow":"in "+n+" days"} · ${esc(String(s.paid_until).slice(0,10))}</div><div class="muted">+${esc(s.phone||"")}</div></div><span class="chip ${n<=2?"expired":"pending"}">${n===0?"today":n+" d"}</span></div>
+    <div class="row">${s.phone?`<a class="${sd?"b":"b p"}" data-xm="${esc(s.id)}" href="${esc(xmLink(s))}" target="_blank" rel="noopener">${sd?"Reminder sent ✓ (again)":"Send renewal reminder"}</a>`:`<span class="muted">No phone</span>`}</div></div>`; }).join("");
+}
+let ag=null, agNo=false, agForm=false, su=null, suNo=false;
+async function agLoad(){ const r=await api("/rest/v1/rpc/admin_agents",{method:"POST",body:{}}); if(r.ok&&r.json&&r.json.agents){ ag=r.json; agNo=false; } else { agNo=true; } }
+async function suLoad(){ const r=await api("/rest/v1/rpc/admin_setup_list",{method:"POST",body:{}}); if(r.ok&&Array.isArray(r.json)){ su=r.json; suNo=false; } else { suNo=true; } }
+const cAmt=c=>Math.round((c.amount!=null?Number(c.amount):P(c.country).base*(c.months===12?10:c.months))*c.rate/100);
+function vAgents(){
+  if(agNo) return `<h2>Agents</h2><div class="muted">Run upgrade-v357-growth.sql in Supabase to use sales agents.</div>`;
+  if(!ag) return "";
+  const now=Date.now(), base=location.origin;
+  const card=a=>{ const cs=ag.comm.filter(c=>c.agent===a.code), money=l=>l.reduce((t,c)=>t+cAmt(c),0), cur=(cs[0]&&cs[0].country)||"BJ";
+    const av=cs.filter(c=>c.status==="pending"&&new Date(c.due_at).getTime()<=now), hold=cs.filter(c=>c.status==="pending"&&new Date(c.due_at).getTime()>now), pd=cs.filter(c=>c.status==="paid");
+    const nx=hold.length?hold.map(c=>String(c.due_at).slice(0,10)).sort()[0]:"";
+    const refLn=base+"/?ref="+a.code, pgLn=base+"/agent.html?c="+a.code+"&k="+a.key;
+    const wa=a.phone?"https://wa.me/"+a.phone+"?text="+encodeURIComponent("Hello "+(a.name||"")+" 👋\nHere is your Ecrici agent page. You can see your shops and your earnings (commission "+a.rate+"%):\n"+pgLn+"\n\nYour link to share with shop owners:\n"+refLn):"";
+    return `<div class="card"><div class="item"><div class="av">${esc(ini(a.name||a.code))}</div><div class="grow"><div class="name">${esc(a.name||a.code)} · ${esc(a.code)}${a.active?"":" (paused)"}</div><div class="muted">${a.rate}% of the first payment · ${a.signups} signed up · ${cs.length} paid</div></div></div>
+    <div class="muted">Available now: <b>${esc(fmtAmt(money(av),cur))}</b> (${av.length}) · On hold: <b>${esc(fmtAmt(money(hold),cur))}</b> (${hold.length})${nx?" · next on "+esc(nx):""} · Paid out: <b>${esc(fmtAmt(money(pd),cur))}</b></div>
+    <div class="row">${av.length?`<button class="p" data-ag="pay" data-id="${esc(a.code)}">Mark ${av.length} as paid · ${esc(fmtAmt(money(av),cur))}</button>`:""}<button data-cp="${esc(refLn)}">Copy signup link</button><button data-cp="${esc(pgLn)}">Copy agent page</button>${wa?`<a class="b" href="${esc(wa)}" target="_blank" rel="noopener">Send to agent</a>`:""}<button data-ag="${a.active?"off":"on"}" data-id="${esc(a.code)}">${a.active?"Pause":"Activate"}</button></div></div>`; };
+  const f=(id,l,t,v,ph)=>`<label class="muted" style="display:block;margin-top:6px">${l}</label><input id="${id}" ${t||""} value="${esc(v||"")}" ${ph?`placeholder="${esc(ph)}"`:""}>`;
+  const form=agForm?`<div class="card"><div class="name">New agent</div>${f("ag-n","Name","", "", "Kofi")}${f("ag-c","Code (letters and numbers, shown to shops as the referral name)","","","KOFI")}${f("ag-p","WhatsApp number with country code",'type="tel" inputmode="numeric"',"","22997000000")}${f("ag-r","Commission % of the first payment",'type="number" inputmode="numeric"',"20")}
+    <div class="row" style="margin-top:8px"><button class="p" data-ag="save">Save agent</button><button data-ag="cancel">Cancel</button></div></div>`:`<div class="row"><button data-ag="new">+ Add an agent</button></div>`;
+  return `<h2>Agents</h2><div class="muted">An agent shares a link. When a shop they brought pays for the first time, the commission is recorded. It becomes payable after 7 days.</div>${ag.agents.map(card).join("")}${form}`;
+}
+async function agAct(a,id){
+  err=""; msg="";
+  if(a==="new"){ agForm=true; draw(); return; } if(a==="cancel"){ agForm=false; draw(); return; }
+  if(a==="save"){ const g=i=>(document.getElementById(i)||{}).value||"";
+    const r=await api("/rest/v1/rpc/admin_agent_save",{method:"POST",body:{p_code:g("ag-c"),p_name:g("ag-n"),p_phone:g("ag-p"),p_rate:Number(g("ag-r"))||0,p_active:true}});
+    const x=r.ok?r.json:"";
+    if(!r.ok||x!=="ok"){ err=x==="bad_code"?"Code: 3 to 20 letters or numbers, with at least one letter.":x==="bad_rate"?"Commission must be between 1 and 90.":"Could not save."; draw(); return; }
+    agForm=false; await agLoad(); msg="Agent saved"; draw(); return; }
+  if(a==="pay"){ const r=await api("/rest/v1/rpc/admin_agent_pay",{method:"POST",body:{p_code:id}}); if(!r.ok){ err="Could not update."; draw(); return; } await agLoad(); msg=(Number(r.json)||0)+" commission(s) marked as paid"; draw(); return; }
+  if(a==="on"||a==="off"){ const x=ag.agents.find(z=>z.code===id); if(!x) return; const r=await api("/rest/v1/rpc/admin_agent_save",{method:"POST",body:{p_code:x.code,p_name:x.name,p_phone:x.phone,p_rate:x.rate,p_active:a==="on"}}); if(!r.ok){ err="Could not update."; draw(); return; } await agLoad(); draw(); }
+}
+function suLink(r){
+  if(!r||!r.phone) return "";
+  const fr=FRC.includes(String(r.country||"").toUpperCase()), nm=(r.name||"").trim()||(fr?"":"there");
+  const t=fr?"Bonjour "+nm+" 👋\n\nNous avons bien reçu votre demande de mise en place Ecrici. Merci ! 🙏\n\nPour préparer votre boutique, envoyez-nous ici :\n1️⃣ Votre logo (ou le nom de votre boutique)\n2️⃣ Les photos de vos produits\n3️⃣ Les noms et les prix\n\nOn s'occupe du reste. 😊\n— L'équipe Ecrici"
+   :"Hello "+nm+" 👋\n\nWe received your Ecrici set-up request. Thank you! 🙏\n\nTo prepare your shop, please send us here:\n1️⃣ Your logo (or your shop name)\n2️⃣ Photos of your products\n3️⃣ Names and prices\n\nWe take care of the rest. 😊\n— The Ecrici team";
+  return "https://wa.me/"+String(r.phone).replace(/\D/g,"")+"?text="+encodeURIComponent(t);
+}
+function vSetup(){
+  if(suNo||!su) return "";
+  const open=su.filter(r=>r.status!=="done"); if(!open.length) return "";
+  return `<h2>Set-up requests (${open.length})</h2>`+open.map(r=>`<div class="card"><div class="item"><div class="av">${esc(ini(r.name))}</div><div class="grow"><div class="name">${esc(r.name||r.phone||"(no name)")}</div><div class="muted">Paid ${esc(String(r.created).slice(0,10))}</div><div class="muted">+${esc(r.phone||"")} · ${esc(r.country||"")}</div></div><span class="chip ${r.status==="new"?"expired":"pending"}">${r.status==="new"?"new":"in progress"}</span></div>
+    <div class="row">${r.phone?`<a class="b p" href="${esc(suLink(r))}" target="_blank" rel="noopener">WhatsApp</a>`:""}${r.status==="new"?`<button data-su="set" data-id="${esc(r.id)}" data-st="progress">Start</button>`:""}<button data-su="set" data-id="${esc(r.id)}" data-st="done">Done</button></div></div>`).join("");
+}
+async function suAct(id,st){ err=""; msg=""; const r=await api("/rest/v1/rpc/admin_setup_set",{method:"POST",body:{p_id:id,p_status:st}}); if(!r.ok){ err="Could not update."; draw(); return; } await suLoad(); msg=st==="done"?"Marked as done":"Started"; draw(); }
 /* ---- SIGNUP FUNNEL ---- */
 let fn=null, fnNo=false;
 async function fnLoad(){ const r=await api("/rest/v1/rpc/admin_funnel",{method:"POST",body:{p_days:30}}); if(r.ok&&r.json&&r.json.steps){ fn=r.json; fnNo=false; } else { fnNo=true; } }
@@ -601,7 +675,7 @@ async function rvAct(id,a){
 /* ---- STATS ---- */
 function vStats(){
   const g={}; shops.filter(s=>s.referred_by).forEach(s=>{ const k=s.referred_by.trim().toLowerCase(); (g[k]=g[k]||{name:s.referred_by.trim(),list:[]}).list.push(s); });
-  const rows=Object.values(g).map(r=>({name:r.name,n:r.list.length,paid:r.list.filter(s=>s.ref_status==="due"||s.ref_status==="paid").length,owe:r.list.filter(s=>s.ref_status==="due").map(s=>fmtAmt(rew(s.country),s.country)).join(" + ")})).sort((a,b)=>b.paid-a.paid||b.n-a.n);
+  const rows=Object.values(g).map(r=>({name:r.name,n:r.list.length,paid:r.list.filter(s=>s.ref_status==="due"||s.ref_status==="paid"||s.ref_status==="agent").length,owe:r.list.filter(s=>s.ref_status==="due").map(s=>fmtAmt(rew(s.country),s.country)).join(" + ")})).sort((a,b)=>b.paid-a.paid||b.n-a.n);
   const c={}; shops.forEach(s=>{ const k=bizOf(s); c[k]=(c[k]||0)+1; }); const bz=Object.entries(c).sort((a,b)=>b[1]-a[1]), mx=Math.max(1,...bz.map(x=>x[1]));
   const cc={}; shops.forEach(s=>{ cc[s.country||"?"]=(cc[s.country||"?"]||0)+1; });
   const usd=n=>"$"+(Number(n)||0).toFixed(Number(n)>=1?2:3);
@@ -612,7 +686,7 @@ function vStats(){
     :`<div class="card"><div class="name">AI assistant</div><div class="muted">No usage yet, or run upgrade-v304-ai-cost.sql in Supabase to see cost here.</div></div>`;
   const PFC=["BJ","TG","CI","SN","BF","ML","NE"], cut=Date.now()-14*864e5;
   const co=shops.filter(x=>PFC.includes(String(x.country||"").toUpperCase())&&x.created_at&&new Date(x.created_at).getTime()>=cut);
-  const paidIds=new Set(fpays.filter(p=>p.status==="paid"&&!["branch","feat","boost"].includes(p.kind)).map(p=>p.shop_id));
+  const paidIds=new Set(fpays.filter(p=>p.status==="paid"&&!["branch","feat","boost","setup"].includes(p.kind)).map(p=>p.shop_id));
   const f1=co.length, f2=actOk?co.filter(x=>(+(actv[String(x.id)]||{}).products||0)>0).length:null, f3=co.filter(x=>pages.find(p=>p.shop_id===x.id&&p.slug)).length, f4=fpOk?co.filter(x=>paidIds.has(x.id)).length:null;
   const fp=(n,t)=>n==null?"–":`<b>${n}</b>${t&&n!=null?` <span class="muted">(${t?Math.round(n/t*100):0}%)</span>`:""}`;
   const fun=`<div class="card"><div class="name">Sign-up funnel · last 14 days</div><div class="muted">Benin, Togo, Côte d'Ivoire, Senegal, Burkina, Mali, Niger.</div>
@@ -651,7 +725,7 @@ async function load(){
   try{ const rf=await api("/rest/v1/fedapay_pay?select=*&order=created_at.desc&limit=100"); fpOk=rf.ok&&Array.isArray(rf.json); fpays=fpOk?rf.json:[]; }catch(e){ fpOk=false; fpays=[]; }
   const rr=await api("/rest/v1/catalog_reports?select=*&order=created_at.desc&limit=500"); reps=(rr.ok&&Array.isArray(rr.json))?rr.json:[];
   let rp=await api("/rest/v1/catalogs?select=slug,shop_id,active,blocked,listed,verified,created_at,city,country,logo:data->>logo,cover:data->>cover,name:data->>name,phone:data->>phone&order=created_at.desc&limit=1000"); if(!rp.ok) rp=await api("/rest/v1/catalogs?select=slug,shop_id,active,blocked,listed,verified,created_at,name:data->>name,phone:data->>phone&order=created_at.desc&limit=1000"); if(!rp.ok) rp=await api("/rest/v1/catalogs?select=slug,shop_id,active,blocked,listed,name:data->>name&limit=1000"); pages=(rp.ok&&Array.isArray(rp.json))?rp.json:[];
-  boLoad().then(()=>{ if(typeof draw==="function") draw(); }); fnLoad().then(()=>{ if(typeof draw==="function") draw(); });
+  boLoad().then(()=>{ if(typeof draw==="function") draw(); }); fnLoad().then(()=>{ if(typeof draw==="function") draw(); }); agLoad().then(()=>{ if(typeof draw==="function") draw(); }); suLoad().then(()=>{ if(typeof draw==="function") draw(); });
   const rpm=await api("/rest/v1/catalog_promos?select=*&limit=1000"); promos={}; pmNoSql=!rpm.ok; if(rpm.ok&&Array.isArray(rpm.json)) rpm.json.forEach(x=>{ promos[x.slug]=x; });
   const rv=await api("/rest/v1/catalog_reviews?select=id,slug,rating,name,body,done_at,hidden&done_at=not.is.null&order=done_at.desc&limit=300"); rvs=(rv.ok&&Array.isArray(rv.json))?rv.json:[];
   const rq=await api("/rest/v1/catalog_review_reports?select=review_id&limit=2000"); rvrep={}; if(rq.ok&&Array.isArray(rq.json)) rq.json.forEach(x=>{ rvrep[x.review_id]=(rvrep[x.review_id]||0)+1; });

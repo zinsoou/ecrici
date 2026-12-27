@@ -1253,6 +1253,11 @@ function closeText(){ const f=dayFigures(), d=new Date().toLocaleDateString(L()=
   return [`${S.shop.name} - ${lx("Clôture du ","Closing for ")}${d}`,"",`${t("sold")}: ${money(f.sold)} (${f.n})`,`${t("collected")}: ${money(f.got)}`,`${lx("dont anciennes dettes payées","of which old debts paid")}: ${money(f.old)}`,...["cash","momo","transfer"].filter(k=>f.by[k]>0).map(k=>`  ${t(k)}: ${money(f.by[k])}`),`${t("credit_given")}: ${money(f.cred)}`,`${lx("Dépenses","Expenses")}: ${money(f.exp)}`,`${lx("Reste après dépenses","Left after expenses")}: ${money(f.net)}`,...(ui.modal&&ui.modal.counted!==undefined&&ui.modal.counted!==""?[`${lx("Espèces comptées","Cash counted")}: ${money(ui.modal.counted)} (${lx("attendu","expected")} ${money(cashExp(f))}, ${lx("écart","difference")} ${money(ui.modal.counted-cashExp(f))})`]:[]),`${t("to_collect")}: ${money(f.owed)}`].join("\n"); }
 function viewLocked(){ const pr=(typeof window.__price==="function"?window.__price():"");
   return `<div class="card" style="text-align:center;padding:22px 16px;margin-top:12px"><div style="font-size:2.2rem">🔒</div><h2 style="margin:6px 0">${lx("Activez Ecrici pour utiliser votre cahier","Activate Ecrici to use your ledger")}</h2><p class="note" style="font-size:.95rem">${lx("Ventes, dépenses, dettes, reçus et rapports se débloquent à l'activation. Vos produits et votre boutique sont prêts : rien n'est perdu.","Sales, expenses, debts, receipts and reports unlock when you activate. Your products and shop are ready: nothing is lost.")}</p>${pr?`<p style="font-weight:800;font-size:1.2rem;margin:8px 0">${esc(pr)}</p>`:""}<div class="actions" style="display:grid;gap:8px"><button class="btn primary wide" data-act="lk-go">${lx("Activer ma boutique","Activate my business")}</button><button class="btn wide" data-act="goto" data-to="stock">${lx("Ajouter mes produits","Add my products")}</button></div></div>`; }
+function suCard(){
+  if(!isOwner()||S.products.length>=3||!window.__setupLabel) return ""; const pr=window.__setupLabel(); if(!pr) return "";
+  return `<div class="card"><div style="font-weight:700">${lx("Pas le temps d'ajouter vos produits ?","No time to add your products?")}</div><p class="note" style="margin:4px 0 10px">${lx("Nous ajoutons vos produits, vos photos et votre logo pour vous. Paiement unique.","We add your products, photos and logo for you. One-time payment.")}</p>
+  <button class="btn primary wide" data-act="ln-setup">${lx("Le faire pour moi","Do it for me")} · ${esc(pr)}</button><button class="btn small wide" style="margin-top:8px" data-act="su-hide">${lx("Plus tard","Not now")}</button></div>`;
+}
 function viewHome(){
   const tk=todayKey();
   const day=S.txs.filter(x=>dkey(x.date)===tk&&!x.void);
@@ -1263,7 +1268,7 @@ function viewHome(){
   const owedAll=debtors.reduce((s,x)=>s+x.b,0);
   const late=debtors.map(x=>({...x,age:ageDays(oldestUnpaid(x.c.id)),od:overdueInfo(x.c.id)})).filter(x=>x.age>=S.shop.lateDays||x.od).sort((a,b)=>b.b-a.b);
   const hasEx=S.customers.some(c=>c.example)||S.txs.some(x=>x.example)||S.products.some(p=>p.example);
-  let h=""; const bn=[];
+  let h=suCard(); const bn=[];
   if(!S.shop.biz&&isOwner()&&(S.txs.length||S.customers.length||S.products.length)&&!hasEx) bn.push(`<div class="banner"><span>${lx("Quel type d'activité avez-vous ? Choisissez-le dans Réglages pour adapter les mots (clients, chambres, loyers…).","What kind of business do you run? Choose it in Settings so the words fit (customers, rooms, rent…).")}</span><span style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn small primary" data-act="biz-go">${lx("Choisir","Choose")}</button><button class="btn small" data-act="biz-no">${lx("Non merci","No thanks")}</button></span></div>`);
   if(hasEx&&isOwner()) bn.push(`<div class="banner"><span>${t("examples_banner")}</span><button class="btn small" data-act="clear-examples">${t("remove_examples")}</button></div>`);
   if(isOwner()){
@@ -2036,7 +2041,7 @@ function spHear(text){
 function viewStock(){
   const _q=(ui.psearch||"").toLowerCase().trim(); const all0=[...S.products].sort((a,b)=>a.name.localeCompare(b.name)); const lim=ui.plim||100; const fl=_q?all0.filter(p=>p.name.toLowerCase().includes(_q)):all0; const list=fl.slice(0,lim);
   const val=S.products.reduce((s,p)=>s+(p.svc?0:Math.max(0,p.qty)*p.price),0);
-  let h=`<section class="sec"><h2 style="flex-wrap:wrap">${t("stock")}${isOwner()?`<span class="btnrow">${spOn()?`<button class="btn small${S.products.length>=5?"":" primary"}" data-act="svc-pick">${lx("Choisir dans une liste","Choose from a list")}</button>`:ppOn()?`<button class="btn small${S.products.length>=5?"":" primary"}" data-act="pp-open">${lx("Choisir dans une liste","Choose from a list")}</button>`:""}${ppOn()?"":`<button class="btn small" data-act="bulk-add">${t("bulk_btn")}</button>`}<button class="btn small${(spOn()||ppOn())&&S.products.length<5?"":" primary"}" data-act="add-product">${t("add_product")}</button></span>`:""}</h2>`;
+  let h=suCard()+`<section class="sec"><h2 style="flex-wrap:wrap">${t("stock")}${isOwner()?`<span class="btnrow">${spOn()?`<button class="btn small${S.products.length>=5?"":" primary"}" data-act="svc-pick">${lx("Choisir dans une liste","Choose from a list")}</button>`:ppOn()?`<button class="btn small${S.products.length>=5?"":" primary"}" data-act="pp-open">${lx("Choisir dans une liste","Choose from a list")}</button>`:""}${ppOn()?"":`<button class="btn small" data-act="bulk-add">${t("bulk_btn")}</button>`}<button class="btn small${(spOn()||ppOn())&&S.products.length<5?"":" primary"}" data-act="add-product">${t("add_product")}</button></span>`:""}</h2>`;
   if(isOwner()&&list.length&&!nostock()) h+=`<div class="card"><div style="font-size:.78rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em">${t("stock_value")}</div><div class="num" style="font-size:1.35rem;margin-top:4px">${money(val)}</div></div>`;
   if(S.products.length>8) h+=`<input id="f-psearch" data-pps="1" value="${esc(ui.psearch||"")}" placeholder="${lx("Rechercher un produit…","Search products…")}" aria-label="${lx("Rechercher","Search")}" autocomplete="off" style="margin:0 0 10px">`;
   h+=`<div class="card flush">`;
@@ -2550,7 +2555,7 @@ function lnModal(m){
     const n=s.items, add=ppOn()?`<button class="btn ${n>=3?"":"primary "}wide" data-act="ln-pp">${n?lx("Ajouter d'autres produits","Add more products"):lx("Choisir mes produits dans une liste","Choose my products from a list")}</button>`:spOn()?`<button class="btn ${n>=3?"":"primary "}wide" data-act="ln-add">${lx("Choisir mes services","Choose my services")}</button>`:`<button class="btn ${n>=3?"":"primary "}wide" data-act="ln-add">${n?lx("Ajouter un autre","Add another"):lx("Ajouter le premier","Add the first one")}</button>`;
     return `<div class="dlg">${lnHead(2,lx("Ajoutez ","Add ")+lnWord(),lnItemHint())}
     <div class="card" style="text-align:center"><div style="font-size:1.6rem;font-weight:700">${n}</div><div class="note" style="margin:0">${lx("affiché(s) sur votre page","shown on your page")}${n<3?" · "+lx("3 ou plus, c'est mieux","3 or more is better"):""}</div></div>
-    <div class="actions stk">${add}${n?`<button class="btn ${n>=3?"primary ":""}wide" data-act="ln-next">${lx("Continuer","Continue")}</button>`:`<p class="note" style="margin:6px 0 0">${lx("Au moins 1 est obligatoire pour publier.","At least 1 is required to publish.")}</p>`}</div></div>`;
+    <div class="actions stk">${add}${n?`<button class="btn ${n>=3?"primary ":""}wide" data-act="ln-next">${lx("Continuer","Continue")}</button>`:`<p class="note" style="margin:6px 0 0">${lx("Au moins 1 est obligatoire pour publier.","At least 1 is required to publish.")}</p>`}</div>${n<3&&window.__setupLabel&&window.__setupLabel()?`<p class="note" style="text-align:center;margin:12px 0 0">${lx("Pas le temps ? ","No time? ")}<button class="btn small" data-act="ln-setup">${lx("Nous le faisons pour vous","We do it for you")} · ${esc(window.__setupLabel())}</button></p>`:""}</div>`;
   }
   if(i===3){
     const img=(k,lab,w)=>`<div class="field" id="catf-${k}"><label>${lab}</label><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">${c[k]?`<img alt="" src="${esc(c[k])}" style="width:${w}px;height:56px;object-fit:cover;border-radius:${k==="logo"?"50%":"10px"}">`:""}<label class="btn small" style="cursor:pointer;margin:0">${c[k]?lx("Changer","Change"):lx("Choisir","Choose")}<input type="file" id="c-${k}" accept="image/*" style="display:none"></label></div></div>`;
@@ -3674,6 +3679,8 @@ document.addEventListener("click",e=>{
     case "pv-close": pvClose(); break;
     case "pv-go": { const go=el.dataset.go==="1"; pvClose(); if(go) lnPub(); break; }
     case "ln-pay": if(window.__openPay) window.__openPay(); break;
+    case "ln-setup": if(window.__setup) window.__setup(); break;
+    case "su-hide": if(window.__setupHide) window.__setupHide(); render(); break;
     case "lk-go": if((S.shop.cat||{}).pf){ if(window.__openPay) window.__openPay(); } else { ui.modal={type:"launch",i:5}; renderModal(); } break;
     case "ln-add": { ui.modal=null; renderModal(); if(spOn()) spOpen(); else { ui.modal={type:"product",id:null,ln:1}; renderModal(); } break; }
     case "ln-tagfill": { const e=$("#ln-tag"); if(e) e.value=el.dataset.v; break; }

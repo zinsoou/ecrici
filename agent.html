@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="google" content="notranslate">
+<meta name="theme-color" content="#0E1A4F">
+<title>Ecrici Agent</title>
+<link rel="icon" href="/icon.svg">
+<style>
+:root{--bg:#F6F7FB;--card:#fff;--ink:#0E1A4F;--mut:#5F6989;--line:#E4E8F2;--acc:#2447D6;--accf:#fff;--ok:#0A8F5A;--okb:#E3F6EC;--warn:#8A5A00;--warnb:#FFF1D6;--sh:0 1px 2px rgba(14,26,79,.06),0 8px 22px rgba(14,26,79,.06)}
+@media(prefers-color-scheme:dark){:root{--bg:#0A0F2C;--card:#131B47;--ink:#F2F4FF;--mut:#AEB6DC;--line:#2B3672;--acc:#8FA6FF;--accf:#0E1A4F;--ok:#6CE9A6;--okb:#0E3B2A;--warn:#F3D78A;--warnb:#3A2D0B;--sh:none}}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:560px;margin:0 auto;padding:16px 16px 40px}
+.top{display:flex;align-items:center;justify-content:space-between;padding:4px 0 14px}
+.brand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:18px;letter-spacing:-.3px}.brand i{display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:var(--ink);color:var(--bg);font-style:normal;font-size:16px}.brand small{color:var(--mut);font-weight:650;font-size:13px}
+.lg{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:7px 13px;font:inherit;font-size:13px;font-weight:650;cursor:pointer;min-height:36px}
+h1{margin:6px 0 2px;font-size:24px;letter-spacing:-.5px;line-height:1.15}
+.sub{margin:0 0 16px;color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:0 0 14px;box-shadow:var(--sh)}
+.kp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.kp div{background:var(--bg);border-radius:14px;padding:12px 8px;text-align:center;min-width:0}
+.kp b{display:block;font-size:17px;letter-spacing:-.3px;overflow-wrap:anywhere}.kp span{display:block;font-size:12px;color:var(--mut);margin-top:2px}
+.kp .a b{color:var(--ok)}
+h2{margin:0 0 10px;font-size:16px;letter-spacing:-.2px}
+.lnk{word-break:break-all;background:var(--bg);border-radius:12px;padding:10px 12px;font-weight:650;margin:0 0 10px}
+.row{display:flex;gap:8px}
+.btn{flex:1;min-height:46px;border-radius:13px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;text-align:center;padding:0 10px}
+.btn.p{background:var(--acc);border-color:var(--acc);color:var(--accf)}
+.it{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.it:first-of-type{border-top:0}
+.it .g{flex:1;min-width:0}.it .n{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.it .d{font-size:13px;color:var(--mut)}
+.chip{flex:none;font-size:12px;font-weight:700;border-radius:99px;padding:4px 10px;background:var(--bg);color:var(--mut)}.chip.ok{background:var(--okb);color:var(--ok)}.chip.w{background:var(--warnb);color:var(--warn)}
+.note{font-size:13px;color:var(--mut);margin:0}
+.empty{color:var(--mut);padding:6px 0}
+</style>
+</head>
+<body>
+<main id="app"><p class="note">…</p></main>
+<script src="/config.js"></script>
+<script>
+(function(){
+"use strict";
+var q=new URLSearchParams(location.search), C=(q.get("c")||"").toUpperCase().replace(/[^A-Z0-9]/g,""), K=(q.get("k")||"").replace(/[^A-Za-z0-9]/g,"");
+var lang=(q.get("l")||((navigator.language||"en").slice(0,2)==="fr"?"fr":"en")).slice(0,2)==="fr"?"fr":"en";
+try{ var sl=localStorage.getItem("ecrici-agent-lang"); if(!q.get("l")&&sl) lang=sl; }catch(e){}
+var T={
+ fr:{role:"Agent",hi:function(n){return "Bonjour "+n+" 👋"},sub:function(r){return "Vous gagnez "+r+" % du premier paiement de chaque boutique que vous amenez."},
+  avail:"Disponible",hold:"En attente",paid:"Déjà payé",share:"Votre lien à partager",copy:"Copier le lien",copied:"Copié ✓",wa:"Envoyer sur WhatsApp",
+  msg:function(l,c){return "Bonjour 👋 J'utilise Ecrici pour ma boutique : site web, cahier de ventes, reçus et Ecrici Market. Inscrivez-vous ici (code "+c+") :\n"+l},
+  shops:"Vos boutiques",none:"Aucune boutique pour l'instant. Partagez votre lien !",payer:"Abonnée",signed:"Inscrite",comm:"Vos commissions",nocomm:"Pas encore de commission. Elle apparaît dès qu'une boutique paie.",
+  tbc:"à confirmer",until:function(d){return "En attente jusqu'au "+d},ready:"Disponible",done:"Payée",
+  note:"Une commission devient payable 7 jours après le premier paiement de la boutique. Elle vous est versée par Mobile Money.",bad:"Lien invalide ou agent désactivé. Demandez votre lien à Ecrici.",err:"Impossible de charger. Réessayez.",cur:"FCFA",lg:"EN"},
+ en:{role:"Agent",hi:function(n){return "Hello "+n+" 👋"},sub:function(r){return "You earn "+r+"% of the first payment of every shop you bring."},
+  avail:"Available",hold:"On hold",paid:"Paid out",share:"Your link to share",copy:"Copy link",copied:"Copied ✓",wa:"Send on WhatsApp",
+  msg:function(l,c){return "Hello 👋 I use Ecrici for my shop: website, sales ledger, receipts and Ecrici Market. Sign up here (code "+c+"):\n"+l},
+  shops:"Your shops",none:"No shops yet. Share your link!",payer:"Paying",signed:"Signed up",comm:"Your commissions",nocomm:"No commission yet. It appears as soon as a shop pays.",
+  tbc:"to be confirmed",until:function(d){return "On hold until "+d},ready:"Available",done:"Paid",
+  note:"A commission becomes payable 7 days after the shop's first payment. It is paid to you by Mobile Money.",bad:"Invalid link or agent paused. Ask Ecrici for your link.",err:"Could not load. Try again.",cur:"FCFA",lg:"FR"}
+};
+var t=T[lang], app=document.getElementById("app");
+document.documentElement.lang=lang;
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function money(n){return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,lang==="fr"?"\u202f":",")+" "+t.cur;}
+function dt(s){try{return new Date(s).toLocaleDateString(lang==="fr"?"fr-FR":"en-GB",{day:"numeric",month:"short"});}catch(e){return String(s).slice(0,10);}}
+var data=null, copied=false;
+function draw(){
+  if(!data){ return; }
+  var now=Date.now(), cm=data.comm||[], sum=function(l){return l.reduce(function(a,c){return a+(c.amount||0);},0);};
+  var av=cm.filter(function(c){return c.status==="pending"&&new Date(c.due_at).getTime()<=now;}), ho=cm.filter(function(c){return c.status==="pending"&&new Date(c.due_at).getTime()>now;}), pd=cm.filter(function(c){return c.status==="paid";});
+  var link=location.origin+"/?ref="+data.code, wa="https://wa.me/?text="+encodeURIComponent(t.msg(link,data.code));
+  var shops=(data.shops||[]).map(function(s){return '<div class="it"><div class="g"><div class="n">'+esc(s.n)+'</div><div class="d">'+esc(dt(s.d))+'</div></div><span class="chip '+(s.paid?"ok":"")+'">'+(s.paid?t.payer:t.signed)+'</span></div>';}).join("")||'<div class="empty">'+t.none+'</div>';
+  var comms=cm.map(function(c){var late=c.status==="pending"&&new Date(c.due_at).getTime()>now, st=c.status==="paid"?['ok',t.done]:late?['w',t.until(dt(c.due_at))]:['ok',t.ready];
+    return '<div class="it"><div class="g"><div class="n">'+esc(c.n)+'</div><div class="d">'+(c.amount==null?t.tbc:money(c.amount))+'</div></div><span class="chip '+st[0]+'">'+esc(st[1])+'</span></div>';}).join("")||'<div class="empty">'+t.nocomm+'</div>';
+  app.innerHTML='<div class="top"><div class="brand"><i>E</i><span>Ecrici <small>'+t.role+'</small></span></div><button class="lg" id="lg">'+t.lg+'</button></div>'
+   +'<h1>'+esc(t.hi(data.name||data.code))+'</h1><p class="sub">'+esc(t.sub(data.rate))+'</p>'
+   +'<div class="card"><div class="kp"><div class="a"><b>'+money(sum(av))+'</b><span>'+t.avail+'</span></div><div><b>'+money(sum(ho))+'</b><span>'+t.hold+'</span></div><div><b>'+money(sum(pd))+'</b><span>'+t.paid+'</span></div></div></div>'
+   +'<div class="card"><h2>'+t.share+'</h2><div class="lnk">'+esc(link)+'</div><div class="row"><button class="btn" id="cp">'+(copied?t.copied:t.copy)+'</button><a class="btn p" href="'+wa+'" target="_blank" rel="noopener">'+t.wa+'</a></div></div>'
+   +'<div class="card"><h2>'+t.shops+' ('+(data.signups||0)+')</h2>'+shops+'</div>'
+   +'<div class="card"><h2>'+t.comm+'</h2>'+comms+'</div><p class="note">'+t.note+'</p>';
+  document.getElementById("lg").onclick=function(){lang=lang==="fr"?"en":"fr";t=T[lang];try{localStorage.setItem("ecrici-agent-lang",lang);}catch(e){} document.documentElement.lang=lang;draw();};
+  document.getElementById("cp").onclick=function(){try{navigator.clipboard.writeText(link).then(function(){copied=true;draw();setTimeout(function(){copied=false;draw();},1800);});}catch(e){}};
+}
+async function go(){
+  if(!C||!K||!window.ECRICI){ app.innerHTML='<p class="note">'+t.bad+'</p>'; return; }
+  try{
+    var base=String(ECRICI.url).replace(/\/+$/,"");
+    var r=await fetch(base+"/rest/v1/rpc/agent_view",{method:"POST",headers:{apikey:ECRICI.key,"Content-Type":"application/json"},body:JSON.stringify({p_code:C,p_key:K})});
+    if(!r.ok) throw 0;
+    var j=await r.json();
+    if(!j){ app.innerHTML='<p class="note">'+t.bad+'</p>'; return; }
+    data=j; draw();
+  }catch(e){ app.innerHTML='<p class="note">'+t.err+'</p>'; }
+}
+go();
+})();
+</script>
+</body>
+</html>
