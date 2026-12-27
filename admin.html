@@ -444,7 +444,7 @@ function vToday(){
 function refLine(s){
   if(!s.referred_by) return "";
   const amt=fmtAmt(rew(s.country),s.country);
-  const st=s.ref_status==="agent"?"Agent commission: see Money, Agents":s.ref_status==="paid"?`Reward paid (${esc(amt)})`:s.ref_status==="due"?`<b>Reward to pay: ${esc(amt)}</b>`:"Reward starts after first payment";
+  const st=s.ref_status==="agent"?"Agent commission: see Money, Agents":s.ref_status==="weeks"?"Reward given: 2 free weeks (referrer), 1 free week (friend)":s.ref_status==="paid"?`Reward paid (${esc(amt)})`:s.ref_status==="due"?`<b>Reward to pay: ${esc(amt)}</b>`:"Reward starts after first payment";
   return `<div class="muted">Referred by <b>${esc(s.referred_by)}</b> · ${st}</div>`;
 }
 function shopsBlock(s){

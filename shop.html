@@ -269,12 +269,24 @@ async function load(){
     if(r.status===404){ const base=BASE+"/rest/v1/catalogs?slug=eq."+slug+"&active=eq.true&select="; r=await fetch(base+"data,updated_at,verified,created_at",{headers:H}); if(!r.ok) r=await fetch(base+"data,updated_at",{headers:H}); }
     if(!r.ok) throw 0; j=await r.json(); }
     if(!j.length||(j[0].data&&j[0].data.biz==="pharmacy")){ msg(tx.nf,tx.nfs); return; }
-    D=j[0].data; D._u=j[0].updated_at; D._v=j[0].verified===true; D._c=j[0].created_at||""; if(j[0].pub===false&&!document.querySelector('meta[name="robots"]')){ const rm=document.createElement("meta"); rm.name="robots"; rm.content="noindex"; document.head.appendChild(rm); } sl=D.lang==="fr"?"fr":"en"; lg=dl; tx=T[lg]; document.documentElement.lang=lg; lgbDraw(); $("lgb").onclick=e=>{ if(!e.target.closest("button[data-l]")) return; dl=lg==="fr"?"en":"fr"; try{ localStorage.setItem("ecrici-lang",dl); }catch(e){} lg=dl; tx=T[lg]; document.documentElement.lang=lg; lgbDraw(); draw(); }; draw(); revLoad(); revForm();
+    D=j[0].data; pxInit(); D._u=j[0].updated_at; D._v=j[0].verified===true; D._c=j[0].created_at||""; if(j[0].pub===false&&!document.querySelector('meta[name="robots"]')){ const rm=document.createElement("meta"); rm.name="robots"; rm.content="noindex"; document.head.appendChild(rm); } sl=D.lang==="fr"?"fr":"en"; lg=dl; tx=T[lg]; document.documentElement.lang=lg; lgbDraw(); $("lgb").onclick=e=>{ if(!e.target.closest("button[data-l]")) return; dl=lg==="fr"?"en":"fr"; try{ localStorage.setItem("ecrici-lang",dl); }catch(e){} lg=dl; tx=T[lg]; document.documentElement.lang=lg; lgbDraw(); draw(); }; draw(); revLoad(); revForm();
   }catch(e){ msg(tx.err); }
 }
+/* Meta Pixel: only when the shop owner entered a Pixel ID; never in admin preview */
+let PXON=false;
+function pxInit(){ try{ const id=String((D&&D.px)||""); if(!/^\d{8,20}$/.test(id)||new URLSearchParams(location.search).get("pv")) return;
+  (function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version="2.0";n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)})(window,document,"script","https://connect.facebook.net/en_US/fbevents.js");
+  window.fbq("init",id); window.fbq("track","PageView"); PXON=true; }catch(e){} }
+function px(ev,d){ try{ if(PXON&&window.fbq) window.fbq("track",ev,d||{}); }catch(e){} }
+function pxCur(){ const c=String(Array.isArray(D.cur)?D.cur[0]:"").trim(), M={"FCFA":"XOF","F CFA":"XOF","CFA":"XOF","\u20a6":"NGN","GH\u20b5":"GHS","KSh":"KES","R":"ZAR","\u20ac":"EUR","$":"USD"}; return M[c]||(/^[A-Z]{3}$/.test(c)?c:""); }
+function pxId(x){ return String(x.id||x.n||"").slice(0,60); }
+function pxOrder(tot){ try{ const c=pxCur(), ks=Object.keys(Q), cs=ks.map(k=>({id:pxId(D.items[k]),quantity:Q[k],item_price:+D.items[k].p>0?+D.items[k].p:0})), n=ks.reduce((a,k)=>a+Q[k],0);
+  const o={content_type:"product",content_ids:cs.map(z=>z.id),contents:cs,num_items:n}; if(tot>0&&c){ o.value=tot; o.currency=c; }
+  px("InitiateCheckout",o); px(D.pxp&&o.value?"Purchase":"Lead",o); }catch(e){} }
+function pxItem(i,ev){ try{ const x=D.items[i]; if(!x) return; const c=pxCur(); const o={content_name:String(x.n||"").slice(0,120),content_type:"product",content_ids:[pxId(x)],contents:[{id:pxId(x),quantity:1,item_price:+x.p>0?+x.p:0}]}; if(+x.p>0&&c){ o.value=+x.p; o.currency=c; } px(ev,o); }catch(e){} }
 const imgs=x=>[x.i].concat(x.g||[]).filter(okU).slice(0,5);
 const VIS=["hotel","rent","travel","food","beauty"];
-function openItem(i){ const x=D.items[i]; if(!x) return; const o=document.createElement("div"); o.className="qs"; o.setAttribute("role","dialog"); const im=imgs(x), d=dsc(x), pr=x.p>0?(x.f||fm(x.p)):(x.q||""), ts=String((lg==="fr"?x.tf:x.te)||""), tg=ts&&d.indexOf(ts)===0?ts.split(" · ").filter(Boolean):[], body=tg.length?d.slice(ts.length).replace(/^ · /,""):d;
+function openItem(i){ const x=D.items[i]; if(!x) return; pxItem(i,"ViewContent"); const o=document.createElement("div"); o.className="qs"; o.setAttribute("role","dialog"); const im=imgs(x), d=dsc(x), pr=x.p>0?(x.f||fm(x.p)):(x.q||""), ts=String((lg==="fr"?x.tf:x.te)||""), tg=ts&&d.indexOf(ts)===0?ts.split(" · ").filter(Boolean):[], body=tg.length?d.slice(ts.length).replace(/^ · /,""):d;
   const draw=()=>{ const n=Q[i]||0, rs=itRows(x); let act="";
     if(!x.a) act=`<span class="outl">${esc(SVM?tx.unv:tx.out)}</span>`;
     else if(SVM){ const u=waLink(svMsg(x)); act=u?`<a class="g" href="${esc(u)}" rel="noopener">${esc(D.biz==="beauty"||D.biz==="health"?tx.bk:D.biz==="school"?tx.inq:tx.rq)}</a>`:""; }
@@ -282,7 +294,7 @@ function openItem(i){ const x=D.items[i]; if(!x) return; const o=document.create
     o.innerHTML=`<div class="itd">${im.length?`<div class="itw" data-wm="${esc(wmk())}"><div class="itg">${im.map((u,j)=>`<img data-gi="${j}" alt="" decoding="async" src="${esc(u)}">`).join("")}</div></div>`:""}<div class="itn">${esc(nice(x.n))}${x.x&&x.a?`<span class="pr">${esc(tx.promo)}</span>`:""}</div>${pr?`<div class="itp">${esc(pr)}</div>`:""}${rs.length?`<div class="itr"><span class="rst">★</span> <b>${itAvg(rs).toFixed(1)}</b> · ${esc(rs.length===1?tx.rv1:tx.rvn.replace("{n}",rs.length))}</div>`:""}${tg.length?`<div class="itc">${tg.map(t=>`<span>${esc(t)}</span>`).join("")}</div>`:""}${body?`<p class="itx">${esc(body)}</p>`:""}<div class="ita">${act}</div>${rs.length?`<div class="itl">${rs.slice(0,3).map(r=>`<div class="rvi"><div class="h"><span><span class="rst">${"★".repeat(r.rating)+"☆".repeat(5-r.rating)}</span> · ${esc(r.name||tx.rvc)}${r.verified===true?` <span class="vfy">${esc(tx.rvv)}</span>`:""}</span></div>${r.body?`<p>${esc(r.body)}</p>`:""}</div>`).join("")}</div>`:(SVM?"":`<p class="itx">${esc(tx.rpq)}</p>`)}${(SVM||isOwn())?"":`<button class="qb" data-rp="1" type="button">${esc(tx.rpp)}</button>`}<button class="x" type="button">${esc(tx.qx)}</button></div>`; };
   draw(); document.body.appendChild(o); window._itDraw=draw;
   o.addEventListener("click",e=>{ if(e.target===o||e.target.closest(".x")){ o.remove(); window._itDraw=null; return; } if(e.target.closest("[data-rp]")){ revOpen(x.n); return; } const g=e.target.closest("img[data-gi]"); if(g){ openGal(im,+g.dataset.gi); return; }
-    const b=e.target.closest("button[data-i]"); if(b){ Q[i]=Math.max(0,Math.min(99,(Q[i]||0)+(+b.dataset.d))); if(!Q[i]) delete Q[i]; list(); draw(); } }); }
+    const b=e.target.closest("button[data-i]"); if(b){ Q[i]=Math.max(0,Math.min(99,(Q[i]||0)+(+b.dataset.d))); if(!Q[i]) delete Q[i]; if(+b.dataset.d>0) pxItem(i,"AddToCart"); list(); draw(); } }); }
 const wmk=()=>{ if(D&&D.wm===0) return ""; let n=""; try{ n=String(nice(D&&D.name||"")).trim(); }catch(e){ n=String(D&&D.name||"").trim(); } if(n.length>14) n=n.slice(0,13).trimEnd()+"…"; return (n?n+" · ":"")+"Ecrici"; };
 function openGal(list,st){ if(!list.length) return; const o=document.createElement("div"); o.className="lb2"; o.setAttribute("role","dialog");
   o.innerHTML='<div class="gs">'+list.map(()=>'<div class="gp"><span class="gw" data-wm="'+esc(wmk())+'"><img alt=""></span></div>').join("")+'</div><button class="gx" aria-label="Close">×</button>'+(list.length>1?'<div class="gd">'+list.map(()=>'<i></i>').join("")+'</div><button class="gn l" aria-label="Previous">‹</button><button class="gn r" aria-label="Next">›</button>':"");
@@ -459,7 +471,7 @@ function draw(){
     if($("so")) $("so").onchange=e=>{ srt=e.target.value; list(); };
     if($("bt")) $("bt").addEventListener("click",e=>{const b=e.target.closest("button[data-b]");if(!b)return;brd=b.dataset.b;[...$("bt").children].forEach(z=>z.setAttribute("aria-pressed",z===b));list();}); }
   if($("q")) $("q").addEventListener("input",list);
-  $("l").addEventListener("click",e=>{const b=e.target.closest("button[data-i]");if(!b)return;const i=+b.dataset.i,d=+b.dataset.d;Q[i]=Math.max(0,Math.min(99,(Q[i]||0)+d));if(!Q[i])delete Q[i];list();});
+  $("l").addEventListener("click",e=>{const b=e.target.closest("button[data-i]");if(!b)return;const i=+b.dataset.i,d=+b.dataset.d;Q[i]=Math.max(0,Math.min(99,(Q[i]||0)+d));if(!Q[i])delete Q[i];if(d>0)pxItem(i,"AddToCart");list();});
   if(SVM) svSetup(); else { form(); $("go").addEventListener("click",send); } list(); jumpItem(); rvShop();
   $("l").addEventListener("click",e=>{ if(e.target.closest("button,a")) return; const z=e.target.closest("[data-it]"); if(z) openItem(+z.dataset.it); });
   $("l").addEventListener("scroll",e=>{const c=e.target; if(c.classList&&c.classList.contains("cs")){ const k=Math.round(c.scrollLeft/Math.max(1,c.clientWidth)); c.parentNode.querySelectorAll(".cdt i").forEach((d,j)=>d.classList.toggle("on",j===k)); }},true);
@@ -557,6 +569,7 @@ function send(){
   const bk=BOOK.includes(D.biz);
   const sx=T[sl]; const text=sx.hi+" "+D.name+", "+(bk?sx.askB:sx.ask)+"\n"+ls.join("\n")+(tot>0&&!NOTOT.includes(D.biz)?"\n"+sx.total+": "+fm(tot,sl):"")+(ex.length?"\n"+ex.join("\n"):"")+(nm?"\n"+sx.nm+" "+nm:"")+payTx;
   try{ const OL=Object.keys(Q).map(k=>{const it=D.items[k];return {n:String(it.n||"").slice(0,120),q:Q[k],p:(+it.p>0?+it.p:0)};}); fetch(String(ECRICI.url).replace(/\/+$/,"")+"/rest/v1/rpc/order_create",{method:"POST",keepalive:true,headers:{apikey:ECRICI.key,"Content-Type":"application/json"},body:JSON.stringify({p_slug:slug,p_name:nm,p_lines:OL,p_total:(tot>0&&!NOTOT.includes(D.biz)?tot:0),p_extra:((()=>{ const pv=($("cph")&&$("cph").value||"").trim(); return (/^[+0-9 ()\-.]{7,22}$/.test(pv)&&pv.replace(/\D/g,"").length>=8?"Tel: "+pv+"\n":"")+ex.join("\n")+(payEx?"\n"+payEx:""); })()).trim()})}).catch(()=>{}); }catch(_){}
+  pxOrder(tot);
   location.href="https://wa.me/"+String(D.phone||"").replace(/\D/g,"")+"?text="+encodeURIComponent(text);
 }
 function report(){
