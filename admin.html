@@ -28,6 +28,9 @@ label{font-size:14px;color:var(--muted);display:grid;gap:4px}
 button,a.b{font:inherit;font-weight:650;font-size:14.5px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:9px 13px;cursor:pointer;text-decoration:none;text-align:center;display:inline-block;min-height:40px}
 button.p,a.b.p{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}button.d{color:var(--bad)}button:disabled{opacity:.5}
 .row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1 1 auto}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.grid3>button{padding:9px 6px;font-size:14px}
+.gl{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:14px 0 6px}
+.pills{display:flex;gap:8px;overflow-x:auto;padding:2px 0 4px;-webkit-overflow-scrolling:touch}.pills>button{flex:none;white-space:nowrap}.pills .n{display:inline-block;min-width:1.4em;margin-left:4px;padding:0 6px;border-radius:99px;background:color-mix(in srgb,currentColor 14%,transparent);font-size:12px;text-align:center}
 .err{color:var(--bad);font-size:14px;min-height:0}.err:empty{display:none}
 .ok{background:var(--ok-bg);color:var(--ok);border-radius:12px;padding:10px 12px;font-size:14.5px;font-weight:600}.ok a{color:inherit}
 .chip{display:inline-block;border-radius:99px;padding:2px 10px;font-size:12.5px;font-weight:700;white-space:nowrap}
@@ -421,7 +424,8 @@ document.addEventListener("click",e=>{
   if(d.fpt){ if(d.fpt==="all") fpAll=!fpAll; else fpUnf=!fpUnf; draw(); e.preventDefault(); return; }
   if(d.tab){ tab=d.tab; lsSet("ecrici-admin-tab",tab); err=""; msg=""; draw(); window.scrollTo(0,0); }
   else if(d.go){ tab=d.go; if(d.f) filter=d.f; if(d.rf) rf=d.rf; lsSet("ecrici-admin-tab",tab); err=""; msg=""; draw(); window.scrollTo(0,0); }
-  else if(d.f!==undefined&&!d.go){ filter=d.f; draw(); }
+  else if(d.f!==undefined&&!d.go){ filter=d.f; shLim=30; draw(); }
+  else if(d.shmore){ shLim+=30; draw(); }
   else if(d.rf){ rf=d.rf; draw(); }
   else if(d.a) act(d.id,d.a,d.cid);
   else if(d.ba) bact(d.bid,d.ba);
@@ -459,17 +463,37 @@ function shopsBlock(s){
     <div class="row">${b.status==="pending"?`<button class="p" data-bid="${esc(b.id)}" data-ba="on">Activate (+${esc(fmtAmt(P(s.country).extra,s.country))})</button>`:""}${b.status==="suspended"?`<button data-bid="${esc(b.id)}" data-ba="on">Reactivate</button>`:""}${b.status==="active"?`<button class="d" data-bid="${esc(b.id)}" data-ba="off">Suspend</button>`:""}${b.status!=="active"?`<button class="d" data-bid="${esc(b.id)}" data-ba="del">Delete</button>`:""}</div></div>`).join("");
 }
 function shopCard(s){
-  const st=state(s), dl=daysLeft(s), wa=waOf(s.phone);
+  const st=state(s), dl=daysLeft(s), wa=waOf(s.phone), id=esc(s.id);
   const info=s.paid_until?`Paid until ${s.paid_until}${dl!=null?` (${dl>=0?dl+" days left":Math.abs(dl)+" days ago"})`:""}`:"Not paid yet";
-  return `<div class="card" data-shop="${esc(s.id)}"><div class="item"><div class="av">${esc(ini(s.name))}</div><div class="grow"><div class="name">${esc(s.name||"(no name)")}</div><div class="muted">+${esc(s.phone)} · ${esc(s.country)} · ${esc(bizOf(s))}</div></div><span class="chip ${st}">${st}</span></div>
+  const main=(st==="pending"?`<button class="p" data-id="${id}" data-a="trial">Approve · 30 days</button>`:"")
+    +((st==="expired"||st==="suspended")&&s.phone?`<a class="${wbGet()[s.id]?"b":"b p"}" data-wb="${id}" href="${esc(winLink(s))}" target="_blank" rel="noopener">${wbGet()[s.id]?"Renewal message sent ✓ (send again)":"Send renewal message"}</a>`:"")
+    +(st==="active"&&s.status==="active"&&s.phone?`<a class="${wDone()[s.id]?"b":"b p"}" data-w="${id}" href="${esc(welcomeLink(s))}" target="_blank" rel="noopener">${wDone()[s.id]?"Welcome sent ✓ (send again)":"Send welcome on WhatsApp"}</a>`:"");
+  const contact=(wa?`<a class="b" href="${esc(wa)}" target="_blank" rel="noopener">WhatsApp</a>`:"")
+    +(["expired","suspended"].includes(st)&&s.phone?`<a class="b p" data-wb="${id}" href="${esc(winLink(s))}" target="_blank" rel="noopener">Renewal message</a>`:"")
+    +(s.market_ok!==false&&pageLink(s)?`<a class="b" href="${esc(pageLink(s))}" target="_blank" rel="noopener">Page-live message</a>`:"");
+  const page=(s.pay_first?`<button class="p" data-id="${id}" data-a="pf-off">🔓 Turn page on (locked until paid)</button>`:`<button data-id="${id}" data-a="pf-on">🔒 Lock page until paid (test)</button>`)
+    +(s.market_ok===false?`<button class="p" data-id="${id}" data-a="mkt-on">Allow in Market</button>`:`<button data-id="${id}" data-a="mkt-off">Remove from Market</button>`)+pvBtn(s);
+  const acct=`<button data-id="${id}" data-a="${s.assistant?"ai-off":"ai-on"}">${s.assistant?"✨ Assistant: ON (turn off)":"✨ Turn on assistant"}</button>`
+    +(s.ref_status==="due"?`<button class="p" data-id="${id}" data-a="refpaid">Mark reward paid</button>`:"")
+    +`<button data-id="${id}" data-a="pw">Reset password</button>`
+    +(s.status==="suspended"?`<button data-id="${id}" data-a="react">Reactivate</button>`:`<button class="d" data-id="${id}" data-a="susp">Suspend</button>`)
+    +(s.status==="suspended"?`<button class="d" data-id="${id}" data-a="del">Delete forever</button>`:"");
+  const grp=(t,h)=>h?`<div class="gl">${t}</div><div class="row">${h}</div>`:"";
+  return `<div class="card" data-shop="${id}"><div class="item"><div class="av">${esc(ini(s.name))}</div><div class="grow"><div class="name">${esc(s.name||"(no name)")}</div><div class="muted">+${esc(s.phone)} · ${esc(s.country)} · ${esc(bizOf(s))}</div></div><span class="chip ${st}">${st}</span></div>
     <div class="muted">${esc(info)}</div>${s.market_ok===false?`<div class="muted"><b>Public page: ${s.market_asked?"WAITING for you":"not allowed yet"}</b></div>`:""}${refLine(s)}${shopsBlock(s)}
-    <div class="row">${st==="pending"?`<button class="p" data-id="${esc(s.id)}" data-a="trial">Approve · 30 days</button>`:""}${(st==="expired"||st==="suspended")&&s.phone?`<a class="${wbGet()[s.id]?"b":"b p"}" data-wb="${esc(s.id)}" href="${esc(winLink(s))}" target="_blank" rel="noopener">${wbGet()[s.id]?"Renewal message sent ✓ (send again)":"Send renewal message"}</a>`:""}${st==="active"&&s.status==="active"&&s.phone?`<a class="${wDone()[s.id]?"b":"b p"}" data-w="${esc(s.id)}" href="${esc(welcomeLink(s))}" target="_blank" rel="noopener">${wDone()[s.id]?"Welcome sent ✓ (send again)":"Send welcome on WhatsApp"}</a>`:""}<button data-id="${esc(s.id)}" data-a="m1">+1 month</button><button data-id="${esc(s.id)}" data-a="m3">+3 months</button><button data-id="${esc(s.id)}" data-a="m12">+12 months</button>${undoGet(s.id)?`<button class="d" data-id="${esc(s.id)}" data-a="undo" title="Restores what this shop had before your last change">↶ Undo last change</button>`:""}</div>
-    <details><summary>More actions</summary><div class="row" style="margin-top:8px;align-items:center"><input type="date" data-sd="${esc(s.id)}" value="${esc(String(s.paid_until||"").slice(0,10))}" style="width:auto;flex:1;min-width:150px" aria-label="Paid until"><button data-id="${esc(s.id)}" data-a="setdate">Set exact date</button></div><div class="row" style="margin-top:8px">${wa?`<a class="b" href="${esc(wa)}" target="_blank" rel="noopener">WhatsApp</a>`:""}${s.pay_first?`<button class="p" data-id="${esc(s.id)}" data-a="pf-off">🔓 Turn page on (locked until paid)</button>`:`<button data-id="${esc(s.id)}" data-a="pf-on">🔒 Lock page until paid (test)</button>`}<button data-id="${esc(s.id)}" data-a="${s.assistant?"ai-off":"ai-on"}">${s.assistant?"✨ Assistant: ON (turn off)":"✨ Turn on assistant"}</button>${s.market_ok===false?`<button class="p" data-id="${esc(s.id)}" data-a="mkt-on">Allow in Market</button>`:`<button data-id="${esc(s.id)}" data-a="mkt-off">Remove from Market</button>`}${pvBtn(s)}${["expired","suspended"].includes(st)&&s.phone?`<a class="b p" data-wb="${esc(s.id)}" href="${esc(winLink(s))}" target="_blank" rel="noopener">Renewal message (WhatsApp)</a>`:""}${s.market_ok!==false&&pageLink(s)?`<a class="b" href="${esc(pageLink(s))}" target="_blank" rel="noopener">Page-live message (WhatsApp)</a>`:""}${s.ref_status==="due"?`<button class="p" data-id="${esc(s.id)}" data-a="refpaid">Mark reward paid</button>`:""}<button data-id="${esc(s.id)}" data-a="pw">Reset password</button>${s.status==="suspended"?`<button data-id="${esc(s.id)}" data-a="react">Reactivate</button>`:`<button class="d" data-id="${esc(s.id)}" data-a="susp">Suspend</button>`}${s.status==="suspended"?`<button class="d" data-id="${esc(s.id)}" data-a="del">Delete forever</button>`:""}</div></details></div>`;
+    ${main?`<div class="row">${main}</div>`:""}
+    <div class="gl" style="margin-top:2px">Add time</div><div class="grid3"><button data-id="${id}" data-a="m1">+1 month</button><button data-id="${id}" data-a="m3">+3 months</button><button data-id="${id}" data-a="m12">+12 months</button></div>
+    ${undoGet(s.id)?`<div class="row"><button class="d" data-id="${id}" data-a="undo" title="Restores what this shop had before your last change">↶ Undo last change</button></div>`:""}
+    <details><summary>More actions</summary>
+      <div class="gl">Subscription</div><div class="row" style="align-items:center"><input type="date" data-sd="${id}" value="${esc(String(s.paid_until||"").slice(0,10))}" style="width:auto;flex:1;min-width:150px" aria-label="Paid until"><button data-id="${id}" data-a="setdate">Set exact date</button></div>
+      ${grp("Contact",contact)}${grp("Page and Market",page)}${grp("Account",acct)}
+    </details></div>`;
 }
+let shLim=30;
 function vShops(){
   const order={pending:0,expired:1,suspended:2,active:3}, pk=s=>brOf(s.id).some(b=>b.status==="pending")?-1:order[state(s)];
   const list=shops.filter(s=>(filter==="all"||state(s)===filter)&&(!q||(s.name+" "+s.phone+" "+(s.referred_by||"")+" "+bizOf(s)).toLowerCase().includes(q.toLowerCase()))).sort((a,b)=>pk(a)-pk(b)||String(b.created_at).localeCompare(String(a.created_at)));
-  return `<input id="q" type="search" placeholder="Search name, phone, type or referrer" value="${esc(q)}"><div class="row">${["all","pending","active","expired","suspended"].map(k=>`<button data-f="${k}" class="${filter===k?"p":""}">${k}</button>`).join("")}</div><div class="muted">${list.length} shop${list.length===1?"":"s"}</div>${list.map(shopCard).join("")||`<div class="card"><div class="empty">No shops here yet.</div></div>`}`;
+  return `<input id="q" type="search" placeholder="Search name, phone, type or referrer" value="${esc(q)}"><div class="pills">${["all","pending","active","expired","suspended"].map(k=>`<button data-f="${k}" class="${filter===k?"p":""}">${k[0].toUpperCase()+k.slice(1)} <span class="n">${k==="all"?shops.length:shops.filter(x=>state(x)===k).length}</span></button>`).join("")}</div><div class="muted">${list.length>shLim?`Showing ${shLim} of ${list.length} shops`:`${list.length} shop${list.length===1?"":"s"}`}</div>${list.slice(0,shLim).map(shopCard).join("")||`<div class="card"><div class="empty">No shops here yet.</div></div>`}${list.length>shLim?`<div class="row"><button data-shmore="1">Show ${Math.min(30,list.length-shLim)} more</button></div>`:""}`;
 }
 /* ---- PAGES ---- */
 function vPages(){
