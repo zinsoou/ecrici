@@ -28,9 +28,10 @@ label{font-size:14px;color:var(--muted);display:grid;gap:4px}
 button,a.b{font:inherit;font-weight:650;font-size:14.5px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:9px 13px;cursor:pointer;text-decoration:none;text-align:center;display:inline-block;min-height:40px}
 button.p,a.b.p{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}button.d{color:var(--bad)}button:disabled{opacity:.5}
 .row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1 1 auto}
-.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.grid3>button{padding:9px 6px;font-size:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.grid3>button{padding:10px 2px;font-size:13px;white-space:nowrap;min-width:0}
+details.shopd>summary{display:flex;align-items:center;gap:12px;cursor:pointer;list-style:none;min-height:48px}details.shopd>summary::-webkit-details-marker{display:none}details.shopd>summary:after{content:"▾";color:var(--muted);margin-left:2px;transition:transform .15s}details.shopd[open]>summary:after{transform:rotate(180deg)}details.shopd>summary .grow{min-width:0}details.shopd>summary .muted{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}details.shopd>summary .name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}details.shopd>*:not(summary){margin-top:10px}details.shopd>details{margin-top:12px}
 .gl{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:14px 0 6px}
-.pills{display:flex;gap:8px;overflow-x:auto;padding:2px 0 4px;-webkit-overflow-scrolling:touch}.pills>button{flex:none;white-space:nowrap}.pills .n{display:inline-block;min-width:1.4em;margin-left:4px;padding:0 6px;border-radius:99px;background:color-mix(in srgb,currentColor 14%,transparent);font-size:12px;text-align:center}
+.card{grid-template-columns:minmax(0,1fr)}.card>*{min-width:0}main{grid-template-columns:minmax(0,1fr)}main>*{min-width:0}.pills{max-width:100%;display:flex;gap:8px;overflow-x:auto;padding:2px 0 4px;-webkit-overflow-scrolling:touch}.pills>button{flex:none;white-space:nowrap}.pills .n{display:inline-block;min-width:1.4em;margin-left:4px;padding:0 6px;border-radius:99px;background:color-mix(in srgb,currentColor 14%,transparent);font-size:12px;text-align:center}
 .err{color:var(--bad);font-size:14px;min-height:0}.err:empty{display:none}
 .ok{background:var(--ok-bg);color:var(--ok);border-radius:12px;padding:10px 12px;font-size:14.5px;font-weight:600}.ok a{color:inherit}
 .chip{display:inline-block;border-radius:99px;padding:2px 10px;font-size:12.5px;font-weight:700;white-space:nowrap}
@@ -381,12 +382,12 @@ function draw(){ draw0(); const sg=err+"|"+msg; if((err||msg)&&sg!==window.__sg)
 
 const secGet=()=>{ try{ return JSON.parse(lsGet("ecrici-admin-sec")||"{}"); }catch(e){ return {}; } };
 const secKey=h=>String(h).replace(/<[^>]*>/g,"").replace(/&amp;/g,"and").replace(/\(.*?\)|[^a-zA-Z]+/g,"").toLowerCase().slice(0,40);
-const SEC_OPEN=/check|to pay|waiting|requests|set-up orders|decide|renewals|applications|notice to all|help new shops|help them|improve live/i;
+const SEC_OPEN=/pending|check|to pay|waiting|requests|set-up orders|decide|renewals|applications|notice to all|help new shops|help them|improve live/i;
 function fold(html){
   const parts=String(html).split(/(?=<h2>)/); if(parts.length<3&&tab!=="money") return html;
   const st=secGet(); let out="", n=0;
   parts.forEach(p=>{ const m=p.match(/^<h2>(.*?)<\/h2>([\s\S]*)$/); if(!m){ out+=p; return; }
-    const k=tab+"-"+secKey(m[1]), op=k in st?!!st[k]:(tab==="today"||SEC_OPEN.test(m[1])); n++;
+    const k=tab+"-"+secKey(m[1]), op=(tab==="shops"&&q)?true:k in st?!!st[k]:(tab==="today"||SEC_OPEN.test(m[1])); n++;
     out+=`<details class="fold" data-sec-k="${esc(k)}"${op?" open":""}><summary><h2>${m[1]}</h2></summary>${m[2]}</details>`; });
   return n>2?`<div class="secbar"><button data-sec="all">Open all</button><button data-sec="none">Close all</button></div>`+out:out;
 }
@@ -479,21 +480,25 @@ function shopCard(s){
     +(s.status==="suspended"?`<button data-id="${id}" data-a="react">Reactivate</button>`:`<button class="d" data-id="${id}" data-a="susp">Suspend</button>`)
     +(s.status==="suspended"?`<button class="d" data-id="${id}" data-a="del">Delete forever</button>`:"");
   const grp=(t,h)=>h?`<div class="gl">${t}</div><div class="row">${h}</div>`:"";
-  return `<div class="card" data-shop="${id}"><div class="item"><div class="av">${esc(ini(s.name))}</div><div class="grow"><div class="name">${esc(s.name||"(no name)")}</div><div class="muted">+${esc(s.phone)} · ${esc(s.country)} · ${esc(bizOf(s))}</div></div><span class="chip ${st}">${st}</span></div>
-    <div class="muted">${esc(info)}</div>${s.market_ok===false?`<div class="muted"><b>Public page: ${s.market_asked?"WAITING for you":"not allowed yet"}</b></div>`:""}${refLine(s)}${shopsBlock(s)}
+  const open=(s.id in shOpen)?shOpen[s.id]:st==="pending", short=s.paid_until?(dl!=null?(dl>=0?dl+" days left":Math.abs(dl)+" days ago"):""):"Not paid";
+  return `<details class="card shopd" data-shop="${id}"${open?" open":""}><summary><div class="av">${esc(ini(s.name))}</div><div class="grow"><div class="name">${esc(s.name||"(no name)")}</div><div class="muted">${esc(short)} · ${esc(s.country)}</div></div><span class="chip ${st}">${st}</span></summary>
+    <div class="muted" style="margin-top:10px">+${esc(s.phone)}</div><div class="muted">${esc(info)}</div>${s.market_ok===false?`<div class="muted"><b>Public page: ${s.market_asked?"WAITING for you":"not allowed yet"}</b></div>`:""}${refLine(s)}${shopsBlock(s)}
     ${main?`<div class="row">${main}</div>`:""}
     <div class="gl" style="margin-top:2px">Add time</div><div class="grid3"><button data-id="${id}" data-a="m1">+1 month</button><button data-id="${id}" data-a="m3">+3 months</button><button data-id="${id}" data-a="m12">+12 months</button></div>
     ${undoGet(s.id)?`<div class="row"><button class="d" data-id="${id}" data-a="undo" title="Restores what this shop had before your last change">↶ Undo last change</button></div>`:""}
     <details><summary>More actions</summary>
       <div class="gl">Subscription</div><div class="row" style="align-items:center"><input type="date" data-sd="${id}" value="${esc(String(s.paid_until||"").slice(0,10))}" style="width:auto;flex:1;min-width:150px" aria-label="Paid until"><button data-id="${id}" data-a="setdate">Set exact date</button></div>
       ${grp("Contact",contact)}${grp("Page and Market",page)}${grp("Account",acct)}
-    </details></div>`;
+    </details></details>`;
 }
-let shLim=30;
+let shLim=30, shOpen={};
+document.addEventListener("toggle",e=>{ const d=e.target; if(d&&d.classList&&d.classList.contains("shopd")) shOpen[d.dataset.shop]=d.open; },true);
 function vShops(){
   const order={pending:0,expired:1,suspended:2,active:3}, pk=s=>brOf(s.id).some(b=>b.status==="pending")?-1:order[state(s)];
   const list=shops.filter(s=>(filter==="all"||state(s)===filter)&&(!q||(s.name+" "+s.phone+" "+(s.referred_by||"")+" "+bizOf(s)).toLowerCase().includes(q.toLowerCase()))).sort((a,b)=>pk(a)-pk(b)||String(b.created_at).localeCompare(String(a.created_at)));
-  return `<input id="q" type="search" placeholder="Search name, phone, type or referrer" value="${esc(q)}"><div class="pills">${["all","pending","active","expired","suspended"].map(k=>`<button data-f="${k}" class="${filter===k?"p":""}">${k[0].toUpperCase()+k.slice(1)} <span class="n">${k==="all"?shops.length:shops.filter(x=>state(x)===k).length}</span></button>`).join("")}</div><div class="muted">${list.length>shLim?`Showing ${shLim} of ${list.length} shops`:`${list.length} shop${list.length===1?"":"s"}`}</div>${list.slice(0,shLim).map(shopCard).join("")||`<div class="card"><div class="empty">No shops here yet.</div></div>`}${list.length>shLim?`<div class="row"><button data-shmore="1">Show ${Math.min(30,list.length-shLim)} more</button></div>`:""}`;
+  return `<input id="q" type="search" placeholder="Search name, phone, type or referrer" value="${esc(q)}"><div class="pills">${["all","pending","active","expired","suspended"].map(k=>`<button data-f="${k}" class="${filter===k?"p":""}">${k[0].toUpperCase()+k.slice(1)} <span class="n">${k==="all"?shops.length:shops.filter(x=>state(x)===k).length}</span></button>`).join("")}</div><div class="muted">${list.length} shop${list.length===1?"":"s"}</div>${(()=>{ if(!list.length) return `<div class="card"><div class="empty">No shops here yet.</div></div>`;
+    const T={pending:"Pending approval",active:"Active",expired:"Expired",suspended:"Suspended"};
+    return ["pending","active","expired","suspended"].map(k=>{ const g=list.filter(x=>state(x)===k); if(!g.length) return ""; return `<h2>${T[k]} (${g.length})</h2>`+g.slice(0,shLim).map(shopCard).join("")+(g.length>shLim?`<div class="row"><button data-shmore="1">Show ${Math.min(30,g.length-shLim)} more</button></div>`:""); }).join(""); })()}`;
 }
 /* ---- PAGES ---- */
 function vPages(){
