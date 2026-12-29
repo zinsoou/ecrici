@@ -873,6 +873,7 @@ document.addEventListener("click", e => {
   else if (b.dataset.lgAct === "del-bk") { try { backupNow(); } catch (x) {} }
   else if (b.dataset.lgAct === "del-go") deleteAccount();
   else if (b.dataset.lgAct === "pay-open") openPay();
+  else if (b.dataset.lgAct === "su-back") { py.wt++; py.wait = false; py.busy = false; py.open = false; drawPay(); try { window.__lnPay && window.__lnPay(); } catch (x) {} }
   else if (b.dataset.lgAct === "pay-close" || (b.dataset.lgAct === "pay-veil" && e.target === b)) { if (py.fpr === "paid" && addrUrl()) lsSet(addrKey(), "1"); py.wt++; py.wait = false; py.busy = false; py.open = false; drawPay(); }
   else if (/^ad-(cp|wa|cu)$/.test(b.dataset.lgAct)) addrAct(b.dataset.lgAct);
   else if (b.dataset.lgAct === "setup-open") openExtra("setup");
@@ -954,7 +955,7 @@ function boostUI(cc, l) {
 function exHead(cc, l) {
   if (py.kind === "setup") {
     const e = py.extra || 0, ep = promo.si && promo.si.extra_price != null ? Number(promo.si.extra_price) : 200, mx = 180;
-    const bk = window.__pf === true && !member ? `<button class="btn small wide" data-lg-act="pay-close" style="display:block;width:100%;box-sizing:border-box">${esc(g("su_back", (window.__price ? String(window.__price()).replace(/ (par mois|per month)$/, "") : "")))}</button>` : "";
+    const bk = window.__pf === true && !member ? `<button class="btn small wide" data-lg-act="su-back" style="display:block;width:100%;box-sizing:border-box">${esc(g("su_back", (window.__price ? String(window.__price()).replace(/ (par mois|per month)$/, "") : "")))}</button>` : "";
     return `${bk}<h2>${esc(g("su_h"))}</h2><p class="note" style="margin:0">${esc(g("su_d"))}</p>
     <div class="card" style="padding:12px"><div style="font-weight:600">${esc(g("su_inc"))}</div>${suList()}</div>
     <div class="card" style="padding:12px;display:flex;align-items:center;gap:10px;justify-content:space-between"><div><div style="font-weight:600">${esc(g("su_extra"))}</div><div class="note" style="margin:0">${esc(g("su_each", fmtMoney(ep, cc, l)))}</div></div>
