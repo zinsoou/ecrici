@@ -2524,7 +2524,7 @@ function lnCard(){
   const nx=s.st[s.nextI];
   return `<section class="sec"><div class="card lnc" style="display:block"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>🚀 ${pgSell()?lx("Lancez votre boutique en ligne","Launch your online shop"):lx("Lancez votre page en ligne","Launch your online page")}</b><button class="btn small ghost" data-act="ln-x" aria-label="${lx("Masquer","Hide")}">×</button></div><div class="lnbar"><i style="width:${p}%"></i></div><div class="note" style="margin:0 0 8px">${s.done}/6 · ${lx("Prochaine étape : ","Next step: ")}<b>${esc(nx.t)}</b></div><button class="btn primary" data-act="ln-open">${s.done?lx("Continuer","Continue"):lx("Commencer","Start")}</button></div></section>`;
 }
-function lnHead(i,title,sub){ return `<button class="btn small ghost bk" data-act="ln-list">← ${lx("Étapes","Steps")}</button><div class="lnbar"><i style="width:${Math.round((i+1)/6*100)}%"></i></div><h2 style="margin:6px 0 4px">${title}</h2>${sub?`<p class="note" style="margin:0 0 10px">${sub}</p>`:""}`; }
+function lnHead(i,title,sub){ return `<button class="btn small ghost bk" data-act="ln-list">← ${lx("Étapes","Steps")}</button><div class="lnbar"><i style="width:${Math.round((i+1)/6*100)}%"></i></div>${title?`<h2 style="margin:6px 0 4px">${title}</h2>`:""}${sub?`<p class="note" style="margin:0 0 10px">${sub}</p>`:""}`; }
 const pmPh=m=>m==="Bank"?lx("Banque et numéro de compte, ex. Ecobank 0123456789","Bank and account number, e.g. GTBank 0123456789"):["OPay","PalmPay"].includes(m)?lx("Numéro de compte","Account number"):lx("Numéro Mobile Money","Mobile Money number");
 window.pmPh=pmPh;
 function lnPayBlock(){ const rows=payRows(), cur=rows.find(r=>r&&r.m&&r.m!=="Other")||{}, nets=payOpts().filter(m=>m!=="Other"), sel=cur.m||nets[0];
@@ -2577,11 +2577,11 @@ function lnModal(m){
   }
   if(i===5){ try{ window.__fnl&&window.__fnl("preview"); }catch(e){}
     const its=S.products.filter(p=>!p.hide&&p.name).slice(0,3), col=ACCENTS.includes(c.color)?c.color:accentOf(S.shop), slug=catSlugify(c.slug||S.shop.name);
-    const ok=!s.blockers.length;
-    return `<div class="dlg form">${lnHead(5,(isShopB()?lx("Votre boutique en ligne prend forme ! 🎉","Your online shop is taking shape! 🎉"):lx("Votre page en ligne prend forme ! 🎉","Your online page is taking shape! 🎉")),lx("Voyez comment vos clients découvriront vos produits et vous contacteront.","See how your customers will discover your products and contact you."))}
-    <div class="actions" style="margin:0 0 10px"><button class="btn wide" data-act="pv-open">👀 ${pvLab()}</button></div><div class="lnprev"><div class="lnpc" style="background:${c.cover?`url(${esc(c.cover)}) center/cover`:col}"></div><div class="lnpb"><div class="lnpl" style="background:${c.logo?`url(${esc(c.logo)}) center/cover`:col}">${c.logo?"":esc((S.shop.name||"?").charAt(0).toUpperCase())}</div><b>${esc(S.shop.name)}</b><div class="note" style="margin:2px 0">${[cityCanon(c.city||""),c.hrs].filter(Boolean).map(esc).join(" · ")}</div>${c.tag?`<div class="note" style="margin:2px 0">${esc(c.tag)}</div>`:""}${its.length?`<div class="lnpg">${its.map(p=>`<div class="lnpt"><div class="lnpi" style="${p.img?`background-image:url(${esc(p.img)})`:""}"></div><div class="lnpn">${esc(p.name)}</div><b>${p.pm==="q"?lx("Sur devis","On quote"):money(Number(p.price)||0)}</b></div>`).join("")}</div>`:`<div class="note">${lx("Aucun article","No items yet")}</div>`}<div class="lnwa">WhatsApp</div></div></div>
+    const ok=!s.blockers.length, pp1=((typeof window.__price==="function"?window.__price():"")||"").replace(/ (par mois|per month)$/,"");
+    return `<div class="dlg form">${lnHead(5,"",lx("Voici comment vos clients verront votre "+(isShopB()?"boutique":"page")+".","This is how customers will see your "+(isShopB()?"shop":"page")+"."))}
+    <div class="lnprev"><div class="lnpc" style="background:${c.cover?`url(${esc(c.cover)}) center/cover`:col}"></div><div class="lnpb"><div class="lnpl" style="background:${c.logo?`url(${esc(c.logo)}) center/cover`:col}">${c.logo?"":esc((S.shop.name||"?").charAt(0).toUpperCase())}</div><b>${esc(S.shop.name)}</b><div class="note" style="margin:2px 0">${[cityCanon(c.city||""),c.hrs].filter(Boolean).map(esc).join(" · ")}</div>${c.tag?`<div class="note" style="margin:2px 0">${esc(c.tag)}</div>`:""}${its.length?`<div class="lnpg">${its.map(p=>`<div class="lnpt"><div class="lnpi" style="${p.img?`background-image:url(${esc(p.img)})`:""}"></div><div class="lnpn">${esc(p.name)}</div><b>${p.pm==="q"?lx("Sur devis","On quote"):money(Number(p.price)||0)}</b></div>`).join("")}</div>`:`<div class="note">${lx("Aucun article","No items yet")}</div>`}<div class="lnwa">WhatsApp</div></div></div>
     ${ok?`<div class="field" style="margin-top:10px"><label for="ln-slug">${lx("Votre lien : changez-le si vous le voulez plus court ou différent","Your link: change it if you want it shorter or different")}</label><input id="ln-slug" value="${esc(slug)}" autocomplete="off" autocapitalize="none" spellcheck="false" oninput="var u=document.getElementById('ln-url');if(u)u.innerHTML='<b>'+lnUrlOf(this.value)+'</b>'"><div id="ln-url" class="note" style="margin:6px 0 0;word-break:break-all"><b>${esc(lnUrlOf(slug))}</b></div></div><label class="chk"><input type="checkbox" id="ln-list" ${c.listed===false?"":"checked"}> ${lx("Me lister dans Ecrici Market (les clients me trouvent)","List me in Ecrici Market (customers can find me)")}</label>`:`<div class="card" style="margin-top:10px"><b>${lx("Il manque encore :","Still needed:")}</b>${s.blockers.map(x=>`<button class="btn small" style="margin:6px 6px 0 0" data-act="ln-go" data-i="${s.st.indexOf(x)}">${esc(x.t)}</button>`).join("")}</div>`}${err}
-    <div class="actions"><button class="btn primary wide" data-act="ln-pub" ${ok?"":"disabled"}>${s.live?lx("Mettre à jour ma boutique","Update my shop"):window.__pf===true?lx("CONTINUER VERS LE PAIEMENT","CONTINUE TO PAYMENT"):lx("PUBLIER MA BOUTIQUE","PUBLISH MY SHOP")}</button></div></div>`;
+    <div class="actions stk"><button class="btn primary wide" data-act="ln-pub" ${ok?"":"disabled"}>${s.live?lx("Mettre à jour ma boutique","Update my shop"):window.__pf===true?lx("ACTIVER MON ENTREPRISE","ACTIVATE MY BUSINESS")+(pp1?`<br><small style="font-weight:600;opacity:.9">${esc(pp1)}</small>`:""):lx("PUBLIER MA BOUTIQUE","PUBLISH MY SHOP")}</button>${!s.live&&window.__pf===true&&window.__setupOn&&window.__setupOn()?`<button class="btn wide" data-act="ln-su" ${ok?"":"disabled"}>${lx("Préparez ma boutique pour moi","Set up my shop for me")}<br><small style="font-weight:600;opacity:.8">${esc(window.__setupPrice())}</small></button>`:""}</div></div>`;
   }
   if(i===7){ try{ window.__fnl&&window.__fnl("paypage"); }catch(e){}
     const u=lnUrlOf(c.slug||catSlugify(S.shop.name)), pr=(typeof window.__price==="function"?window.__price():"");
@@ -2662,7 +2662,7 @@ function lnPreview(){
 function lnUrlOf(v){ const sl=catSlugify(v||""); return sl?shopBase(sl):shopBase("votre-nom"); }
 window.__onEnter=function(){ try{ const c=S.shop&&S.shop.cat; if(c&&c.pf&&window.__pf===false&&c.slug&&window.__catPub){ const back=()=>{ S.shop.cat=Object.assign({},S.shop.cat,{on:false,pf:1}); save(); }; S.shop.cat=Object.assign({},c,{on:true}); delete S.shop.cat.pf; save(); window.__catPub(true).then(r=>{ if(r&&r.ok){ ui.modal={type:"launch",i:6}; render(); } else back(); }).catch(back); } }catch(e){} };
 async function lnPub(){
-  const m=ui.modal; if(!m) return; const c=S.shop.cat||{}, slug=catSlugify(($("#ln-slug")||{}).value||c.slug||S.shop.name), listed=!!($("#ln-list")||{}).checked;
+  const m=ui.modal; if(!m) return; const su=!!m.su; m.su=0; const c=S.shop.cat||{}, slug=catSlugify(($("#ln-slug")||{}).value||c.slug||S.shop.name), listed=!!($("#ln-list")||{}).checked;
   const fail=e=>{ m.err=e; renderModal(); };
   if(!catSlugOk(slug)) return fail(lx("Le nom du lien doit avoir 3 à 30 lettres, chiffres ou tirets.","The link name needs 3 to 30 letters, numbers or dashes."));
   if(catReserved(slug)) return fail(lx("Ce nom de lien est réservé. Utilisez le nom de votre boutique.","That link name is reserved. Use your shop name instead."));
@@ -2672,7 +2672,7 @@ async function lnPub(){
     S.shop.cat=Object.assign({},old,{on:false,pf:1,slug,phone:ph,listed,city:cityCanon(old.city||"")}); save();
     const b0=document.querySelector('[data-act="ln-pub"]'); if(b0){ b0.disabled=true; b0.textContent=lx("Un instant…","One moment…"); }
     const r0=await window.__catPub(true,true).catch(()=>({ok:false,offline:true}));
-    if(r0&&r0.ok){ try{ window.__fnl&&window.__fnl("registered"); }catch(e){} ui.cd=null; ui.modal={type:"launch",i:7}; render(); return; }
+    if(r0&&r0.ok){ try{ window.__fnl&&window.__fnl("registered"); }catch(e){} ui.cd=null; ui.modal={type:"launch",i:7}; render(); if(su&&window.__setup) window.__setup(); return; }
     S.shop.cat=old; save();
     return fail(r0&&r0.skip?lx("Connectez-vous à votre compte pour continuer.","Sign in to your account to continue."):r0&&r0.taken?lx("Ce nom de lien est déjà pris. Essayez un autre.","That link name is already taken. Try another."):r0&&r0.reserved?lx("Ce nom est réservé. Évitez « Ecrici », « support », « MTN » et les noms de banques.","That name is reserved. Avoid “Ecrici”, “support”, “MTN” and bank names."):r0&&r0.offline?lx("Pas d'internet. Réessayez quand vous êtes en ligne.","No internet. Try again when you are online."):lx("Impossible pour le moment. Réessayez.","Not possible right now. Try again."));
   }
@@ -3680,6 +3680,7 @@ document.addEventListener("click",e=>{
     case "ln-next": lnNext(); break;
     case "ln-later": closeModalSafe(); window.scrollTo(0,0); break;
     case "ln-pub": lnPub(); break;
+    case "ln-su": if(ui.modal) ui.modal.su=1; lnPub(); break;
     case "pv-open": try{ window.__fnl&&window.__fnl("full"); }catch(e){} lnPreview(); break;
     case "pv-close": pvClose(); break;
     case "pv-go": { const go=el.dataset.go==="1"; pvClose(); if(go) lnPub(); break; }
