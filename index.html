@@ -100,13 +100,14 @@ body{
 button,input,select,textarea{font:inherit;color:inherit}
 h1,h2,h3{font-family:var(--font-display);margin:0;text-wrap:balance;letter-spacing:-.01em}
 .mono,.num{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
-.num{font-weight:500}
+.num{font-weight:500;white-space:nowrap}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 
 /* header */
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:18px 10px;flex-wrap:wrap}
-.brand{min-width:0}
-.brand h1{font-size:1.5rem;line-height:1.1;overflow-wrap:anywhere}
+.brand{min-width:0;flex:1 1 0}
+.brand h1{font-size:clamp(1.15rem,5.2vw,1.5rem);line-height:1.15;overflow-wrap:break-word;word-break:normal;hyphens:manual}
+@media(max-width:600px){.brand h1{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}}
 .brand small{color:var(--muted);font-size:.8rem}
 .chips{display:flex;gap:8px;align-items:center}
 .hd2{display:block;padding-block:14px 10px}.hd2 .hr{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.hd2 .hx{display:flex;gap:8px;align-items:center;flex:none}.hd2 .sub{display:block;color:var(--muted);font-size:.8rem;margin-top:4px}.chips2{flex-wrap:wrap;margin-top:10px}
@@ -151,6 +152,10 @@ h1,h2,h3{font-family:var(--font-display);margin:0;text-wrap:balance;letter-spaci
 .row.pk1{padding:0 14px;min-height:46px;gap:10px;font-size:.95rem}
 .row.pk1:first-child{border-top:0}
 .hint{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center;margin:12px 0;padding:12px 14px;border:1px solid var(--line);border-left:4px solid #2447d6;border-radius:14px;background:var(--card)}.hint-t{flex:1 1 210px;min-width:0;font-size:.95rem;line-height:1.4;color:var(--ink)}.hint .btn{flex:none}
+/* v391 small-phone polish */
+@media(max-width:430px){.lrow{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;align-items:start}.lrow .amt{display:contents}.lrow .amt>.num{grid-column:2;grid-row:1;text-align:right}.lrow .lact{grid-column:1/-1;margin-top:2px!important}.lrow .lact .btn{flex:1}}
+.segp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.segp .pill{padding:8px 4px;min-width:0;white-space:nowrap}
+@media(max-width:560px){.actions.cact{display:grid;grid-template-columns:1fr 1fr}.cact .btn{width:100%;min-width:0;white-space:normal;text-align:center}.cact .btn.primary:first-child{grid-column:1/-1}}
 .pk-tg{display:flex;justify-content:space-between;align-items:center;width:100%;background:none;border:0;padding:4px 0;min-height:44px;margin:0 0 6px;font:inherit;font-size:.85rem;font-weight:700;letter-spacing:.02em;color:var(--muted);cursor:pointer;text-align:left}
 .pk-tg .pk-ar{width:9px;height:9px;margin:0 8px 3px 0;border-right:2.5px solid #1b2150;border-bottom:2.5px solid #1b2150;transform:rotate(45deg);transition:transform .15s}
 .pk-tg[aria-expanded=false] .pk-ar{transform:rotate(-45deg);margin:0 10px 0 0}
@@ -318,7 +323,8 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center;color:inherit}
 .dlg{border-radius:20px;padding:20px 18px;box-shadow:0 10px 30px rgba(12,18,40,.18)}
 .ticket{border-radius:20px;box-shadow:0 10px 30px rgba(12,18,40,.18)}
 .ticket .hd{border-radius:20px 20px 0 0}
-.dlg>h2:first-child{padding-right:44px}
+.dlg>h2:first-child{padding-right:40px;font-size:clamp(1.05rem,5vw,1.25rem);line-height:1.2}
+input[type=date]{min-width:0}@media(max-width:380px){.dlg .grid2:has(input[type=date]){grid-template-columns:1fr}}
 .sheet{position:relative}
 .xrow{position:absolute;top:12px;right:12px;z-index:5;height:auto;display:flex;justify-content:flex-end}
 .xbtn{position:relative;top:0;right:0;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--ink);box-shadow:none;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
@@ -1238,10 +1244,10 @@ function viewHome(){
     </div></section>`;
   h+=`<section class="sec"><h2>${t("late_title")}<span>${S.shop.lateDays} ${t("days")}+</span></h2><div class="card flush">`;
   if(!late.length) h+=`<div class="empty">${t("late_none")}</div>`;
-  else h+=late.map(x=>`<div class="row" style="cursor:default"><div class="main"><div class="name">${esc(x.c.name)}</div>
+  else h+=late.map(x=>`<div class="row lrow" style="cursor:default"><div class="main"><div class="name">${esc(x.c.name)}</div>
       <div class="sub"><span class="badge late">${x.od?t("overdue_d",x.od.days):x.age+" "+t("days")}</span></div></div>
       <div class="amt"><div class="num" style="color:var(--owed)">${money(x.b)}</div>
-      <div style="display:flex;gap:6px;justify-content:flex-end;margin-top:6px"><button class="btn small" data-act="new-payment" data-id="${x.c.id}">${lx("Paiement","Payment")}</button><button class="btn small primary" data-act="remind" data-id="${x.c.id}">${t("remind")}</button></div></div></div>`).join("");
+      <div class="lact" style="display:flex;gap:6px;justify-content:flex-end;margin-top:6px"><button class="btn small" data-act="new-payment" data-id="${x.c.id}">${lx("Paiement","Payment")}</button><button class="btn small primary" data-act="remind" data-id="${x.c.id}">${t("remind")}</button></div></div></div>`).join("");
   h+=`</div></section>`;
   { const dn=debtorsList(); if(dn.length>1) h+=`<section class="sec" style="margin-top:-6px"><button class="btn" data-act="remind-all" style="width:100%">📣 ${lx("Relancer tous les clients","Remind all customers")} (${dn.length})</button></section>`; }
   h+=catNote();
@@ -1657,7 +1663,7 @@ function viewCustomer(){
       ${memOn()&&memInfo(c.id)?`<div class="note" style="margin-top:6px">${esc(memInfo(c.id).pkg||"")} · ${memBadge(c.id)}</div>`:""}
       ${b>0.001&&nextDue(c.id)?`<div class="note" style="margin-top:6px">${t("next_due")}: ${esc(fmtDay(nextDue(c.id)))}${overdueInfo(c.id)?` · <span class="badge late">${t("overdue_d",overdueInfo(c.id).days)}</span>`:""}</div>`:""}
       <div class="total" style="margin-top:12px"><span>${t("owed_total")}</span><span class="num" style="color:${b>0?"var(--owed)":"var(--paid)"}">${money(Math.max(0,b))}</span></div>
-      <div class="actions" style="margin-top:12px">
+      <div class="actions cact" style="margin-top:12px">
         <button class="btn primary" data-act="new-payment" data-id="${c.id}">${t("record_payment")}</button>
         <button class="btn" data-act="sale-for" data-id="${c.id}">${t("new_sale")}</button>
         ${lastSaleOf(c.id)?`<button class="btn" data-act="sell-again" data-id="${c.id}">🔁 ${lx("Revendre pareil","Sell again")}</button>`:""}
@@ -1876,7 +1882,7 @@ function viewReports(){
   const delta=prev>0?Math.round((st.sales-prev)/prev*100):null;
   const periods=[["day","p_day"],["week","p_week"],["month","p_month"],["year","p_year"]];
   let h=`<section class="sec"><h2>${t("reports")}</h2>
-    <div class="seg">${periods.map(([k,l])=>`<button class="pill" data-act="rep-period" data-p="${k}" aria-pressed="${per===k}">${t(l)}</button>`).join("")}</div>
+    <div class="seg segp">${periods.map(([k,l])=>`<button class="pill" data-act="rep-period" data-p="${k}" aria-pressed="${per===k}">${t(l)}</button>`).join("")}</div>
     <div class="nav"><button class="btn small" data-act="rep-prev" aria-label="←">←</button><div class="lbl2">${esc(rangeLabel(per,a,b))}</div>
       <button class="btn small" data-act="rep-next" aria-label="→" ${off>=0?"disabled":""}>→</button></div>`;
   h+=`<div class="sum">
@@ -3294,7 +3300,7 @@ function _renderModal(){
   layer.innerHTML=`<div class="veil" data-act="veil"><div class="sheet" role="dialog" aria-modal="true"><div class="xrow"><button class="xbtn" data-act="close-modal" aria-label="${t("close")}"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg></button></div>${inner}</div></div>`;
   if(layer.querySelector(".dxin")){const xr=layer.querySelector(".xrow");if(xr)xr.remove();}
   else{const xr=layer.querySelector(".xrow"),card=layer.querySelector(".sheet > .dlg");if(xr&&card){const xb=xr.querySelector(".xbtn");xb.classList.add("in");card.insertBefore(xb,card.firstChild);xr.remove();}}
-  if(_was) _after(); else { const first=layer.querySelector("input"); if(first&&m.type!=="receipt"&&m.type!=="svcpick") first.focus(); }
+  if(_was) _after(); else { const first=layer.querySelector("input"); if(first&&m.type!=="receipt"&&m.type!=="svcpick"&&m.type!=="brand"){ try{ first.focus({preventScroll:true}); }catch(e){ first.focus(); } } }
 }
 
 /* ---------- actions ---------- */
