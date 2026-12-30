@@ -150,25 +150,7 @@ h1,h2,h3{font-family:var(--font-display);margin:0;text-wrap:balance;letter-spaci
 #pk-inl{max-height:150px;overflow:auto}#pk-inl[hidden],.pk-hint[hidden]{display:none}
 .row.pk1{padding:0 14px;min-height:46px;gap:10px;font-size:.95rem}
 .row.pk1:first-child{border-top:0}
-#tour{position:fixed;inset:0;z-index:9000;background:rgba(10,14,30,.6);display:flex;align-items:flex-end;justify-content:center;animation:tfade .2s ease}
-.tour-card{width:100%;max-width:460px;background:var(--card);border-radius:28px 28px 0 0;overflow:hidden;box-shadow:0 -10px 40px rgba(0,0,0,.25);animation:tup .28s cubic-bezier(.2,.8,.2,1);padding-bottom:max(18px,env(safe-area-inset-bottom))}
-.tour-art{position:relative;height:190px;background:linear-gradient(145deg,var(--tc),color-mix(in srgb,var(--tc) 70%,#000));display:grid;place-items:center;overflow:hidden;transition:background .25s}
-.tour-art i{position:absolute;border-radius:50%;background:rgba(255,255,255,.12)}
-.tour-art .tc1{width:220px;height:220px;left:-70px;top:-90px}.tour-art .tc2{width:150px;height:150px;right:-40px;bottom:-60px}
-.tour-ic{position:relative;width:96px;height:96px;border-radius:30px;background:rgba(255,255,255,.2);backdrop-filter:blur(2px);display:grid;place-items:center;color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.35)}
-.tour-skip{position:absolute;top:14px;right:14px;border:0;background:rgba(255,255,255,.22);color:#fff;font:inherit;font-size:.85rem;font-weight:600;padding:7px 14px;border-radius:999px;cursor:pointer}
-.tour-body{padding:22px 24px 6px;min-height:150px;animation:tstep .22s ease}
-.tour-body h2{margin:0 0 8px;font-size:1.35rem;line-height:1.2;color:var(--ink)}
-.tour-body p{margin:0;font-size:1rem;line-height:1.55;color:var(--muted)}
-.tour-dots{display:flex;justify-content:center;gap:6px;padding:12px 0 6px}
-.tour-dots span{width:7px;height:7px;border-radius:99px;background:var(--line);transition:all .2s}
-.tour-dots span.on{width:22px;background:#2447d6}
-.tour-btns{display:flex;gap:10px;padding:8px 20px 0}
-.tour-btns .btn{flex:1;min-height:50px}
-.tour-btns .btn[hidden]{display:block;visibility:hidden}
-@keyframes tfade{from{opacity:0}to{opacity:1}}@keyframes tup{from{transform:translateY(40px);opacity:.6}to{transform:none;opacity:1}}@keyframes tstep{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
-@media(min-width:600px){#tour{align-items:center}.tour-card{border-radius:28px;padding-bottom:20px}}
-@media(prefers-reduced-motion:reduce){#tour,.tour-card,.tour-body{animation:none}}
+.hint{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center;margin:12px 0;padding:12px 14px;border:1px solid var(--line);border-left:4px solid #2447d6;border-radius:14px;background:var(--card)}.hint-t{flex:1 1 210px;min-width:0;font-size:.95rem;line-height:1.4;color:var(--ink)}.hint .btn{flex:none}
 .pk-tg{display:flex;justify-content:space-between;align-items:center;width:100%;background:none;border:0;padding:4px 0;min-height:44px;margin:0 0 6px;font:inherit;font-size:.85rem;font-weight:700;letter-spacing:.02em;color:var(--muted);cursor:pointer;text-align:left}
 .pk-tg .pk-ar{width:9px;height:9px;margin:0 8px 3px 0;border-right:2.5px solid #1b2150;border-bottom:2.5px solid #1b2150;transform:rotate(45deg);transition:transform .15s}
 .pk-tg[aria-expanded=false] .pk-ar{transform:rotate(-45deg);margin:0 10px 0 0}
@@ -541,8 +523,6 @@ const T = {
     today:"Aujourd'hui",sold:"Ventes du jour",collected:"Encaissé",credit_given:"Crédit donné",to_collect:"À recevoir",
     late_title:"Clients à relancer",late_none:"Personne n'est en retard. Bien joué.",remind:"Relancer",
     days:"j",owes:"doit",settled:"à jour",since:"depuis",
-    tour:[["Bienvenue sur Ecrici","Le cahier de votre boutique, sur votre téléphone. Une visite d'une minute pour tout comprendre."],["Ajoutez vos produits et services","Dans Articles, notez le nom, le prix et le stock. Les services (réparation, coiffure…) n'ont pas de stock."],["Vendez en quelques secondes","Choisissez le client, touchez les produits, puis Payé en totalité, À crédit ou Paiement partiel."],["Reçus et factures","Chaque vente crée un reçu ou une facture PDF au nom du client, à envoyer sur WhatsApp. Ajoutez votre numéro MoMo ou banque dans Réglages : il s'affiche sur les factures."],["Sachez qui vous doit","Les ventes à crédit sont suivies client par client. Un rappel WhatsApp poli en un geste."],["Voyez votre bénéfice","Les rapports montrent le jour et le mois : ventes, dépenses et bénéfice. Le stock bas est signalé."],["Marche sans internet","Continuez à vendre sans réseau : tout se synchronise avec votre compte au retour d'internet. Sauvegardez quand vous voulez dans Réglages."],["Plusieurs boutiques, une équipe","Ajoutez des boutiques avec des livres séparés et donnez à chaque employé sa propre connexion (Réglages et Boutiques)."],["Vous êtes prêt !","Essayez avec des exemples pour voir comment ça marche, ou commencez directement avec votre boutique."]],
-    tour_next:"Suivant",tour_back:"Retour",tour_skip:"Passer",tour_try:"Essayer avec des exemples",tour_own:"Commencer avec ma boutique",tour_open:"Revoir la visite guidée",
     examples_banner:"Ces données sont des exemples pour que vous voyiez comment ça marche.",remove_examples:"Effacer les exemples",
     new_sale:"Nouvelle vente",customer:"Client",walkin:"Client de passage",new_customer:"+ Nouveau client",
     existing_customer:"Choisir un client existant",
@@ -615,8 +595,6 @@ const T = {
     today:"Today",sold:"Sales today",collected:"Collected",credit_given:"Credit given",to_collect:"To collect",
     late_title:"Customers to remind",late_none:"Nobody is overdue. Well done.",remind:"Remind",
     days:"d",owes:"owes",settled:"settled",since:"since",
-    tour:[["Welcome to Ecrici","Your shop notebook on your phone. Take a one-minute tour to see how it works."],["Add your products and services","In Items, add a name, a price and the stock. Services like repairs or haircuts have no stock."],["Make a sale in seconds","Pick the customer, tap the products, then choose Paid in full, On credit or Part payment."],["Receipts and invoices","Every sale makes a PDF receipt or invoice named after the customer, ready for WhatsApp. Add your MoMo or bank details in Settings and they show on invoices."],["Know who owes you","Credit sales are tracked customer by customer. Send a polite WhatsApp reminder in one tap."],["See your profit","Reports show today and this month: sales, expenses and profit. Low stock is flagged."],["Works without internet","Keep selling when the network is down. Everything syncs to your account when you are back online. Back up any time in Settings."],["Several shops, one team","Add shops with separate books and give each employee their own login (Settings and Shops)."],["You are ready!","Try it with example data to see how it works, or start straight away with your own shop."]],
-    tour_next:"Next",tour_back:"Back",tour_skip:"Skip",tour_try:"Try with examples",tour_own:"Start with my shop",tour_open:"Replay the tour",
     examples_banner:"This is example data so you can see how it works.",remove_examples:"Clear examples",
     new_sale:"New sale",customer:"Customer",walkin:"Walk-in customer",new_customer:"+ New customer",
     existing_customer:"Pick an existing customer",
@@ -718,8 +696,6 @@ Object.assign(BIZ,{
  services:{fr:{tab_stock:"Services",stock:"Services",add_product:"Ajouter un service",item:"Service",product_name:"Nom du service"},
        en:{tab_stock:"Services",stock:"Services",add_product:"Add a service",item:"Service",product_name:"Service name"}}
 });
-const TOUR_GEN={fr:[["Bienvenue sur Ecrici","Le cahier de votre activité, sur votre téléphone. Une visite d'une minute pour tout comprendre."],["Ajoutez ce que vous vendez","Dans le deuxième onglet, notez le nom et le prix de vos services, chambres, frais ou produits."],["Enregistrez en quelques secondes","Choisissez le client, touchez ce qui a été fourni, puis Payé en totalité, À crédit ou Paiement partiel."],["Reçus et factures","Chaque enregistrement crée un reçu ou une facture PDF au nom du client, à envoyer sur WhatsApp. Ajoutez votre numéro MoMo ou banque dans Réglages : il s'affiche sur les factures."],["Sachez qui vous doit","Les montants impayés sont suivis client par client. Un rappel WhatsApp poli en un geste."],["Voyez vos résultats","Les rapports montrent le jour et le mois : montants encaissés et dépenses."],["Marche sans internet","Continuez sans réseau : tout se synchronise avec votre compte au retour d'internet. Sauvegardez quand vous voulez dans Réglages."],["Plusieurs adresses, une équipe","Ajoutez des activités avec des livres séparés et donnez à chaque employé sa propre connexion (Réglages)."],["Vous êtes prêt !","Commencez directement avec votre activité."]],
- en:[["Welcome to Ecrici","The notebook for your business on your phone. Take a one-minute tour to see how it works."],["Add what you sell","In the second tab, add the name and price of your services, rooms, fees or products."],["Record it in seconds","Pick the customer, tap what was provided, then choose Paid in full, On credit or Part payment."],["Receipts and invoices","Every entry makes a PDF receipt or invoice named after the customer, ready for WhatsApp. Add your MoMo or bank details in Settings and they show on invoices."],["Know who owes you","Unpaid amounts are tracked customer by customer. Send a polite WhatsApp reminder in one tap."],["See your results","Reports show today and this month: money received and expenses."],["Works without internet","Keep going when the network is down. Everything syncs to your account when you are back online. Back up any time in Settings."],["Several locations, one team","Add more businesses with separate books and give each employee their own login (Settings)."],["You are ready!","Start straight away with your own business."]]};
 const VOC={
  rent:{w:["tenants","locataires"],pick:["Units","Logements"],pq:["Search units…","Rechercher un logement…"],oth:["Other charge (type it)","Autre frais (écrivez-le)"],wk:["Choose a tenant","Choisir un locataire"],top:["Rent and charges","Loyers et charges"],bulk:["Add many units","Ajouter plusieurs logements"],cnt:["Number of rent bills","Nombre de loyers"],billed:1},
  hotel:{w:["guests","clients"],pick:["Rooms and services","Chambres et services"],pq:["Search rooms or services…","Rechercher une chambre ou un service…"],oth:["Other charge (type it)","Autre prestation (écrivez-la)"],wk:["Walk-in guest","Client de passage"],top:["Most booked rooms","Chambres les plus réservées"],bulk:["Add many rooms","Ajouter plusieurs chambres"],cnt:["Number of stays","Nombre de séjours"],billed:1},
@@ -1130,7 +1106,7 @@ function photoDeep(){ let nm=""; try{ nm=(new URLSearchParams(location.search).g
   const clr=()=>{ try{ sessionStorage.removeItem("ecrici-photo-go"); }catch(e){} try{ const sp=new URLSearchParams(location.search); sp.delete("photo"); const q=sp.toString(); history.replaceState(null,"",location.pathname+(q?"?"+q:"")); }catch(e){} };
   const t=setInterval(()=>{ n++; if(n>240){ clearInterval(t); clr(); return; } try{ if(!S||!Array.isArray(S.products)||!isOwner()) return; const gt=document.getElementById("lg-gate"); if(gt&&!gt.hidden&&gt.innerHTML.trim()) return; }catch(e){ return; }
     clearInterval(t); clr(); const t0=Date.now();
-    const apply=()=>{ const tr=document.getElementById("tour"); if(tr) tr.remove(); ui.modal=null; try{ const lay=document.getElementById("layer"); if(lay) lay.innerHTML=""; }catch(e){}
+    const apply=()=>{ ui.modal=null; try{ const lay=document.getElementById("layer"); if(lay) lay.innerHTML=""; }catch(e){}
       if(nm==="@logo"||nm==="@cover"){ ui.view="set"; (ui.setOpen=ui.setOpen||{}).cat=true; ui._backShop=S.shop&&S.shop.cat&&S.shop.cat.slug||""; render(); setTimeout(()=>{ try{ const g=document.getElementById("catf-"+nm.slice(1))||document.getElementById("cat-box"); if(g){ g.scrollIntoView({block:"center"}); g.style.boxShadow="0 0 0 3px #7c8cff"; g.style.borderRadius="12px"; setTimeout(()=>{ g.style.boxShadow=""; },2500); } }catch(e){} },350); backShopPill(); return; }
       const p=S.products.find(x=>String(x.name||"").trim().toLowerCase()===nm); if(!p){ ui.view="stock"; render(); toast(lx("Produit introuvable. Touchez-le dans Articles.","Product not found. Tap it in Items.")); backShopPill(); return; }
       ui.view="stock"; ui._backShop=S.shop&&S.shop.cat&&S.shop.cat.slug||""; ui.modal={type:"product",id:p.id}; render(); setTimeout(()=>{ try{ const g=document.getElementById("pr-gal"); if(g) g.scrollIntoView({block:"center"}); }catch(e){} },300); backShopPill(); };
@@ -1151,7 +1127,7 @@ function _render(){
   try{ if(applyRules()) save(); }catch(e){}
   document.documentElement.lang=L();
   if(S.shop.staffOn&&!me()){ ui.modal=null; $("#app").innerHTML=viewLock(); $("#tabs").innerHTML=""; $("#layer").innerHTML=""; return; }
-  if(S.shop.bizPending&&isOwner()&&!window.__member){ try{ const _t=document.getElementById("tour"); if(_t) _t.remove(); ui.tour=undefined; }catch(e){} ui.modal=null; $("#app").innerHTML=viewOnboard(); if(!ui._ob){ ui._ob=true; try{ window.scrollTo(0,0); }catch(e){} } $("#tabs").innerHTML=""; $("#layer").innerHTML=""; return; }
+  if(S.shop.bizPending&&isOwner()&&!window.__member){ ui.modal=null; $("#app").innerHTML=viewOnboard(); if(!ui._ob){ ui._ob=true; try{ window.scrollTo(0,0); }catch(e){} } $("#tabs").innerHTML=""; $("#layer").innerHTML=""; return; }
   if((ui.view==="set"||ui.view==="rep")&&!isOwner()) ui.view="home";
   const v=ui.view;
   const who=(S.shop.staffOn||window.__member)?me():null;
@@ -1177,61 +1153,28 @@ function _render(){
     .map(([k,l])=>`<button data-act="tab" data-v="${k}" ${(v==="bc"?"cust":v)===k?'aria-current="page"':""}>${icons[k]}${t(l)}</button>`).join("");
   renderModal(); updateStatus();
   if(v==="sale"&&!lkd){ updateSaleTotals(); pkVis(); }
-  try{ maybeTour(); }catch(e){} try{ const _t=document.getElementById("tour"); if(ui.tour&&_t&&_t.dataset.lg!==L()) drawTour(); }catch(e){}
+  hintShow();
 }
 
-/* ---------- welcome tour ---------- */
-const TOUR_IC=['<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4z"/><path d="M9 8h7M9 12h7M9 16h4"/>','<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/>','<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>','<path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3z"/><path d="M9 8h6M9 12h6"/>','<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.2c2.9.2 5 2.5 5 5.3"/>','<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>','<path d="M2 9a15 15 0 0 1 20 0M5.5 12.5a10 10 0 0 1 13 0M9 16a5 5 0 0 1 6 0"/><circle cx="12" cy="19.5" r="1.2"/>','<path d="M3 9l1.5-5h15L21 9v1a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0V9z"/><path d="M5 12v8h14v-8M10 20v-5h4v5"/>','<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8L16.5 9.5"/>'];
-const TOUR_BG=["#2447d6","#2447d6","#2447d6","#0f766e","#c2410c","#15803d","#2447d6","#6d28d9","#15803d"];
-const TOUR_V={sell:["envoient leur commande","send their order"],beauty:["réservent","book"],travel:["réservent","book"],hotel:["réservent","book"],repair:["demandent un devis","ask for a quote"],services:["demandent un devis","ask for a quote"],health:["prennent rendez-vous","book an appointment"],school:["inscrivent leur enfant","enrol their child"],rent:["demandent une visite","ask for a visit"]};
-function tourStepsFull(){
-  const base=(sellTour()?t("tour"):TOUR_GEN[L()]).map((r,i)=>[r[0],r[1],TOUR_IC[i],TOUR_BG[i]]);
-  const shopT=sellTour();
-  base[0][1]=shopT?lx("Moins de dettes perdues, plus de clients : le cahier de votre boutique sur votre téléphone. 30 jours gratuits. Une visite d'une minute.","Fewer lost debts, more customers: your shop's notebook on your phone. 30 days free. A one-minute tour."):lx("Moins de dettes perdues, plus de clients : le cahier de votre activité sur votre téléphone. 30 jours gratuits. Une visite d'une minute.","Fewer lost debts, more customers: your business notebook on your phone. 30 days free. A one-minute tour.");
-  const last=base.length-1; if(!shopT) base[last][1]=lx("Essayez avec des exemples pour voir comment ça marche, ou commencez directement avec votre activité.","Try it with example data to see how it works, or start straight away with your own business."); base[last][1]=base[last][1]+" "+lx("Vos 30 jours gratuits sont inclus.","Your 30 free days are included.");
-  if(biz()==="pharmacy"){ base[1][0]=lx("Ajoutez vos médicaments","Add your medicines"); base[1][1]=lx("Dans Articles, notez le nom, le prix, le stock et la date de péremption de chaque lot.","In Items, add the name, price, stock and expiry date of each batch."); return base; }
-  const v=TOUR_V[pgK()]||TOUR_V.sell, ic1=base[1][2], ic2=base[4][2];
-  const ins=[[lx("Votre page en ligne, gratuite","Your free online page"),lx("Dans Réglages › Ma page en ligne : un lien à partager sur WhatsApp. Vos clients voient vos prix et "+v[0]+". Votre stock et vos coûts restent privés.","In Settings › My online page: one link to share on WhatsApp. Your customers see your prices and "+v[1]+". Your stock and costs stay private."),'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',"#0f766e"],
-   [lx("Soyez trouvé sur Ecrici Market","Be found on Ecrici Market"),lx("Cochez « Me lister dans Ecrici Market » : de nouveaux clients de votre ville vous trouvent, sans publicité à payer.","Tick “List me in Ecrici Market”: new customers in your city find you, with no ads to pay for."),'<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.5-4.5"/>',"#c2410c"]];
-  base.splice(6,0,...ins); return base;
+/* ---------- first-time tab hints (v390) ---------- */
+function hintText(v){ const w=(typeof lnWord==="function"?lnWord():lx("vos produits","your products"));
+  return ({sale:lx("Enregistrez une vente : choisissez l'article, le client, et indiquez s'il a payé ou s'il doit.","Record a sale: pick the item and the customer, and mark if they paid or still owe."),
+    stock:lx("Ajoutez ici "+w+" avec un prix et une photo. Ils apparaissent sur votre boutique en ligne.","Add "+w+" here with a price and a photo. They show on your online shop."),
+    cust:lx("Retrouvez ici vos clients et ceux qui vous doivent de l'argent.","Find your customers here, and see who owes you money."),
+    hist:lx("Toutes vos ventes et dépenses sont listées ici. Ouvrez-en une pour partager son reçu.","All your sales and expenses are listed here. Open one to share its receipt."),
+    rep:lx("Voyez vos ventes, dépenses et bénéfices en un coup d'œil.","See your sales, expenses and profit at a glance.")})[v]||""; }
+function hintShow(){
+  try{ const old=document.getElementById("hint"); if(old) old.remove();
+    if(!S||!S.shop||S.shop.bizPending||!isOwner()) return;
+    const h=S.shop.hs||(S.shop.hs={});
+    if(!S.shop.hsInit){ S.shop.hsInit=1; let used=S.txs.some(x=>!x.example)||S.products.some(x=>!x.example)||S.customers.some(x=>!x.example)||!!S.shop.tourDone; try{ if(localStorage.getItem("ecrici-tour-seen")==="1") used=true; }catch(e){} if(used) h.all=1; save(); }
+    const v=ui.view; if(h.all||ui.modal||!hintText(v)||S.txs.some(x=>!x.example)){ ui._hv=null; return; }
+    if(h[v]&&ui._hv!==v){ return; }
+    if(!h[v]){ h[v]=1; ui._hv=v; save(); }
+    const app=document.getElementById("app"); if(!app) return;
+    const hd=app.querySelector("header.top"); (hd||app).insertAdjacentHTML(hd?"afterend":"afterbegin",`<div class="hint" id="hint" role="note"><div class="hint-t">${esc(hintText(v))}</div><button class="btn small" data-act="hint-ok">${lx("Compris","Got it")}</button></div>`);
+  }catch(e){}
 }
-function tourSteps(){
-  const f=tourStepsFull(), last=f.length-1, s2=f[2].slice(), s4=f[last].slice();
-  s2[1]=s2[1]+" "+lx("Chaque enregistrement crée un reçu PDF à envoyer sur WhatsApp.","Each record makes a PDF receipt to send on WhatsApp.");
-  s4[1]=lx("Commencez par ajouter ce que vous vendez : cela prend 1 minute. Vous pouvez aussi d'abord regarder avec des exemples. Vos 30 jours gratuits sont inclus. Perdu ? Touchez « ? Aide » en haut de l'écran.","Start by adding what you sell: it takes 1 minute. Or look around with example data first. Your 30 free days are included. Lost? Tap “? Help” at the top of the screen.");
-  if(S.shop.cat&&S.shop.cat.on) s4[1]=lx("Votre page est en ligne. Notez maintenant votre première vente : un reçu PDF part sur WhatsApp en une touche. Vos 30 jours gratuits sont inclus. Perdu ? Touchez « ? Aide » en haut de l'écran.","Your page is live. Now record your first sale: a PDF receipt goes to WhatsApp in one tap. Your 30 free days are included. Lost? Tap “? Help” at the top of the screen.");
-  if(window.__pf===true){ const R=x=>String(x).replace("30 jours gratuits.","Préparation gratuite.").replace("30 days free.","Free setup.").replace("Vos 30 jours gratuits sont inclus.","Vous ne payez que pour mettre votre page en ligne.").replace("Your 30 free days are included.","You only pay to put your page online."); base[0][1]=R(base[0][1]); base[last][1]=R(base[last][1]); s4[1]=R(s4[1]); }
-  return [f[0],s2,f[4],s4];
-}
-const tourKey=()=>"ecrici-tour-seen";
-const tourSeen=()=>{ try{ return localStorage.getItem(tourKey())==="1"; }catch(e){ return false; } };
-function tourClose(done){ if(done!==false){ S.shop.tourDone=true; try{ localStorage.setItem(tourKey(),"1"); }catch(e){} save(); } ui.tour=null; const el=document.getElementById("tour"); if(el) el.remove(); }
-function drawTour(){
-  let el=document.getElementById("tour");
-  if(!ui.tour){ if(el) el.remove(); return; }
-  const st=tourSteps(), i=Math.max(0,Math.min(st.length-1,ui.tour.i)), last=i===st.length-1, c=st[i][3];
-  if(!el){ el=document.createElement("div"); el.id="tour"; document.body.appendChild(el); } el.dataset.lg=L();
-  el.innerHTML=`<div class="tour-card" role="dialog" aria-modal="true" aria-labelledby="tour-h">
-    <div class="tour-art" style="--tc:${c}"><i class="tc1"></i><i class="tc2"></i><div class="tour-ic"><svg viewBox="0 0 24 24" width="46" height="46" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${st[i][2]}</svg></div>
-      ${last?"":`<button class="tour-skip" data-act="tour-skip">${t("tour_skip")}</button>`}</div>
-    <div class="tour-body" key="${i}"><h2 id="tour-h">${esc(st[i][0])}</h2><p>${esc(st[i][1])}</p></div>
-    <div class="tour-dots" aria-hidden="true">${st.map((_,k)=>`<span class="${k===i?"on":""}"></span>`).join("")}</div>
-    <div class="tour-btns">${last?`<button class="btn" data-act="tour-try">${lx("Voir avec des exemples","See it with examples")}</button><button class="btn primary" data-act="tour-own">${lx("Ajouter mes "+t("tab_stock").toLowerCase(),"Add my "+t("tab_stock").toLowerCase())}</button>`
-      :`<button class="btn ghost" data-act="tour-back" ${i?"":"hidden"}>${t("tour_back")}</button><button class="btn primary" data-act="tour-next">${t("tour_next")}</button>`}</div></div>`;
-  const b=el.querySelector(".tour-btns .primary"); if(b) try{ b.focus({preventScroll:true}); }catch(e){}
-}
-function maybeTour(){
-  if(ui.tour!==undefined||ui.modal||!S||!S.shop||S.shop.bizPending||S.shop.tourDone||tourSeen()||!isOwner()||S.txs.some(x=>!x.example)) return;
-  if(typeof window.__authed==="function"&&!window.__authed()) return;
-  ui.tour={i:0}; drawTour();
-}
-(function(){ let x0=null;
-  document.addEventListener("touchstart",e=>{ x0=ui.tour&&e.target.closest("#tour")?e.touches[0].clientX:null; },{passive:true});
-  document.addEventListener("touchend",e=>{ if(x0===null||!ui.tour) return; const dx=e.changedTouches[0].clientX-x0; x0=null;
-    if(Math.abs(dx)>60){ const n=tourSteps().length; ui.tour.i=Math.max(0,Math.min(n-1,ui.tour.i+(dx<0?1:-1))); drawTour(); } },{passive:true});
-  document.addEventListener("keydown",e=>{ if(!ui.tour) return; const n=tourSteps().length;
-    if(e.key==="Escape") tourClose(); else if(e.key==="ArrowRight"){ ui.tour.i=Math.min(n-1,ui.tour.i+1); drawTour(); } else if(e.key==="ArrowLeft"){ ui.tour.i=Math.max(0,ui.tour.i-1); drawTour(); } });
-})();
 
 let deferredInstall=null;
 function canInstall(){
@@ -2322,7 +2265,6 @@ const descOf=p=>(+p.dur>0?[durTxt(p.dur)]:[]).concat((p.dt||[]).map(dtLab).filte
 const HRS_=()=>[["Lun-Sam 8h-19h","Mon-Sat 8am-7pm"],["Lun-Sam 8h-20h","Mon-Sat 8am-8pm"],["Tous les jours 8h-20h","Every day 8am-8pm"],["Tous les jours 7h-22h","Every day 7am-10pm"],["24h/24, 7j/7","Open 24/7"],["Sur rendez-vous","By appointment"]].map(r=>lx(r[0],r[1]));
 const pgK=()=>["shop","electronics","food","pharmacy"].includes(biz())?"sell":biz();
 const pgSell=()=>pgK()==="sell";
-const sellTour=()=>["shop","electronics","pharmacy","food"].includes(biz());
 const PG_TAGS={
  sell:[["Livraison à domicile","Home delivery"],["Ouvert 7j/7","Open 7 days a week"],["Meilleurs prix","Best prices"],["Paiement à la livraison","Pay on delivery"],["Réponse rapide sur WhatsApp","Quick replies on WhatsApp"]],
  beauty:[["Sur rendez-vous","By appointment"],["Sans rendez-vous accepté","Walk-ins welcome"],["Service à domicile","Home service"],["Ouvert 7j/7","Open 7 days a week"],["Réponse rapide sur WhatsApp","Quick replies on WhatsApp"]],
@@ -2809,7 +2751,7 @@ function viewSettings(){
   `;
   const back_html=`<section class="sec"><h2>${t("backup")}</h2><div class="card form"><p class="note" style="margin:0">${t("backup_note")}</p>
     <p class="note" style="margin:0"><b>${t("last_backup")}:</b> ${S.shop.lastBackup?fmtDate(S.shop.lastBackup):t("never")}</p>
-    <div class="actions"><button class="btn" data-act="tour-open">${t("tour_open")}</button><button class="btn" data-act="load-examples">${t("load_examples")}</button><button class="btn primary" data-act="backup-now">${t("backup_now")}</button><button class="btn" data-act="export-csv">${t("export_csv")}</button></div>
+    <div class="actions"><button class="btn" data-act="load-examples">${t("load_examples")}</button><button class="btn primary" data-act="backup-now">${t("backup_now")}</button><button class="btn" data-act="export-csv">${t("export_csv")}</button></div>
     <div class="field"><label for="f-import">${t("import")}</label><input type="file" id="f-import" accept=".json,application/json"></div></div></section>
   `;
   const dng_html=`<section class="sec"><h2>${t("danger")}</h2><div class="card form">
@@ -3684,6 +3626,7 @@ document.addEventListener("click",e=>{
     case "ln-list": ui.modal={type:"launch",i:-1}; renderModal(); break;
     case "ln-go": ui.modal={type:"launch",i:+el.dataset.i}; renderModal(); break;
     case "ln-next": lnNext(); break;
+    case "hint-ok": { const e=document.getElementById("hint"); if(e) e.remove(); ui._hv=null; break; }
     case "pd-x": S.shop.pdOff=true; save(); render(); break;
     case "ln-dash": closeModalSafe(); ui.view="home"; render(); window.scrollTo(0,0); break;
     case "ln-later": closeModalSafe(); ui.view="stock"; render(); window.scrollTo(0,0); break;
@@ -3749,12 +3692,6 @@ document.addEventListener("click",e=>{
     case "save-pay": { const out=[]; for(let i=0;i<3;i++){ const n=($("#pay-n-"+i)||{}).value||""; if(n.trim()) out.push({m:($("#pay-m-"+i)||{}).value||"Other",n:n.trim().slice(0,60),a:(($("#pay-a-"+i)||{}).value||"").trim().slice(0,60)}); }
       S.shop.pay=out; S.shop.payinfo=""; save(); try{ window.__catPub&&S.shop.cat&&S.shop.cat.slug&&S.shop.cat.on&&window.__catPub(true).catch(()=>{}); }catch(e){} render(); toast(t("saved_ok")); break; }
     case "go-pay": ui.modal=null; $("#layer").innerHTML=""; ui.view="set"; (ui.setOpen=ui.setOpen||{}).pay=true; render(); setTimeout(()=>{ const b=$("#pay-box"); if(b) b.scrollIntoView({block:"start"}); },50); break;
-    case "tour-next": if(ui.tour){ ui.tour.i++; drawTour(); } break;
-    case "tour-back": if(ui.tour){ ui.tour.i=Math.max(0,ui.tour.i-1); drawTour(); } break;
-    case "tour-skip": tourClose(); break;
-    case "tour-try": tourClose(); loadExamples(); break;
-    case "tour-own": tourClose(); ui.view="stock"; render(); if(ppOn()) ppOpen(false); break;
-    case "tour-open": ui.tour={i:0}; drawTour(); break;
     case "ann-off": try{ localStorage.setItem("ecrici-ann-seen",id); }catch(e){} render(); break;
     case "backup-now": backupNow(); break;
     case "theme": setTheme(el.dataset.m); break;
