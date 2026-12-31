@@ -3673,7 +3673,7 @@ document.addEventListener("click",e=>{
     case "sa-back": ui.ai.chat=null; renderModal(); saiChats(); break;
     case "sa-chat": saiCall("shopai_chat",{p_id:el.dataset.id}).then(r=>{ if(r&&r.j){ ui.ai.chat=r.j; renderModal(); saiPoll(true); } else toast(lx("Impossible d'ouvrir. Réessayez.","Could not open. Try again.")); }); break;
     case "sa-done": saiCall("shopai_done",{p_id:el.dataset.id}).then(()=>{ ui.ai.chat=null; saiChats(); }); break;
-    case "sa-save": { const on=!!($("#sa-on")||{}).checked, nt=(($("#sa-notes")||{}).value||"").slice(0,800); saiCall("shopai_set",{p_on:on,p_notes:nt}).then(r=>{ if(r){ if(ui.ai.cfg){ ui.ai.cfg.on=on; ui.ai.cfg.notes=nt; } toast(on?lx("Assistant activé","Assistant is on"):lx("Assistant désactivé","Assistant is off")); } else toast(lx("Échec. Réessayez.","Failed. Try again.")); }); break; }
+    case "sa-save": { const on=!!($("#sa-on")||{}).checked, nt=(($("#sa-notes")||{}).value||"").slice(0,800); saiCall("shopai_set",{p_on:on,p_notes:nt}).then(r=>{ if(r){ if(ui.ai.cfg){ ui.ai.cfg.on=on; ui.ai.cfg.notes=nt; } toast(on?lx("Assistant activé","Assistant is on"):lx("Assistant désactivé","Assistant is off")); } else toast(lx("Échec. Réessayez.","Failed. Try again.")+(window.__aiWhy?" ("+window.__aiWhy+")":"")); }); break; }
     case "pd-x": S.shop.pdOff=true; save(); render(); break;
     case "ln-dash": closeModalSafe(); ui.view="home"; render(); window.scrollTo(0,0); break;
     case "ln-later": closeModalSafe(); ui.view="stock"; render(); window.scrollTo(0,0); break;
