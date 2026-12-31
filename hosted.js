@@ -594,7 +594,7 @@ window.__setupLabel = () => { try {
   const x = Number(lsGet("ecrici-su-x")) || 0; if (x && Date.now() - x < 7 * 864e5) return "";
   return fmtMoney(SETUPP, curCountry(), lang());
 } catch (e) { return ""; } };
-window.__aiBuy = async (plan) => { try { if (member) return; const r = await window.__ai("shopai_get"); if (!r || !r.ok || !r.j || !r.j.plans) return; py.aipl = r.j.plans; py.aip = plan === "b" ? "b" : "a"; openExtra("ai"); } catch (e) {} };
+window.__aiBuy = async (plan, plans) => { try { if (member) return false; let P = plans; if (!P || !P.a) { const r = await window.__ai("shopai_get"); P = r && r.ok && r.j && r.j.plans; } if (!P || !P.a) return false; py.aipl = P; py.aip = plan === "b" ? "b" : "a"; openExtra("ai"); return true; } catch (e) { return false; } };
 window.__setup = () => { try { openExtra("setup"); } catch (e) {} };
 window.__setupOn = () => { try { return !member && !!sess && FPC.includes(curCountry()) && !suOrder(); } catch (e) { return false; } };
 window.__setupPrice = () => { try { return fmtMoney(SETUPP, curCountry(), lang()); } catch (e) { return ""; } };

@@ -3679,7 +3679,7 @@ document.addEventListener("click",e=>{
     case "sa-open": ui.ai.chat=null; ui.modal={type:"aichats"}; renderModal(); saiChats(); break;
     case "sa-quick": saiCall("shopai_set",{p_on:true,p_notes:(ui.ai.cfg&&ui.ai.cfg.notes)||""}).then(r=>{ if(r&&r.ok){ if(ui.ai.cfg) ui.ai.cfg.on=true; render(); toast(lx("Assistant activé. Ajoutez des descriptions à vos articles pour de meilleures réponses.","Assistant is on. Add descriptions to your items for better answers.")); } else toast(lx("Échec. Réessayez.","Failed. Try again.")); }); break;
     case "sa-no": S.shop.aiNo=true; save(); render(); break;
-    case "sa-buy": try{ window.__aiBuy(); }catch(e){} break;
+    case "sa-buy": { let ok=false; Promise.resolve().then(()=>window.__aiBuy("a",ui.ai.cfg&&ui.ai.cfg.plans)).then(r=>{ if(!r) toast(lx("Impossible d'ouvrir le paiement. Fermez et rouvrez l'application, puis réessayez.","Could not open the payment. Close and reopen the app, then try again.")); }).catch(()=>toast(lx("Échec. Réessayez.","Failed. Try again."))); break; }
     case "sa-retry": ui._aiTry=0; ui.ai.err=0; ui._aiLd=0; render(); break;
     case "sa-close": closeModalSafe(); break;
     case "sa-back": ui.ai.chat=null; renderModal(); saiChats(); break;
