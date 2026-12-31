@@ -214,7 +214,7 @@ body[data-th=gen] .add{background:var(--ink);border-color:var(--ink);color:var(-
 .mm{display:grid;gap:10px}.mm h3{margin:0;font-size:18px}.mm .ms{color:var(--mut);font-size:13.5px;margin:-4px 0 2px}.mm .bx{background:var(--sk,var(--bg));border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;gap:4px}.mm .bx small{color:var(--mut);font-size:12.5px}.mm .bx b{font-size:20px;letter-spacing:.2px;word-break:break-all}.mm .rw{display:flex;align-items:center;justify-content:space-between;gap:10px}.mm .cp{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 12px;font:600 13px inherit;font-family:inherit}.mm input{width:100%;box-sizing:border-box;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px;font:inherit}.mm .pls{display:flex;gap:8px;flex-wrap:wrap}.mm .pl{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:8px 14px;font:600 13px inherit;font-family:inherit}.mm .pl[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.mm .go1{height:48px;border:0;border-radius:12px;background:#16a34a;color:#fff;font:700 15px inherit;font-family:inherit}.mm .go2{height:44px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--ink);font:600 14px inherit;font-family:inherit}.mm .go3{border:0;background:transparent;color:var(--mut);font:600 13px inherit;font-family:inherit;padding:6px}
 
 /* shop assistant (v392) */
-.aifab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:5;display:inline-flex;align-items:center;gap:8px;min-height:52px;padding:0 20px 0 16px;border:0;border-radius:99px;background:var(--acc);color:#fff;font:700 15px/1 system-ui,sans-serif;box-shadow:0 10px 30px rgba(14,26,79,.35);cursor:pointer}
+.aifab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:5;display:inline-flex;align-items:center;gap:8px;min-height:52px;padding:0 20px 0 16px;border:0;border-radius:99px;background:var(--ai,var(--acc));color:var(--aitx,#fff);font:700 15px/1 system-ui,sans-serif;box-shadow:0 10px 30px rgba(14,26,79,.35);cursor:pointer}
 body.hasbar .aifab{bottom:calc(88px + env(safe-area-inset-bottom))}
 .aifab svg{width:22px;height:22px}
 .aiw{position:fixed;inset:0;z-index:35;background:rgba(10,15,44,.55);display:flex;align-items:flex-end;justify-content:center}
@@ -226,7 +226,7 @@ body.hasbar .aifab{bottom:calc(88px + env(safe-area-inset-bottom))}
 .aim{flex:1;min-height:0;overflow-y:auto;padding:14px 14px 6px;display:flex;flex-direction:column;gap:10px;overscroll-behavior:contain}
 .aib{max-width:86%;padding:10px 14px;border-radius:18px;font-size:15px;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere}
 .aib.a{align-self:flex-start;background:var(--sk);border-bottom-left-radius:6px}
-.aib.u{align-self:flex-end;background:var(--acc);color:#fff;border-bottom-right-radius:6px}
+.aib.u{align-self:flex-end;background:var(--ai,var(--acc));color:var(--aitx,#fff);border-bottom-right-radius:6px}
 .aib.s{align-self:center;background:transparent;color:var(--mut);font-size:13px;text-align:center;max-width:94%}
 .aib.t{display:inline-flex;gap:5px;padding:14px 16px}.aib.t i{width:7px;height:7px;border-radius:50%;background:var(--mut);animation:aid 1s infinite}.aib.t i:nth-child(2){animation-delay:.15s}.aib.t i:nth-child(3){animation-delay:.3s}
 @keyframes aid{0%,60%,100%{opacity:.3;transform:none}30%{opacity:1;transform:translateY(-3px)}}
@@ -234,16 +234,16 @@ body.hasbar .aifab{bottom:calc(88px + env(safe-area-inset-bottom))}
 .aipc .ti{flex:none;width:52px;height:52px;border-radius:12px;background:var(--sk);overflow:hidden;display:flex;align-items:center;justify-content:center;color:var(--mut)}
 .aipc .ti img{width:100%;height:100%;object-fit:cover}
 .aipc .tn{min-width:0;flex:1}.aipc .tn b{display:block;font-size:14px;overflow-wrap:anywhere}.aipc .tn span{color:var(--mut);font-size:13px}
-.aipc button,.aibk{flex:none;min-height:40px;padding:0 14px;border:0;border-radius:99px;background:var(--acc);color:#fff;font:700 13.5px/1 system-ui,sans-serif;cursor:pointer}
+.aipc button,.aibk{flex:none;min-height:40px;padding:0 14px;border:0;border-radius:99px;background:var(--ai,var(--acc));color:var(--aitx,#fff);font:700 13.5px/1 system-ui,sans-serif;cursor:pointer}
 .aipc button[disabled]{background:var(--sk);color:var(--mut)}
 .aibk{align-self:flex-start;min-height:44px;padding:0 18px;background:var(--wa)}
 .aic{display:flex;gap:8px;overflow-x:auto;padding:6px 14px;scrollbar-width:none}.aic::-webkit-scrollbar{display:none}
 .aic button{flex:none;min-height:38px;padding:0 14px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;font:600 13.5px/1 system-ui,sans-serif;cursor:pointer}
 .aif{display:flex;gap:8px;padding:8px 12px 6px;border-top:1px solid var(--line)}
 .aif input{flex:1;min-width:0;min-height:46px;padding:0 16px;border:1px solid var(--line);border-radius:99px;background:var(--bg);color:var(--ink);font:16px system-ui,sans-serif}
-.aif button{flex:none;width:46px;height:46px;border:0;border-radius:50%;background:var(--acc);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center}.aif button[disabled]{opacity:.5}
+.aif button{flex:none;width:46px;height:46px;border:0;border-radius:50%;background:var(--ai,var(--acc));color:var(--aitx,#fff);cursor:pointer;display:flex;align-items:center;justify-content:center}.aif button[disabled]{opacity:.5}
 .aif button svg{width:20px;height:20px}
-.ain{padding:2px 16px calc(10px + env(safe-area-inset-bottom));font-size:11.5px;color:var(--mut);text-align:center}.ain a{color:var(--acc);font-weight:700;white-space:nowrap}
+.ain{padding:2px 16px calc(10px + env(safe-area-inset-bottom));font-size:11.5px;color:var(--mut);text-align:center}.ain a{color:var(--ai,var(--acc));font-weight:700;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -615,11 +615,16 @@ function report(){
 const AI={on:false,wa:"",id:"",init:false,busy:false,n:0};
 function aiX(){ const fr=lg==="fr"; return fr?{t:"Assistant",ph:"Votre question…",hi:"Bonjour ! Je suis l'assistant de "+nice(D.name)+". Posez-moi vos questions sur les produits, les prix ou la commande.",c:["Que vendez-vous ?","Horaires et adresse","Parler au commerçant"],add:"Ajouter",added:"Ajouté ✓",bk:"Voir mon panier",done:"Le commerçant est prévenu et vous répondra.",wa:"Continuer sur WhatsApp",fab:"Discuter",cl:"Fermer",note:"Assistant automatique : il peut se tromper, le commerçant confirme toujours.",snd:"Envoyer",err:"Connexion impossible. Réessayez."}:{t:"Assistant",ph:"Your question…",hi:"Hi! I'm the assistant of "+nice(D.name)+". Ask me about products, prices or how to order.",c:["What do you sell?","Opening hours and address","Talk to the owner"],add:"Add",added:"Added ✓",bk:"Review my basket",done:"The owner has been notified and will reply.",wa:"Continue on WhatsApp",fab:"Chat",cl:"Close",note:"Automatic assistant: it can make mistakes, the owner always confirms.",snd:"Send",err:"Connection problem. Please try again."}; }
 const AIC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>';
+function aiTone(){ try{ const lum=h=>{ const n=parseInt(h.slice(1),16),f=v=>{ v/=255; return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4); }; return .2126*f(n>>16&255)+.7152*f(n>>8&255)+.0722*f(n&255); };
+  const hx=c=>{ const m=String(c||"").match(/#?([0-9a-f]{6})/i); if(m) return "#"+m[1]; const r=String(c||"").match(/\d+/g); return r&&r.length>=3?"#"+r.slice(0,3).map(v=>(+v).toString(16).padStart(2,"0")).join(""):""; };
+  const dark=matchMedia("(prefers-color-scheme: dark)").matches; let c=/^#[0-9a-f]{6}$/i.test(D.col||"")?D.col:""; 
+  if(!c||(dark&&lum(c)<.12)||(!dark&&lum(c)>.85)) c=hx(getComputedStyle(document.body).getPropertyValue("--acc")); if(!c) return;
+  const r=document.documentElement.style; r.setProperty("--ai",c); r.setProperty("--aitx",lum(c)>.18?"#111":"#fff"); }catch(e){} }
 async function aiInit(){
   if(AI.init){ const f=$("aifab"); if(f){ f.lastChild.textContent=aiX().fab; f.setAttribute("aria-label",aiX().t); } return; }
   AI.init=true; if(PV2||new URLSearchParams(location.search).get("pv")||!D||D.biz==="pharmacy") return;
   let p; try{ p=await rpc("shopai_public",{p_slug:slug}); }catch(e){ return; }
-  if(!p||!p.on) return; AI.on=true; AI.wa=String(p.wa||"").replace(/\D/g,"");
+  if(!p||!p.on) return; AI.on=true; aiTone(); AI.wa=String(p.wa||"").replace(/\D/g,"");
   const b=document.createElement("button"); b.id="aifab"; b.type="button"; b.className="aifab"; b.setAttribute("aria-label",aiX().t); b.innerHTML=AIC+"<span>"+esc(aiX().fab)+"</span>"; b.onclick=aiOpen; document.body.appendChild(b);
 }
 function aiBub(cls,t){ const m=$("aim"); if(!m) return null; const d=document.createElement("div"); d.className="aib "+cls; d.textContent=t; m.appendChild(d); m.scrollTop=m.scrollHeight; return d; }
