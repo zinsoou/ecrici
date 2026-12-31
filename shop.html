@@ -618,7 +618,6 @@ const AIC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wid
 async function aiInit(){
   if(AI.init){ const f=$("aifab"); if(f){ f.lastChild.textContent=aiX().fab; f.setAttribute("aria-label",aiX().t); } return; }
   AI.init=true; if(PV2||new URLSearchParams(location.search).get("pv")||!D||D.biz==="pharmacy") return;
-  try{ AI.id=localStorage.getItem("ecrici-ai-"+slug)||""; }catch(e){}
   let p; try{ p=await rpc("shopai_public",{p_slug:slug}); }catch(e){ return; }
   if(!p||!p.on) return; AI.on=true; AI.wa=String(p.wa||"").replace(/\D/g,"");
   const b=document.createElement("button"); b.id="aifab"; b.type="button"; b.className="aifab"; b.setAttribute("aria-label",aiX().t); b.innerHTML=AIC+"<span>"+esc(aiX().fab)+"</span>"; b.onclick=aiOpen; document.body.appendChild(b);
@@ -628,9 +627,9 @@ function aiCard(i){ const x=D.items[i]; if(!x) return; const m=$("aim"), X=aiX()
   d.innerHTML=`<div class="ti">${im.length?`<img alt="" loading="lazy" src="${esc(im[0])}">`:AIC}</div><div class="tn"><b>${esc(nice(x.n))}</b><span>${esc(x.p>0?(x.f||fm(x.p)):(x.q||""))}</span></div>${x.a?`<button type="button">${esc(X.add)}</button>`:""}`;
   const bt=d.querySelector("button"); if(bt) bt.onclick=()=>{ Q[i]=Math.min(99,(Q[i]||0)+1); try{ pxItem(i,"AddToCart"); }catch(e){} list(); bt.textContent=X.added; bt.disabled=true; setTimeout(()=>{ bt.textContent=X.add; bt.disabled=false; },1600); };
   m.appendChild(d); m.scrollTop=m.scrollHeight; }
-function aiClose(){ const w=$("aiw"); if(w) w.remove(); }
+function aiClose(){ const w=$("aiw"); if(w) w.style.display="none"; document.body.style.overflow=""; }
 function aiOpen(){
-  if($("aiw")) return; const X=aiX(), w=document.createElement("div"); w.id="aiw"; w.className="aiw";
+  const old=$("aiw"); if(old){ old.style.display="flex"; const m=$("aim"); if(m) m.scrollTop=m.scrollHeight; return; } const X=aiX(), w=document.createElement("div"); w.id="aiw"; w.className="aiw";
   w.innerHTML=`<div class="aip" role="dialog" aria-modal="true" aria-label="${esc(X.t)}"><div class="aih"><div><b>${esc(X.t)}</b><small>${esc(nice(D.name))}</small></div><button type="button" class="aix" aria-label="${esc(X.cl)}">×</button></div><div class="aim" id="aim" aria-live="polite"></div><div class="aic" id="aic">${X.c.map((c,k)=>`<button type="button" data-k="${k}">${esc(c)}</button>`).join("")}</div><form class="aif" id="aif" autocomplete="off"><input id="aiq" maxlength="500" placeholder="${esc(X.ph)}" aria-label="${esc(X.ph)}" enterkeyhint="send"><button type="submit" aria-label="${esc(X.snd)}"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.4 20.4l17.4-7.7a.8.8 0 0 0 0-1.4L3.4 3.6a.8.8 0 0 0-1.1.9L4 10.2l9 1.8-9 1.8-1.7 5.7a.8.8 0 0 0 1.1.9z"/></svg></button></form><div class="ain">${esc(X.note)}${AI.wa?` <a href="https://wa.me/${AI.wa}?text=${encodeURIComponent("Hi #"+slug)}" rel="noopener">${esc(X.wa)}</a>`:""}</div></div>`;
   document.body.appendChild(w);
   w.addEventListener("click",e=>{ if(e.target===w||e.target.closest(".aix")){ aiClose(); return; } const c=e.target.closest("#aic button"); if(c){ aiSend(X.c[+c.dataset.k]); } });
@@ -644,7 +643,7 @@ async function aiSend(text){
   let r=null; try{ const q=await fetch(BASE+"/functions/v1/shopai",{method:"POST",headers:{"Content-Type":"application/json",apikey:ECRICI.key},body:JSON.stringify({slug,message:text,lang:lg,chat_id:AI.id||undefined})}); r=await q.json(); }catch(e){}
   ty.remove(); AI.busy=false; const f=$("aif"); if(!f) return; f.querySelector("button").disabled=false;
   if(!r||r.error){ aiBub("s",(r&&r.message)||X.err); return; }
-  if(r.chat_id){ AI.id=r.chat_id; try{ localStorage.setItem("ecrici-ai-"+slug,AI.id); }catch(e){} }
+  if(r.chat_id){ AI.id=r.chat_id; }
   aiBub("a",r.reply); (r.cards||[]).forEach(aiCard);
   if((r.cart||[]).length){ const n=r.cart.reduce((a,x)=>a+x.q,0), b=document.createElement("button"); b.type="button"; b.className="aibk"; b.textContent=X.bk+" ("+n+")";
     b.onclick=()=>{ r.cart.forEach(x=>{ if(D.items[x.id]&&D.items[x.id].a){ Q[x.id]=Math.min(99,x.q); try{ pxItem(x.id,"AddToCart"); }catch(e){} } }); list(); aiClose(); setTimeout(()=>{ const t=$("fm")||document.querySelector(".bar"); if(t&&t.scrollIntoView) t.scrollIntoView({behavior:"smooth",block:"center"}); },120); };
