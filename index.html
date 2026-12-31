@@ -1234,7 +1234,7 @@ function viewHome(){
   if(!S.customers.length&&!S.txs.length&&!S.products.length) bn.push(`<div class="banner"><span>${t("empty_home")}</span><button class="btn small" data-act="load-examples">${t("load_examples")}</button></div>`);
   const _setup=lnCard(); const _bn=bn.filter(x=>!(/ln-open/.test(_setup)&&/install-off/.test(x)));
   if(_bn.length) h+=_bn[0];
-  h+=_setup+(_setup&&/ln-open/.test(_setup)?"":homeGuide()+riderCard())+ordCard()+saiCard()+payDirCard()+firstCard()+instCard()+pushCard()+availCard()+bcMonthCard()+rentCard()+hotelCard()+memCard()+apptCard()+jobCard()+expiryCard();
+  h+=_setup+(_setup&&/ln-open/.test(_setup)?"":saiCard()+homeGuide()+riderCard())+ordCard()+payDirCard()+firstCard()+instCard()+pushCard()+availCard()+bcMonthCard()+rentCard()+hotelCard()+memCard()+apptCard()+jobCard()+expiryCard();
   h+=`<section class="sec"><h2>${t("today")}<span>${new Date().toLocaleDateString(L()==="fr"?"fr-FR":"en-GB",{weekday:"long",day:"numeric",month:"long"})}</span></h2>
     <div class="sum">
       <div class="card"><div class="lbl">${t("sold")}</div><div class="val num">${money(sold)}</div></div>
@@ -2474,7 +2474,8 @@ function saiPoll(force){ try{ if(!saiLive()) return; const n=Date.now(); if(!for
 window.__aiRefresh=()=>{ try{ ui.ai.cfg=null; ui._aiT=0; saiPoll(true); }catch(e){} };
 async function saiChats(){ const r=await saiCall("shopai_chats",{p_limit:40}); if(r&&r.ok&&Array.isArray(r.j)){ ui.ai.chats=r.j; } else if(!ui.ai.chats) ui.ai.chats=[]; if(ui.modal&&ui.modal.type==="aichats") renderModal(); saiPoll(true); }
 function saiAgo(d){ try{ const m=Math.max(0,Math.round((Date.now()-new Date(d).getTime())/60000)); if(m<1) return lx("à l'instant","just now"); if(m<60) return m+" min"; if(m<1440) return Math.round(m/60)+" h"; return Math.round(m/1440)+" "+lx("j","d"); }catch(e){ return ""; } }
-function saiCard(){ try{ if(!saiLive()||!ui.ai.cfg||!(ui.ai.cfg.waiting>0)) return ""; const n=ui.ai.cfg.waiting;
+function saiCard(){ try{ if(saiLive()&&ui.ai.cfg&&!ui.ai.cfg.on&&!S.shop.aiNo) return `<div class="card" style="display:flex;gap:12px;align-items:flex-start"><div style="font-size:26px" aria-hidden="true">🤖</div><div style="flex:1;min-width:0"><b>${lx("Votre assistant IA est prêt","Your AI assistant is ready")}</b><div class="note" style="margin:2px 0 8px">${lx("Il répond à vos clients 24h/24 sur votre page boutique, explique vos produits et vous passe la main si besoin. "+(ui.ai.cfg.free||30)+" messages gratuits par mois.","It answers your customers 24/7 on your shop page, explains your products and hands over to you when needed. "+(ui.ai.cfg.free||30)+" free messages a month.")}</div><div class="actions" style="margin:0"><button class="btn small primary" data-act="sa-quick">${lx("Activer","Turn on")}</button><button class="btn small ghost" data-act="sa-no">${lx("Plus tard","Not now")}</button></div></div></div>`;
+  if(!saiLive()||!ui.ai.cfg||!(ui.ai.cfg.waiting>0)) return ""; const n=ui.ai.cfg.waiting;
   return `<div class="card" style="display:flex;gap:12px;align-items:center"><div style="font-size:26px" aria-hidden="true">💬</div><div style="flex:1;min-width:0"><b>${n>1?lx(n+" clients attendent votre réponse",n+" customers are waiting for your reply"):lx("1 client attend votre réponse","1 customer is waiting for your reply")}</b><div class="note" style="margin:2px 0 8px">${lx("L'assistant a transmis la conversation. Répondez-leur vite.","The assistant passed the chat to you. Reply soon.")}</div><button class="btn small primary" data-act="sa-open">${lx("Voir les messages","See messages")}</button></div></div>`; }catch(e){ return ""; } }
 function saiSection(){ try{ if(!saiLive()) return ""; const c=ui.ai.cfg;
   if(!c&&!ui._aiLd&&!ui.ai.err){ ui._aiLd=1; setTimeout(()=>saiPoll(true),0); }
@@ -3676,6 +3677,8 @@ document.addEventListener("click",e=>{
     case "ln-next": lnNext(); break;
     case "hint-ok": { const e=document.getElementById("hint"); if(e) e.remove(); ui._hv=null; break; }
     case "sa-open": ui.ai.chat=null; ui.modal={type:"aichats"}; renderModal(); saiChats(); break;
+    case "sa-quick": saiCall("shopai_set",{p_on:true,p_notes:(ui.ai.cfg&&ui.ai.cfg.notes)||""}).then(r=>{ if(r&&r.ok){ if(ui.ai.cfg) ui.ai.cfg.on=true; render(); toast(lx("Assistant activé. Ajoutez des descriptions à vos articles pour de meilleures réponses.","Assistant is on. Add descriptions to your items for better answers.")); } else toast(lx("Échec. Réessayez.","Failed. Try again.")); }); break;
+    case "sa-no": S.shop.aiNo=true; save(); render(); break;
     case "sa-buy": try{ window.__aiBuy(); }catch(e){} break;
     case "sa-retry": ui._aiTry=0; ui.ai.err=0; ui._aiLd=0; render(); break;
     case "sa-close": closeModalSafe(); break;

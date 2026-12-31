@@ -403,6 +403,8 @@ function draw0(){
 }
 document.addEventListener("click",e=>{
   const b=e.target.closest("button,a"); if(!b||!app.contains(b)) return; const d=b.dataset;
+  if(d.skb!==undefined){ const el=document.getElementById("sk-bulk"), out=document.getElementById("sk-bulk-r"); const sl=String((el&&el.value)||"").toLowerCase().split(/[\s,;]+/).filter(Boolean).slice(0,200); if(!sl.length){ if(out) out.textContent="Type at least one shop name."; return; } b.disabled=true;
+    api("/rest/v1/rpc/admin_shopai_bulk",{method:"POST",body:{p_slugs:sl,p_on:d.skb==="1"}}).then(r=>{ b.disabled=false; if(out) out.textContent=r.ok?("Done: "+r.json+" shop(s) "+(d.skb==="1"?"turned on":"turned off")+" of "+sl.length+" names."):"Failed (run upgrade-v398-ai-bulk.sql?)"; }).catch(()=>{ b.disabled=false; if(out) out.textContent="Failed"; }); return; }
   if(d.sk){ const k=d.sk, el=document.getElementById(k==="wa_number"?"sk-wa":"sk-"+k); if(!el) return; b.disabled=true;
     api("/rest/v1/rpc/admin_shopai_set",{method:"POST",body:k==="wa_number"?{p_key:k,p_val:0,p_text:el.value}:{p_key:k,p_val:Number(String(el.value).replace(",","."))||0}}).then(r=>{ b.textContent=r.ok?"Saved ✓":"Failed"; setTimeout(()=>{ if(r.ok) load(); else b.disabled=false; },900); }).catch(()=>{ b.textContent="Failed"; b.disabled=false; }); return; }
   if(d.w){ wMark(d.w); setTimeout(draw,400); return; }
@@ -794,6 +796,7 @@ function vStats(){
     <div class="muted">Paid plans: ${saiD.plans_active||0} shop${saiD.plans_active===1?"":"s"} active · ${saiD.plans_month||0} sold this month · ${(saiD.plans_revenue||0).toLocaleString("en-US")} FCFA</div>
     ${F("enabled","Master switch (1 = on, 0 = off for everyone)")}${F("month_limit","Free messages per shop per month")}${F("plan_a_price","Plan A price (FCFA)")}${F("plan_a_msgs","Plan A messages per month")}${F("plan_b_price","Plan B price (FCFA)")}${F("plan_b_msgs","Plan B messages per month")}${F("plan_days","Days a plan lasts")}${F("ip_hour","Messages per visitor per hour")}${F("chat_day","Messages per chat per day")}${F("budget_day_usd","Daily budget cap (USD)")}
     <div class="sec"><span class="muted">Ecrici WhatsApp number (digits, with country code)</span><span><input id="sk-wa" value="${esc(saiD.wa||"")}" inputmode="tel" style="width:140px"> <button data-sk="wa_number">Save</button></span></div>
+    <div class="sec" style="display:block"><span class="muted">Turn on / off for shops (shop link names, e.g. gilbertcosmetics, separated by spaces or commas)</span><textarea id="sk-bulk" rows="2" style="width:100%;margin-top:6px" placeholder="gilbertcosmetics shop2"></textarea><div style="margin-top:6px"><button data-skb="1">Turn ON</button> <button data-skb="0">Turn OFF</button> <span id="sk-bulk-r" class="muted"></span></div></div>
     ${(saiD.top||[]).slice(0,8).map(x=>`<div class="sec"><span class="muted">${esc(x.shop||"(no name)")}</span><b>${x.msgs} msg</b></div>`).join("")}</div>`; })()
     :`<div class="card"><div class="name">Shop AI assistant</div><div class="muted">Run upgrade-v392-shop-ai.sql in Supabase to see this.</div></div>`;
   const PFC=["BJ","TG","CI","SN","BF","ML","NE"], cut=Date.now()-14*864e5;
