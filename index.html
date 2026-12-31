@@ -2477,7 +2477,7 @@ function saiSection(){ try{ if(!saiLive()) return ""; const c=ui.ai.cfg;
     <div class="field"><label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="sa-on" ${c.on?"checked":""} style="width:auto"><span>${lx("Activer l'assistant","Turn the assistant on")}</span></label></div>
     <div class="field"><label for="sa-notes">${lx("Infos pour l'assistant (livraison, retours, paiement…)","Info for the assistant (delivery, returns, payment…)")}</label><textarea id="sa-notes" rows="4" maxlength="800" placeholder="${esc(lx("Ex : Livraison à Cotonou 1 000 FCFA, 24h. Pas de retour après 3 jours.","E.g. Delivery in Cotonou 1,000 FCFA, 24h. No returns after 3 days."))}">${esc(c.notes||"")}</textarea></div>
     <p class="note" style="margin:0">${lx("Messages ce mois-ci","Messages this month")}: <b>${+c.used||0} / ${+c.limit||0}</b></p>
-    <div class="actions"><button class="btn primary" data-act="sa-save">${t("save")}</button><button class="btn" data-act="sa-open">${lx("Conversations","Conversations")}${c.waiting>0?` (${c.waiting})`:""}</button></div>`;
+    <p class="note" id="sa-err" style="margin:0;color:var(--bad,#b45309)"></p><div class="actions"><button class="btn primary" data-act="sa-save">${t("save")}</button><button class="btn" data-act="sa-open">${lx("Conversations","Conversations")}${c.waiting>0?` (${c.waiting})`:""}</button></div><p class="note" style="margin:0;opacity:.5;font-size:.75rem">v394</p>`;
   return `<section class="sec"><h2>${lx("Assistant IA","AI assistant")}</h2><div class="card form">${body}</div></section>`; }catch(e){ return ""; } }
 function saiModal(m){ const A=ui.ai, ch=A.chat;
   if(ch){ const wa=String(ch.phone||"").replace(/\D/g,"");
@@ -3673,7 +3673,7 @@ document.addEventListener("click",e=>{
     case "sa-back": ui.ai.chat=null; renderModal(); saiChats(); break;
     case "sa-chat": saiCall("shopai_chat",{p_id:el.dataset.id}).then(r=>{ if(r&&r.j){ ui.ai.chat=r.j; renderModal(); saiPoll(true); } else toast(lx("Impossible d'ouvrir. Réessayez.","Could not open. Try again.")); }); break;
     case "sa-done": saiCall("shopai_done",{p_id:el.dataset.id}).then(()=>{ ui.ai.chat=null; saiChats(); }); break;
-    case "sa-save": { const on=!!($("#sa-on")||{}).checked, nt=(($("#sa-notes")||{}).value||"").slice(0,800); saiCall("shopai_set",{p_on:on,p_notes:nt}).then(r=>{ if(r){ if(ui.ai.cfg){ ui.ai.cfg.on=on; ui.ai.cfg.notes=nt; } toast(on?lx("Assistant activé","Assistant is on"):lx("Assistant désactivé","Assistant is off")); } else toast(lx("Échec. Réessayez.","Failed. Try again.")+(window.__aiWhy?" ("+window.__aiWhy+")":"")); }); break; }
+    case "sa-save": { const on=!!($("#sa-on")||{}).checked, nt=(($("#sa-notes")||{}).value||"").slice(0,800); saiCall("shopai_set",{p_on:on,p_notes:nt}).then(r=>{ if(r){ if(ui.ai.cfg){ ui.ai.cfg.on=on; ui.ai.cfg.notes=nt; } toast(on?lx("Assistant activé","Assistant is on"):lx("Assistant désactivé","Assistant is off")); } else { ui.ai.saveErr=(window.__aiWhy||"no reason given"); toast(lx("Échec. Réessayez.","Failed. Try again.")); const e=$("#sa-err"); if(e) e.textContent="Error: "+ui.ai.saveErr; } }); break; }
     case "pd-x": S.shop.pdOff=true; save(); render(); break;
     case "ln-dash": closeModalSafe(); ui.view="home"; render(); window.scrollTo(0,0); break;
     case "ln-later": closeModalSafe(); ui.view="stock"; render(); window.scrollTo(0,0); break;
