@@ -2471,6 +2471,7 @@ function saiPoll(force){ try{ if(!saiLive()) return; const n=Date.now(); if(!for
   saiCall("shopai_get").then(r=>{ if(r&&r.why) window.__aiWhy=r.why; if(!r||!r.ok||!r.j){ if(/^Not signed/.test(window.__aiWhy||"")&&(ui._aiTry=(ui._aiTry||0)+1)<=6){ setTimeout(()=>saiPoll(true),2500); return; } if(!ui.ai.cfg&&!ui.ai.err){ ui.ai.err=1; if(!ui.modal&&ui.view==="set") render(); } return; } ui.ai.err=0; const o=ui.ai.cfg, c=r.j; ui.ai.cfg=c; const ch=!o||o.waiting!==c.waiting||o.on!==c.on;
     if(ui._openAi){ ui._openAi=0; ui.modal={type:"aichats"}; renderModal(); saiChats(); return; }
     if(ch){ if(ui.modal&&ui.modal.type==="aichats") renderModal(); else if(!ui.modal&&(ui.view==="home"||ui.view==="set")) render(); } }); }catch(e){} }
+window.__aiRefresh=()=>{ try{ ui.ai.cfg=null; ui._aiT=0; saiPoll(true); }catch(e){} };
 async function saiChats(){ const r=await saiCall("shopai_chats",{p_limit:40}); if(r&&r.ok&&Array.isArray(r.j)){ ui.ai.chats=r.j; } else if(!ui.ai.chats) ui.ai.chats=[]; if(ui.modal&&ui.modal.type==="aichats") renderModal(); saiPoll(true); }
 function saiAgo(d){ try{ const m=Math.max(0,Math.round((Date.now()-new Date(d).getTime())/60000)); if(m<1) return lx("à l'instant","just now"); if(m<60) return m+" min"; if(m<1440) return Math.round(m/60)+" h"; return Math.round(m/1440)+" "+lx("j","d"); }catch(e){ return ""; } }
 function saiCard(){ try{ if(!saiLive()||!ui.ai.cfg||!(ui.ai.cfg.waiting>0)) return ""; const n=ui.ai.cfg.waiting;
@@ -2481,8 +2482,10 @@ function saiSection(){ try{ if(!saiLive()) return ""; const c=ui.ai.cfg;
     <p class="note" style="margin:0">${lx("Un assistant répond à vos clients sur votre page boutique (et sur WhatsApp quand il sera disponible), 24h/24. Il répond seulement avec vos produits et vos prix. Il ne prend jamais de paiement : le client confirme sa commande sur votre page.","An assistant answers your customers on your shop page (and on WhatsApp when it is available), 24/7. It only uses your products and prices. It never takes payment: the customer confirms the order on your page.")}</p>
     <div class="field"><label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="sa-on" ${c.on?"checked":""} style="width:auto"><span>${lx("Activer l'assistant","Turn the assistant on")}</span></label></div>
     <div class="field"><label for="sa-notes">${lx("Infos pour l'assistant (livraison, retours, paiement…)","Info for the assistant (delivery, returns, payment…)")}</label><textarea id="sa-notes" rows="4" maxlength="800" placeholder="${esc(lx("Ex : Livraison à Cotonou 1 000 FCFA, 24h. Pas de retour après 3 jours.","E.g. Delivery in Cotonou 1,000 FCFA, 24h. No returns after 3 days."))}">${esc(c.notes||"")}</textarea></div>
-    <p class="note" style="margin:0">${lx("Messages ce mois-ci","Messages this month")}: <b>${+c.used||0} / ${+c.limit||0}</b></p>
-    <p class="note" id="sa-err" style="margin:0;color:var(--bad,#b45309)"></p><div class="actions"><button class="btn primary" data-act="sa-save">${t("save")}</button><button class="btn" data-act="sa-open">${lx("Conversations","Conversations")}${c.waiting>0?` (${c.waiting})`:""}</button></div><p class="note" style="margin:0;opacity:.5;font-size:.75rem">v396</p>`;
+    <p class="note" style="margin:0">${lx("Messages ce mois-ci","Messages this month")}: <b>${+c.used||0} / ${+c.limit||0}</b>${c.plan?` · ${lx("Offre active jusqu'au","Plan active until")} ${esc(new Date(c.plan.until).toLocaleDateString(S.shop.lang==="fr"?"fr-FR":"en-GB",{day:"numeric",month:"short"}))}`:""}</p>
+    ${(+c.used||0)>=(+c.limit||0)?`<p class="note" style="margin:0;color:var(--bad,#b45309)">${lx("Limite atteinte : les clients sont invités à vous écrire sur WhatsApp.","Limit reached: customers are asked to message you on WhatsApp.")}</p>`:""}
+    ${c.plans&&window.__aiBuy&&["BJ","TG","CI","SN","BF","ML","NE"].includes(String(S.shop.country||"").toUpperCase())?`<div class="actions"><button class="btn" data-act="sa-buy">${lx("Plus de messages","Get more messages")}</button></div>`:""}
+    <p class="note" id="sa-err" style="margin:0;color:var(--bad,#b45309)"></p><div class="actions"><button class="btn primary" data-act="sa-save">${t("save")}</button><button class="btn" data-act="sa-open">${lx("Conversations","Conversations")}${c.waiting>0?` (${c.waiting})`:""}</button></div>`;
   return `<section class="sec"><h2>${lx("Assistant IA","AI assistant")}</h2><div class="card form">${body}</div></section>`; }catch(e){ return ""; } }
 function saiModal(m){ const A=ui.ai, ch=A.chat;
   if(ch){ const wa=String(ch.phone||"").replace(/\D/g,"");
@@ -3673,6 +3676,7 @@ document.addEventListener("click",e=>{
     case "ln-next": lnNext(); break;
     case "hint-ok": { const e=document.getElementById("hint"); if(e) e.remove(); ui._hv=null; break; }
     case "sa-open": ui.ai.chat=null; ui.modal={type:"aichats"}; renderModal(); saiChats(); break;
+    case "sa-buy": try{ window.__aiBuy(); }catch(e){} break;
     case "sa-retry": ui._aiTry=0; ui.ai.err=0; ui._aiLd=0; render(); break;
     case "sa-close": closeModalSafe(); break;
     case "sa-back": ui.ai.chat=null; renderModal(); saiChats(); break;
