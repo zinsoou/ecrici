@@ -2461,7 +2461,12 @@ window.__needPay=payDirOn; window.__payDirect=()=>{ ui.modal={type:"launch",i:4}
 /* ---------- AI assistant for shop customers (v392) ---------- */
 ui.ai=ui.ai||{cfg:null,chats:null,chat:null,busy:false,msg:""};
 function saiLive(){ try{ return !!(isOwner()&&catOn()&&(S.shop.cat||{}).slug&&window.__ai&&biz()!=="pharmacy"); }catch(e){ return false; } }
-async function saiCall(fn,body){ try{ return window.__ai?await window.__ai(fn,body):null; }catch(e){ return null; } }
+async function saiRaw(fn,body){ try{ const E=window.ECRICI||{}, ss=JSON.parse(localStorage.getItem("ecrici-session")||"null"); if(!ss||!ss.access||!E.url) return {ok:false,why:"no session"};
+    const r=await fetch(String(E.url).replace(/\/+$/,"")+"/rest/v1/rpc/"+fn,{method:"POST",headers:{apikey:E.key,Authorization:"Bearer "+ss.access,"Content-Type":"application/json"},body:JSON.stringify(body||{})});
+    const tx=await r.text(); let j=null; try{ j=tx?JSON.parse(tx):null; }catch(e){}
+    if(!r.ok) return {ok:false,why:fn+" HTTP "+r.status+" "+String((j&&(j.message||j.hint))||tx).slice(0,200)}; return {ok:true,j}; }catch(e){ return {ok:false,why:fn+" error "+((e&&e.message)||e)}; } }
+async function saiCall(fn,body){ let r=null; try{ r=window.__ai?await window.__ai(fn,body):null; }catch(e){}
+  if(r&&r.ok) return r; const w=await saiRaw(fn,body); if(w.ok) return w; w.why=w.why+" | via app: "+((r&&r.why)||"none"); return w; }
 function saiPoll(force){ try{ if(!saiLive()) return; const n=Date.now(); if(!force&&ui._aiT&&n-ui._aiT<90000) return; ui._aiT=n;
   saiCall("shopai_get").then(r=>{ if(r&&r.why) window.__aiWhy=r.why; if(!r||!r.ok||!r.j){ if(/^Not signed/.test(window.__aiWhy||"")&&(ui._aiTry=(ui._aiTry||0)+1)<=6){ setTimeout(()=>saiPoll(true),2500); return; } if(!ui.ai.cfg&&!ui.ai.err){ ui.ai.err=1; if(!ui.modal&&ui.view==="set") render(); } return; } ui.ai.err=0; const o=ui.ai.cfg, c=r.j; ui.ai.cfg=c; const ch=!o||o.waiting!==c.waiting||o.on!==c.on;
     if(ui._openAi){ ui._openAi=0; ui.modal={type:"aichats"}; renderModal(); saiChats(); return; }
@@ -2477,7 +2482,7 @@ function saiSection(){ try{ if(!saiLive()) return ""; const c=ui.ai.cfg;
     <div class="field"><label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="sa-on" ${c.on?"checked":""} style="width:auto"><span>${lx("Activer l'assistant","Turn the assistant on")}</span></label></div>
     <div class="field"><label for="sa-notes">${lx("Infos pour l'assistant (livraison, retours, paiement…)","Info for the assistant (delivery, returns, payment…)")}</label><textarea id="sa-notes" rows="4" maxlength="800" placeholder="${esc(lx("Ex : Livraison à Cotonou 1 000 FCFA, 24h. Pas de retour après 3 jours.","E.g. Delivery in Cotonou 1,000 FCFA, 24h. No returns after 3 days."))}">${esc(c.notes||"")}</textarea></div>
     <p class="note" style="margin:0">${lx("Messages ce mois-ci","Messages this month")}: <b>${+c.used||0} / ${+c.limit||0}</b></p>
-    <p class="note" id="sa-err" style="margin:0;color:var(--bad,#b45309)"></p><div class="actions"><button class="btn primary" data-act="sa-save">${t("save")}</button><button class="btn" data-act="sa-open">${lx("Conversations","Conversations")}${c.waiting>0?` (${c.waiting})`:""}</button></div><p class="note" style="margin:0;opacity:.5;font-size:.75rem">v395</p>`;
+    <p class="note" id="sa-err" style="margin:0;color:var(--bad,#b45309)"></p><div class="actions"><button class="btn primary" data-act="sa-save">${t("save")}</button><button class="btn" data-act="sa-open">${lx("Conversations","Conversations")}${c.waiting>0?` (${c.waiting})`:""}</button></div><p class="note" style="margin:0;opacity:.5;font-size:.75rem">v396</p>`;
   return `<section class="sec"><h2>${lx("Assistant IA","AI assistant")}</h2><div class="card form">${body}</div></section>`; }catch(e){ return ""; } }
 function saiModal(m){ const A=ui.ai, ch=A.chat;
   if(ch){ const wa=String(ch.phone||"").replace(/\D/g,"");
