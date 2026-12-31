@@ -1107,7 +1107,7 @@ function logErr(m,src){ try{ const k="ecrici-errlog", a=JSON.parse(localStorage.
 window.addEventListener("error",e=>{ if(e&&e.message&&!/ResizeObserver/.test(e.message)) logErr(e.message,(e.filename||"").split("/").pop()+":"+e.lineno); });
 window.addEventListener("unhandledrejection",e=>{ const r=e&&e.reason; logErr((r&&r.message)||r||"promise","promise"); });
 let _bcOn=false,_bm=null;
-try{ document.addEventListener("visibilitychange",()=>{ if(!document.hidden) ordPoll(true); }); window.addEventListener("focus",()=>ordPoll(true)); window.addEventListener("pageshow",()=>ordPoll(true)); try{ if(navigator.serviceWorker) navigator.serviceWorker.addEventListener("message",e=>{ if(e.data&&e.data.t==="order"){ ui._openOrd=1; ordPoll(true); if(e.data.led&&window.__goLed) window.__goLed(e.data.led); } }); if(/[?&]o=1\b/.test(location.search)) ui._openOrd=1; const lm=/[?&]led=([^&]+)/.exec(location.search); if(lm){ const want=decodeURIComponent(lm[1]); let tries=0; const tk=setInterval(async()=>{ tries++; let r=false; try{ r=window.__goLed?await window.__goLed(want):false; }catch(_){} if(r||tries>12){ clearInterval(tk); try{ history.replaceState(null,"",location.pathname+"?o=1"); }catch(_){} } },1500); } }catch(_){} setInterval(()=>ordPoll(),120000); }catch(e){}
+try{ document.addEventListener("visibilitychange",()=>{ if(!document.hidden) ordPoll(true); }); window.addEventListener("focus",()=>ordPoll(true)); window.addEventListener("pageshow",()=>ordPoll(true)); try{ if(navigator.serviceWorker) navigator.serviceWorker.addEventListener("message",e=>{ if(e.data&&e.data.t==="order"){ ui._openOrd=1; ordPoll(true); if(e.data.led&&window.__goLed) window.__goLed(e.data.led); } }); if(/[?&]o=1\b/.test(location.search)) ui._openOrd=1; if(/[?&]ai=1\b/.test(location.search)) ui._openAi=1; const lm=/[?&]led=([^&]+)/.exec(location.search); if(lm){ const want=decodeURIComponent(lm[1]); let tries=0; const tk=setInterval(async()=>{ tries++; let r=false; try{ r=window.__goLed?await window.__goLed(want):false; }catch(_){} if(r||tries>12){ clearInterval(tk); try{ history.replaceState(null,"",location.pathname+"?o=1"); }catch(_){} } },1500); } }catch(_){} setInterval(()=>ordPoll(),120000); }catch(e){}
 function photoDeep(){ let nm=""; try{ nm=(new URLSearchParams(location.search).get("photo")||(/[#&]photo=([^&]*)/.exec(location.hash)||[])[1]&&decodeURIComponent((/[#&]photo=([^&]*)/.exec(location.hash)||[])[1])||"").trim().toLowerCase(); if(nm) sessionStorage.setItem("ecrici-photo-go",nm); else nm=sessionStorage.getItem("ecrici-photo-go")||""; }catch(e){} if(!nm||window.__phDeep) return; window.__phDeep=1; let n=0;
   const clr=()=>{ try{ sessionStorage.removeItem("ecrici-photo-go"); }catch(e){} try{ const sp=new URLSearchParams(location.search); sp.delete("photo"); const q=sp.toString(); history.replaceState(null,"",location.pathname+(q?"?"+q:"")); }catch(e){} };
   const t=setInterval(()=>{ n++; if(n>240){ clearInterval(t); clr(); return; } try{ if(!S||!Array.isArray(S.products)||!isOwner()) return; const gt=document.getElementById("lg-gate"); if(gt&&!gt.hidden&&gt.innerHTML.trim()) return; }catch(e){ return; }
@@ -1234,7 +1234,7 @@ function viewHome(){
   if(!S.customers.length&&!S.txs.length&&!S.products.length) bn.push(`<div class="banner"><span>${t("empty_home")}</span><button class="btn small" data-act="load-examples">${t("load_examples")}</button></div>`);
   const _setup=lnCard(); const _bn=bn.filter(x=>!(/ln-open/.test(_setup)&&/install-off/.test(x)));
   if(_bn.length) h+=_bn[0];
-  h+=_setup+(_setup&&/ln-open/.test(_setup)?"":homeGuide()+riderCard())+ordCard()+payDirCard()+firstCard()+instCard()+pushCard()+availCard()+bcMonthCard()+rentCard()+hotelCard()+memCard()+apptCard()+jobCard()+expiryCard();
+  h+=_setup+(_setup&&/ln-open/.test(_setup)?"":homeGuide()+riderCard())+ordCard()+saiCard()+payDirCard()+firstCard()+instCard()+pushCard()+availCard()+bcMonthCard()+rentCard()+hotelCard()+memCard()+apptCard()+jobCard()+expiryCard();
   h+=`<section class="sec"><h2>${t("today")}<span>${new Date().toLocaleDateString(L()==="fr"?"fr-FR":"en-GB",{weekday:"long",day:"numeric",month:"long"})}</span></h2>
     <div class="sum">
       <div class="card"><div class="lbl">${t("sold")}</div><div class="val num">${money(sold)}</div></div>
@@ -1481,7 +1481,7 @@ function ask(msg,okLabel,fn){ try{ const old=document.getElementById("askv"); if
 function ordQ(){ try{ const q=JSON.parse(localStorage.getItem("ecrici-ord-q")||"[]"); return Array.isArray(q)?q:[]; }catch(e){ return []; } }
 function ordQs(q){ try{ localStorage.setItem("ecrici-ord-q",JSON.stringify(q.slice(-30))); }catch(e){} }
 function ordDone(id,st,sale){ try{ if(!window.__orderSet) return; Promise.resolve(window.__orderSet(id,st,sale)).then(ok=>{ if(!ok){ const q=ordQ(); if(!q.some(z=>z.id===id)){ q.push({id,st,sale:sale||""}); ordQs(q); } } }).catch(()=>{ const q=ordQ(); q.push({id,st,sale:sale||""}); ordQs(q); }); }catch(e){} }
-function ordPoll(force){ try{ if(!window.__ordersGet||!isOwner()||!catOn()) return; const c=S.shop.cat||{}; if(!c.slug) return; const n=Date.now(); if(!force&&ui._ordT&&n-ui._ordT<90000) return; ui._ordT=n;
+function ordPoll(force){ try{ try{ saiPoll(force); }catch(_){} if(!window.__ordersGet||!isOwner()||!catOn()) return; const c=S.shop.cat||{}; if(!c.slug) return; const n=Date.now(); if(!force&&ui._ordT&&n-ui._ordT<90000) return; ui._ordT=n;
   const fl=ordQ(); if(fl.length){ ordQs([]); fl.forEach(z=>ordDone(z.id,z.st,z.sale)); }
   window.__ordersGet().then(r=>{ if(!Array.isArray(r)){ ui._ordT=0; if((ui._ordTry=(ui._ordTry||0)+1)<=4) setTimeout(()=>ordPoll(true),2500); return; } ui._ordTry=0; const skip=ordQ().map(z=>z.id); const mine=r.filter(o=>o.slug===c.slug&&!skip.includes(o.id)); try{ ordOther(r.filter(o=>o.slug&&o.slug!==c.slug&&!skip.includes(o.id))); }catch(_){} const sig=mine.map(o=>o.id).join(","); const ch=sig!==ui._ordSig; ui._ordSig=sig; ui.orders=mine; ordAlert(mine); pushSync(); if(ui._openOrd&&mine.length){ ui._openOrd=0; if(!ui.modal||ui.modal.type!=="orders"){ ui.modal={type:"orders"}; ui._ordSig=sig; renderModal(); return; } }
     if(ch){ if(ui.modal&&ui.modal.type==="orders") renderModal(); else if(!ui.modal&&ui.view==="home") render(); } }).catch(()=>{}); }catch(e){} }
@@ -2458,6 +2458,38 @@ function lnState(){
 }
 function payDirOn(){ try{ if(!isOwner()||S.shop.pdOff||biz()==="pharmacy"||!window.__catPub) return false; const c=S.shop.cat||{}; if(!c.on||!c.slug) return false; return !payRows().some(r=>r&&String(r.n||"").replace(/\D/g,"").length>=8); }catch(e){ return false; } }
 window.__needPay=payDirOn; window.__payDirect=()=>{ ui.modal={type:"launch",i:4}; renderModal(); };
+/* ---------- AI assistant for shop customers (v392) ---------- */
+ui.ai=ui.ai||{cfg:null,chats:null,chat:null,busy:false,msg:""};
+function saiLive(){ try{ return !!(isOwner()&&catOn()&&(S.shop.cat||{}).slug&&window.__ai&&biz()!=="pharmacy"); }catch(e){ return false; } }
+async function saiCall(fn,body){ try{ return window.__ai?await window.__ai(fn,body):null; }catch(e){ return null; } }
+function saiPoll(force){ try{ if(!saiLive()) return; const n=Date.now(); if(!force&&ui._aiT&&n-ui._aiT<90000) return; ui._aiT=n;
+  saiCall("shopai_get").then(r=>{ if(!r||!r.j) return; const o=ui.ai.cfg, c=r.j; ui.ai.cfg=c; const ch=!o||o.waiting!==c.waiting||o.on!==c.on;
+    if(ui._openAi){ ui._openAi=0; ui.modal={type:"aichats"}; renderModal(); saiChats(); return; }
+    if(ch){ if(ui.modal&&ui.modal.type==="aichats") renderModal(); else if(!ui.modal&&(ui.view==="home"||ui.view==="set")) render(); } }); }catch(e){} }
+async function saiChats(){ const r=await saiCall("shopai_chats",{p_limit:40}); if(r&&Array.isArray(r.j)){ ui.ai.chats=r.j; } else if(!ui.ai.chats) ui.ai.chats=[]; if(ui.modal&&ui.modal.type==="aichats") renderModal(); saiPoll(true); }
+function saiAgo(d){ try{ const m=Math.max(0,Math.round((Date.now()-new Date(d).getTime())/60000)); if(m<1) return lx("à l'instant","just now"); if(m<60) return m+" min"; if(m<1440) return Math.round(m/60)+" h"; return Math.round(m/1440)+" "+lx("j","d"); }catch(e){ return ""; } }
+function saiCard(){ try{ if(!saiLive()||!ui.ai.cfg||!(ui.ai.cfg.waiting>0)) return ""; const n=ui.ai.cfg.waiting;
+  return `<div class="card" style="display:flex;gap:12px;align-items:center"><div style="font-size:26px" aria-hidden="true">💬</div><div style="flex:1;min-width:0"><b>${n>1?lx(n+" clients attendent votre réponse",n+" customers are waiting for your reply"):lx("1 client attend votre réponse","1 customer is waiting for your reply")}</b><div class="note" style="margin:2px 0 8px">${lx("L'assistant a transmis la conversation. Répondez-leur vite.","The assistant passed the chat to you. Reply soon.")}</div><button class="btn small primary" data-act="sa-open">${lx("Voir les messages","See messages")}</button></div></div>`; }catch(e){ return ""; } }
+function saiSection(){ try{ if(!saiLive()) return ""; const c=ui.ai.cfg;
+  if(!c&&!ui._aiLd){ ui._aiLd=1; setTimeout(()=>saiPoll(true),0); }
+  const body=!c?`<p class="note" style="margin:0">${lx("Chargement…","Loading…")}</p>`:`
+    <p class="note" style="margin:0">${lx("Un assistant répond à vos clients sur votre page boutique (et sur WhatsApp quand il sera disponible), 24h/24. Il répond seulement avec vos produits et vos prix. Il ne prend jamais de paiement : le client confirme sa commande sur votre page.","An assistant answers your customers on your shop page (and on WhatsApp when it is available), 24/7. It only uses your products and prices. It never takes payment: the customer confirms the order on your page.")}</p>
+    <div class="field"><label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="sa-on" ${c.on?"checked":""} style="width:auto"><span>${lx("Activer l'assistant","Turn the assistant on")}</span></label></div>
+    <div class="field"><label for="sa-notes">${lx("Infos pour l'assistant (livraison, retours, paiement…)","Info for the assistant (delivery, returns, payment…)")}</label><textarea id="sa-notes" rows="4" maxlength="800" placeholder="${esc(lx("Ex : Livraison à Cotonou 1 000 FCFA, 24h. Pas de retour après 3 jours.","E.g. Delivery in Cotonou 1,000 FCFA, 24h. No returns after 3 days."))}">${esc(c.notes||"")}</textarea></div>
+    <p class="note" style="margin:0">${lx("Messages ce mois-ci","Messages this month")}: <b>${+c.used||0} / ${+c.limit||0}</b></p>
+    <div class="actions"><button class="btn primary" data-act="sa-save">${t("save")}</button><button class="btn" data-act="sa-open">${lx("Conversations","Conversations")}${c.waiting>0?` (${c.waiting})`:""}</button></div>`;
+  return `<section class="sec"><h2>${lx("Assistant IA","AI assistant")}</h2><div class="card form">${body}</div></section>`; }catch(e){ return ""; } }
+function saiModal(m){ const A=ui.ai, ch=A.chat;
+  if(ch){ const wa=String(ch.phone||"").replace(/\D/g,"");
+    return `<div class="dlg form"><h2>${esc(ch.name||(ch.channel==="whatsapp"?"WhatsApp":lx("Client du site","Website customer")))}</h2>
+      ${ch.summary?`<p class="note" style="margin:0">${esc(ch.summary)}</p>`:""}
+      <div style="display:grid;gap:8px;max-height:46vh;overflow:auto;padding:2px">${(ch.msgs||[]).map(x=>`<div style="justify-self:${x.r==="user"?"start":"end"};max-width:88%;padding:8px 12px;border-radius:14px;background:${x.r==="user"?"var(--card2,rgba(127,127,127,.15))":"var(--acc,#1d4ed8)"};color:${x.r==="user"?"inherit":"#fff"};white-space:pre-wrap;overflow-wrap:anywhere;font-size:.95rem">${esc(x.t)}</div>`).join("")}</div>
+      <p class="note" style="margin:0">${lx("Bleu = réponses de l'assistant. Gris = le client.","Blue = assistant replies. Grey = the customer.")}</p>
+      <div class="actions">${wa.length>=8?`<a class="btn primary" target="_blank" rel="noopener" href="https://wa.me/${wa}">${lx("Répondre sur WhatsApp","Reply on WhatsApp")}</a>`:""}${ch.handoff?`<button class="btn" data-act="sa-done" data-id="${esc(ch.id)}">${lx("Terminé","Mark done")}</button>`:""}<button class="btn ghost" data-act="sa-back">${lx("Retour","Back")}</button></div></div>`; }
+  const L=A.chats;
+  return `<div class="dlg form"><h2>${lx("Conversations de l'assistant","Assistant conversations")}</h2>
+    ${L===null?`<p class="note">${lx("Chargement…","Loading…")}</p>`:!L.length?`<p class="note">${lx("Aucune conversation pour l'instant.","No conversations yet.")}</p>`:L.map(c=>`<button type="button" class="card" data-act="sa-chat" data-id="${esc(c.id)}" style="margin:0;text-align:left;width:100%;display:grid;gap:2px;cursor:pointer"><span style="display:flex;justify-content:space-between;gap:8px"><b style="min-width:0;overflow-wrap:anywhere">${c.handoff&&c.unread?"🔴 ":c.handoff?"🟠 ":""}${esc(c.name||(c.channel==="whatsapp"?"WhatsApp"+(c.phone?" · "+c.phone:""):lx("Client du site","Website customer")))}</b><span class="note" style="white-space:nowrap">${esc(saiAgo(c.last_at))}</span></span><span class="note" style="overflow-wrap:anywhere">${esc(c.last||"")}</span>${c.handoff?`<span class="note" style="color:var(--bad,#b45309)">${lx("Attend votre réponse","Waiting for your reply")}</span>`:""}</button>`).join("")}
+    <div class="actions"><button class="btn" data-act="sa-close">${lx("Fermer","Close")}</button></div></div>`; }
 function payDirCard(){ if(!payDirOn()) return "";
   return `<section class="sec"><div class="card lnc" style="display:block"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>🏦 ${lx("Soyez payé directement","Get paid directly")}</b><button class="btn small ghost" data-act="pd-x" aria-label="${lx("Masquer","Hide")}">×</button></div><div class="note" style="margin:4px 0 10px">${lx("Ajoutez votre Mobile Money ou votre compte bancaire. Vos clients peuvent vous payer en passant commande.","Add your Mobile Money or bank account. Customers can pay you when they order.")}</div><button class="btn primary" data-act="ln-go" data-i="4">${lx("Ajouter mes moyens de paiement","Add my payment details")}</button></div></section>`;
 }
@@ -2767,6 +2799,7 @@ function viewSettings(){
     +A("alerts",alertsCard(),lx("Alertes de commandes","Order alerts"),lx("Recevoir les commandes sur ce téléphone","Get orders on this phone"))
     +A("biz",biz_html,lx("Mon activité","My business"),lx("Nom, téléphone, pays, reçus","Name, phone, country, receipts"))
     +A("pay",paySection(),null,lx("Mobile money et banque sur vos factures","Mobile money and bank details on invoices"))
+    +A("ai",saiSection(),lx("Assistant IA","AI assistant"),lx("Répond à vos clients 24h/24","Answers your customers 24/7"))
     +A("cat",catSection(),null,lx("Votre lien public et Ecrici Market","Your public link and Ecrici Market"))
     +A("app",app_html,null,lx("Clair, sombre ou automatique","Light, dark or automatic"))
     +A("staff",staffSection(),null,lx("Employés et codes PIN","Employees and PIN codes"))
@@ -3191,6 +3224,7 @@ function _renderModal(){
       <div class="field"><label for="jc-amt">${lx("Montant","Amount")}</label><input id="jc-amt" inputmode="decimal" autocomplete="off"></div>
       <div class="err" id="jc-err" role="alert"></div>
       <div class="actions"><button class="btn primary" data-act="jobcost-save" data-id="${j.id}">${t("save")}</button><button class="btn" data-act="close-modal">${t("cancel")}</button></div></div>`;
+  }else if(m.type==="aichats"){ inner=saiModal(m);
   }else if(m.type==="orders"){
     const L=(ui.orders||[]);
     inner=`<div class="dlg form"><h2>${lx("Commandes en ligne","Online orders")}</h2><p class="note" style="margin:0">${lx("Quand le client a payé (en tout ou en partie), touchez « Enregistrer la vente ». Rien n'est compté avant.","When the customer has paid (fully or in part), tap “Record the sale”. Nothing is counted before that.")}</p>
@@ -3633,6 +3667,12 @@ document.addEventListener("click",e=>{
     case "ln-go": ui.modal={type:"launch",i:+el.dataset.i}; renderModal(); break;
     case "ln-next": lnNext(); break;
     case "hint-ok": { const e=document.getElementById("hint"); if(e) e.remove(); ui._hv=null; break; }
+    case "sa-open": ui.ai.chat=null; ui.modal={type:"aichats"}; renderModal(); saiChats(); break;
+    case "sa-close": closeModalSafe(); break;
+    case "sa-back": ui.ai.chat=null; renderModal(); saiChats(); break;
+    case "sa-chat": saiCall("shopai_chat",{p_id:el.dataset.id}).then(r=>{ if(r&&r.j){ ui.ai.chat=r.j; renderModal(); saiPoll(true); } else toast(lx("Impossible d'ouvrir. Réessayez.","Could not open. Try again.")); }); break;
+    case "sa-done": saiCall("shopai_done",{p_id:el.dataset.id}).then(()=>{ ui.ai.chat=null; saiChats(); }); break;
+    case "sa-save": { const on=!!($("#sa-on")||{}).checked, nt=(($("#sa-notes")||{}).value||"").slice(0,800); saiCall("shopai_set",{p_on:on,p_notes:nt}).then(r=>{ if(r){ if(ui.ai.cfg){ ui.ai.cfg.on=on; ui.ai.cfg.notes=nt; } toast(on?lx("Assistant activé","Assistant is on"):lx("Assistant désactivé","Assistant is off")); } else toast(lx("Échec. Réessayez.","Failed. Try again.")); }); break; }
     case "pd-x": S.shop.pdOff=true; save(); render(); break;
     case "ln-dash": closeModalSafe(); ui.view="home"; render(); window.scrollTo(0,0); break;
     case "ln-later": closeModalSafe(); ui.view="stock"; render(); window.scrollTo(0,0); break;

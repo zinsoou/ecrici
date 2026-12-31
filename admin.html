@@ -66,7 +66,7 @@ const lsGet=k=>{try{return localStorage.getItem(k);}catch(e){return null;}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,v);}catch(e){}};
 const lsDel=k=>{try{localStorage.removeItem(k);}catch(e){}};
 let sess=null; try{ sess=JSON.parse(lsGet(SK)); }catch(e){}
-let aiUse=null, pgq={}, pgqOk=false, actv={}, actOk=false, ann=[], annNoSql=false, annF={fr:"",en:"",link:"",until:""}, shops=[], fpays=[], fpOk=false, fpAll=false, fpUnf=false, claims=[], branches=[], reps=[], pages=[], rvs=[], rvrep={}, promos={}, pmOpen="", pmItems=[], pmSel=[], pmNoSql=false, q="", pq="", filter="all", rf="reported", tab=lsGet("ecrici-admin-tab")||"today", err="", msg="", msgLink="", lastEmail="";
+let saiD=null, aiUse=null, pgq={}, pgqOk=false, actv={}, actOk=false, ann=[], annNoSql=false, annF={fr:"",en:"",link:"",until:""}, shops=[], fpays=[], fpOk=false, fpAll=false, fpUnf=false, claims=[], branches=[], reps=[], pages=[], rvs=[], rvrep={}, promos={}, pmOpen="", pmItems=[], pmSel=[], pmNoSql=false, q="", pq="", filter="all", rf="reported", tab=lsGet("ecrici-admin-tab")||"today", err="", msg="", msgLink="", lastEmail="";
 
 async function http(path,o){
   o=o||{};
@@ -403,6 +403,8 @@ function draw0(){
 }
 document.addEventListener("click",e=>{
   const b=e.target.closest("button,a"); if(!b||!app.contains(b)) return; const d=b.dataset;
+  if(d.sk){ const k=d.sk, el=document.getElementById(k==="wa_number"?"sk-wa":"sk-"+k); if(!el) return; b.disabled=true;
+    api("/rest/v1/rpc/admin_shopai_set",{method:"POST",body:k==="wa_number"?{p_key:k,p_val:0,p_text:el.value}:{p_key:k,p_val:Number(String(el.value).replace(",","."))||0}}).then(r=>{ b.textContent=r.ok?"Saved ✓":"Failed"; setTimeout(()=>{ if(r.ok) load(); else b.disabled=false; },900); }).catch(()=>{ b.textContent="Failed"; b.disabled=false; }); return; }
   if(d.w){ wMark(d.w); setTimeout(draw,400); return; }
   if(d.pv){ pvOpen(d.pv); return; }
   if(d.nd){ ndMark(d.nd,d.step); setTimeout(draw,400); return; }
@@ -785,6 +787,14 @@ function vStats(){
     ${(aiUse.by_shop||[]).slice(0,8).map(x=>`<div class="sec"><span class="muted">${esc(x.name||"(no name)")} · ${x.questions} q</span><b>${usd(x.cost)}</b></div>`).join("")}
     ${(aiUse.by_model||[]).map(x=>`<div class="muted">${esc(x.model||"?")}: ${x.calls} calls · ${usd(x.cost)}</div>`).join("")}</div>`
     :`<div class="card"><div class="name">AI assistant</div><div class="muted">No usage yet, or run upgrade-v304-ai-cost.sql in Supabase to see cost here.</div></div>`;
+  const sai=saiD?(()=>{ const c=saiD.config||{}, F=(k,l)=>`<div class="sec"><span class="muted">${l}</span><span><input id="sk-${k}" value="${esc(String(c[k]??""))}" inputmode="decimal" style="width:84px"> <button data-sk="${k}">Save</button></span></div>`;
+    return `<div class="card"><div class="name">Shop AI assistant (customer chat)</div>
+    <div class="muted">${saiD.shops_on||0} shop${saiD.shops_on===1?"":"s"} turned it on · ${saiD.msgs_month||0} messages · ${saiD.chats_month||0} chats · ${saiD.handoffs_month||0} handed to owners (this month)</div>
+    <div class="muted">Cost today ${usd(saiD.cost_today)} · this month ${usd(saiD.cost_month)}${saiD.chats_month?` · about ${usd((saiD.cost_month||0)/saiD.chats_month)} per chat`:""}</div>
+    ${F("enabled","Master switch (1 = on, 0 = off for everyone)")}${F("month_limit","Messages per shop per month")}${F("ip_hour","Messages per visitor per hour")}${F("chat_day","Messages per chat per day")}${F("budget_day_usd","Daily budget cap (USD)")}
+    <div class="sec"><span class="muted">Ecrici WhatsApp number (digits, with country code)</span><span><input id="sk-wa" value="${esc(saiD.wa||"")}" inputmode="tel" style="width:140px"> <button data-sk="wa_number">Save</button></span></div>
+    ${(saiD.top||[]).slice(0,8).map(x=>`<div class="sec"><span class="muted">${esc(x.shop||"(no name)")}</span><b>${x.msgs} msg</b></div>`).join("")}</div>`; })()
+    :`<div class="card"><div class="name">Shop AI assistant</div><div class="muted">Run upgrade-v392-shop-ai.sql in Supabase to see this.</div></div>`;
   const PFC=["BJ","TG","CI","SN","BF","ML","NE"], cut=Date.now()-14*864e5;
   const co=shops.filter(x=>PFC.includes(String(x.country||"").toUpperCase())&&x.created_at&&new Date(x.created_at).getTime()>=cut);
   const paidIds=new Set(fpays.filter(p=>p.status==="paid"&&!["branch","feat","boost","setup"].includes(p.kind)).map(p=>p.shop_id));
@@ -797,7 +807,7 @@ function vStats(){
     <div class="sec"><span class="muted">Paid</span>${fp(f4,f1)}</div>
     ${actOk?"":`<div class="muted">Run upgrade-v163-activity.sql to see the product count.</div>`}${fpOk?"":`<div class="muted">Run upgrade-payments.sql to see paid.</div>`}
     <div class="muted">The biggest drop shows where to help: before products = help them start; before paid = a reminder to pay.</div></div>`;
-  return fun+ai+`<div class="card"><div class="name">Businesses by type</div>${bz.map(([k,n])=>`<div><div class="sec"><span class="muted">${esc(k)}</span><b>${n}</b></div><div class="bar2"><i style="width:${Math.round(n/mx*100)}%"></i></div></div>`).join("")||`<div class="muted">No shops yet.</div>`}</div>
+  return fun+ai+sai+`<div class="card"><div class="name">Businesses by type</div>${bz.map(([k,n])=>`<div><div class="sec"><span class="muted">${esc(k)}</span><b>${n}</b></div><div class="bar2"><i style="width:${Math.round(n/mx*100)}%"></i></div></div>`).join("")||`<div class="muted">No shops yet.</div>`}</div>
     <div class="card"><div class="name">Countries</div><div class="muted">${Object.entries(cc).sort((a,b)=>b[1]-a[1]).map(([k,n])=>esc(k)+": <b>"+n+"</b>").join(" · ")||"–"}</div></div>
     <div class="card"><div class="name">Referrals</div>${rows.length?rows.map(r=>`<div class="muted"><b>${esc(r.name)}</b>: ${r.n} signed up, ${r.paid} paid${r.owe?` · to pay ${esc(r.owe)}`:""}</div>`).join(""):`<div class="muted">No referrals yet.</div>`}</div>`;
 }
@@ -830,6 +840,7 @@ async function load(){
   const rpm=await api("/rest/v1/catalog_promos?select=*&limit=1000"); promos={}; pmNoSql=!rpm.ok; if(rpm.ok&&Array.isArray(rpm.json)) rpm.json.forEach(x=>{ promos[x.slug]=x; });
   const rv=await api("/rest/v1/catalog_reviews?select=id,slug,rating,name,body,done_at,hidden&done_at=not.is.null&order=done_at.desc&limit=300"); rvs=(rv.ok&&Array.isArray(rv.json))?rv.json:[];
   const rq=await api("/rest/v1/catalog_review_reports?select=review_id&limit=2000"); rvrep={}; if(rq.ok&&Array.isArray(rq.json)) rq.json.forEach(x=>{ rvrep[x.review_id]=(rvrep[x.review_id]||0)+1; });
+  try{ const rsa=await api("/rest/v1/rpc/admin_shopai",{method:"POST",body:{}}); saiD=(rsa.ok&&rsa.json&&rsa.json.config)?rsa.json:null; }catch(e){ saiD=null; }
   try{ const rau=await api("/rest/v1/rpc/admin_ai_usage",{method:"POST",body:{p_days:30}}); aiUse=(rau.ok&&rau.json&&rau.json.total)?rau.json:null; }catch(e){ aiUse=null; }
   const ra=await api("/rest/v1/announcements?select=*&order=created_at.desc&limit=5"); annNoSql=!ra.ok; ann=(ra.ok&&Array.isArray(ra.json))?ra.json:[];
   draw();

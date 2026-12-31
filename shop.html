@@ -212,6 +212,38 @@ body[data-th=gen] .add{background:var(--ink);border-color:var(--ink);color:var(-
 }
 
 .mm{display:grid;gap:10px}.mm h3{margin:0;font-size:18px}.mm .ms{color:var(--mut);font-size:13.5px;margin:-4px 0 2px}.mm .bx{background:var(--sk,var(--bg));border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;gap:4px}.mm .bx small{color:var(--mut);font-size:12.5px}.mm .bx b{font-size:20px;letter-spacing:.2px;word-break:break-all}.mm .rw{display:flex;align-items:center;justify-content:space-between;gap:10px}.mm .cp{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 12px;font:600 13px inherit;font-family:inherit}.mm input{width:100%;box-sizing:border-box;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px;font:inherit}.mm .pls{display:flex;gap:8px;flex-wrap:wrap}.mm .pl{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:8px 14px;font:600 13px inherit;font-family:inherit}.mm .pl[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.mm .go1{height:48px;border:0;border-radius:12px;background:#16a34a;color:#fff;font:700 15px inherit;font-family:inherit}.mm .go2{height:44px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--ink);font:600 14px inherit;font-family:inherit}.mm .go3{border:0;background:transparent;color:var(--mut);font:600 13px inherit;font-family:inherit;padding:6px}
+
+/* shop assistant (v392) */
+.aifab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:5;display:inline-flex;align-items:center;gap:8px;min-height:52px;padding:0 20px 0 16px;border:0;border-radius:99px;background:var(--acc);color:#fff;font:700 15px/1 system-ui,sans-serif;box-shadow:0 10px 30px rgba(14,26,79,.35);cursor:pointer}
+body.hasbar .aifab{bottom:calc(88px + env(safe-area-inset-bottom))}
+.aifab svg{width:22px;height:22px}
+.aiw{position:fixed;inset:0;z-index:35;background:rgba(10,15,44,.55);display:flex;align-items:flex-end;justify-content:center}
+.aip{width:100%;max-width:480px;height:min(88vh,700px);height:min(88dvh,700px);background:var(--card);color:var(--ink);border-radius:22px 22px 0 0;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 -12px 40px rgba(0,0,0,.3)}
+@media(min-width:700px){.aiw{align-items:center}.aip{border-radius:22px}}
+.aih{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.aih b{display:block;font-size:16px}.aih small{display:block;color:var(--mut);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:62vw}
+.aix{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:var(--sk);color:var(--ink);font-size:24px;line-height:1;cursor:pointer}
+.aim{flex:1;min-height:0;overflow-y:auto;padding:14px 14px 6px;display:flex;flex-direction:column;gap:10px;overscroll-behavior:contain}
+.aib{max-width:86%;padding:10px 14px;border-radius:18px;font-size:15px;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere}
+.aib.a{align-self:flex-start;background:var(--sk);border-bottom-left-radius:6px}
+.aib.u{align-self:flex-end;background:var(--acc);color:#fff;border-bottom-right-radius:6px}
+.aib.s{align-self:center;background:transparent;color:var(--mut);font-size:13px;text-align:center;max-width:94%}
+.aib.t{display:inline-flex;gap:5px;padding:14px 16px}.aib.t i{width:7px;height:7px;border-radius:50%;background:var(--mut);animation:aid 1s infinite}.aib.t i:nth-child(2){animation-delay:.15s}.aib.t i:nth-child(3){animation-delay:.3s}
+@keyframes aid{0%,60%,100%{opacity:.3;transform:none}30%{opacity:1;transform:translateY(-3px)}}
+.aipc{align-self:flex-start;display:flex;align-items:center;gap:10px;max-width:92%;padding:8px 10px;border:1px solid var(--line);border-radius:16px;background:var(--card)}
+.aipc .ti{flex:none;width:52px;height:52px;border-radius:12px;background:var(--sk);overflow:hidden;display:flex;align-items:center;justify-content:center;color:var(--mut)}
+.aipc .ti img{width:100%;height:100%;object-fit:cover}
+.aipc .tn{min-width:0;flex:1}.aipc .tn b{display:block;font-size:14px;overflow-wrap:anywhere}.aipc .tn span{color:var(--mut);font-size:13px}
+.aipc button,.aibk{flex:none;min-height:40px;padding:0 14px;border:0;border-radius:99px;background:var(--acc);color:#fff;font:700 13.5px/1 system-ui,sans-serif;cursor:pointer}
+.aipc button[disabled]{background:var(--sk);color:var(--mut)}
+.aibk{align-self:flex-start;min-height:44px;padding:0 18px;background:var(--wa)}
+.aic{display:flex;gap:8px;overflow-x:auto;padding:6px 14px;scrollbar-width:none}.aic::-webkit-scrollbar{display:none}
+.aic button{flex:none;min-height:38px;padding:0 14px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;font:600 13.5px/1 system-ui,sans-serif;cursor:pointer}
+.aif{display:flex;gap:8px;padding:8px 12px 6px;border-top:1px solid var(--line)}
+.aif input{flex:1;min-width:0;min-height:46px;padding:0 16px;border:1px solid var(--line);border-radius:99px;background:var(--bg);color:var(--ink);font:16px system-ui,sans-serif}
+.aif button{flex:none;width:46px;height:46px;border:0;border-radius:50%;background:var(--acc);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center}.aif button[disabled]{opacity:.5}
+.aif button svg{width:20px;height:20px}
+.ain{padding:2px 16px calc(10px + env(safe-area-inset-bottom));font-size:11.5px;color:var(--mut);text-align:center}.ain a{color:var(--acc);font-weight:700;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -438,6 +470,7 @@ function pfErrand(){ const e=ER[lg]||ER.en, ob=$("qb"), osf=$("sfc"); if(osf) os
 function svSetup(){ document.body.classList.add("svm"); const f=$("fm"); if(f) f.style.display="none"; { const bb=document.querySelector(".bar"); if(bb) bb.hidden=true; } const h=document.querySelector(".bar .hint"); if(h) h.hidden=true; const g=$("go"); g.disabled=false; g.firstElementChild.textContent=tx.mw; g.onclick=()=>{ const u=waLink(tx.hi2+" "+D.name); if(u) location.href=u; };
   pfRender(); }
 function draw(){
+  try{ aiInit(); }catch(e){}
   SVM=SVB.includes(D.biz); _pg=null; document.body.classList.toggle("svm",SVM);
   try{ const t=String(D.tr||""),b=String(D.biz||""); document.body.dataset.th=["beauty","auto","fashion","tech","food","gen"].includes(D.th)?D.th:/^(cardealer|carhire|autoparts|mechanic|autoelec|bodywork|tyres|motofix|caracbat|towing|carwash|driver|bus)$/.test(t)?"auto":/^(cosmetics|hairdresser|barber|makeup|lashes|henna|nails|spa|wigs)$/.test(t)||b==="beauty"?"beauty":/^(clothes|tailor|cobbler|jeweller|embroidery|sewfix)$/.test(t)?"fashion":(b==="food"||/^(bakery|restaurant|fastfood|maquis|grill|cafe|bar|caterer|drinks)$/.test(t))?"food":(b==="electronics"||/^(phones|computers|tv|generators|appliances|computerfix|phonefix|tvfix|appfix|cctv|it)$/.test(t))?"tech":"gen"; document.body.classList.toggle("nocov",!okU(D.cover)); document.body.classList.toggle("nolg",!!D.nl); }catch(e){}
   document.title=D.name; $("nm").textContent=nice(D.name); $("sh").textContent="↗ "+tx.share; $("sh").hidden=false; $("sh").onclick=share; try{ const ml=$("mylg"); if(ml&&isOwn()){ ml.textContent=(dl==="fr"?"← Mon espace":"← My ledger"); ml.hidden=false; } }catch(e){ console.error("mylg",e.message); }
@@ -577,6 +610,47 @@ function report(){
   $("rp").onclick=async e=>{const b=e.target.closest("button[data-r]");if(!b)return;const why=tx["r"+b.dataset.r];$("rp").onclick=null;
     try{await fetch(String(ECRICI.url).replace(/\/+$/,"")+"/rest/v1/catalog_reports",{method:"POST",headers:{apikey:ECRICI.key,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({slug:slug,reason:why})});}catch(_){}
     $("rp").innerHTML=esc(tx.thx);};
+}
+/* ---- shop assistant (v392): a customer chat that answers from this shop's own page data ---- */
+const AI={on:false,wa:"",id:"",init:false,busy:false,n:0};
+function aiX(){ const fr=lg==="fr"; return fr?{t:"Assistant",ph:"Votre question…",hi:"Bonjour ! Je suis l'assistant de "+nice(D.name)+". Posez-moi vos questions sur les produits, les prix ou la commande.",c:["Que vendez-vous ?","Horaires et adresse","Parler au commerçant"],add:"Ajouter",added:"Ajouté ✓",bk:"Voir mon panier",done:"Le commerçant est prévenu et vous répondra.",wa:"Continuer sur WhatsApp",fab:"Discuter",cl:"Fermer",note:"Assistant automatique : il peut se tromper, le commerçant confirme toujours.",snd:"Envoyer",err:"Connexion impossible. Réessayez."}:{t:"Assistant",ph:"Your question…",hi:"Hi! I'm the assistant of "+nice(D.name)+". Ask me about products, prices or how to order.",c:["What do you sell?","Opening hours and address","Talk to the owner"],add:"Add",added:"Added ✓",bk:"Review my basket",done:"The owner has been notified and will reply.",wa:"Continue on WhatsApp",fab:"Chat",cl:"Close",note:"Automatic assistant: it can make mistakes, the owner always confirms.",snd:"Send",err:"Connection problem. Please try again."}; }
+const AIC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>';
+async function aiInit(){
+  if(AI.init){ const f=$("aifab"); if(f){ f.lastChild.textContent=aiX().fab; f.setAttribute("aria-label",aiX().t); } return; }
+  AI.init=true; if(PV2||new URLSearchParams(location.search).get("pv")||!D||D.biz==="pharmacy") return;
+  try{ AI.id=localStorage.getItem("ecrici-ai-"+slug)||""; }catch(e){}
+  let p; try{ p=await rpc("shopai_public",{p_slug:slug}); }catch(e){ return; }
+  if(!p||!p.on) return; AI.on=true; AI.wa=String(p.wa||"").replace(/\D/g,"");
+  const b=document.createElement("button"); b.id="aifab"; b.type="button"; b.className="aifab"; b.setAttribute("aria-label",aiX().t); b.innerHTML=AIC+"<span>"+esc(aiX().fab)+"</span>"; b.onclick=aiOpen; document.body.appendChild(b);
+}
+function aiBub(cls,t){ const m=$("aim"); if(!m) return null; const d=document.createElement("div"); d.className="aib "+cls; d.textContent=t; m.appendChild(d); m.scrollTop=m.scrollHeight; return d; }
+function aiCard(i){ const x=D.items[i]; if(!x) return; const m=$("aim"), X=aiX(), im=imgs(x), d=document.createElement("div"); d.className="aipc";
+  d.innerHTML=`<div class="ti">${im.length?`<img alt="" loading="lazy" src="${esc(im[0])}">`:AIC}</div><div class="tn"><b>${esc(nice(x.n))}</b><span>${esc(x.p>0?(x.f||fm(x.p)):(x.q||""))}</span></div>${x.a?`<button type="button">${esc(X.add)}</button>`:""}`;
+  const bt=d.querySelector("button"); if(bt) bt.onclick=()=>{ Q[i]=Math.min(99,(Q[i]||0)+1); try{ pxItem(i,"AddToCart"); }catch(e){} list(); bt.textContent=X.added; bt.disabled=true; setTimeout(()=>{ bt.textContent=X.add; bt.disabled=false; },1600); };
+  m.appendChild(d); m.scrollTop=m.scrollHeight; }
+function aiClose(){ const w=$("aiw"); if(w) w.remove(); }
+function aiOpen(){
+  if($("aiw")) return; const X=aiX(), w=document.createElement("div"); w.id="aiw"; w.className="aiw";
+  w.innerHTML=`<div class="aip" role="dialog" aria-modal="true" aria-label="${esc(X.t)}"><div class="aih"><div><b>${esc(X.t)}</b><small>${esc(nice(D.name))}</small></div><button type="button" class="aix" aria-label="${esc(X.cl)}">×</button></div><div class="aim" id="aim" aria-live="polite"></div><div class="aic" id="aic">${X.c.map((c,k)=>`<button type="button" data-k="${k}">${esc(c)}</button>`).join("")}</div><form class="aif" id="aif" autocomplete="off"><input id="aiq" maxlength="500" placeholder="${esc(X.ph)}" aria-label="${esc(X.ph)}" enterkeyhint="send"><button type="submit" aria-label="${esc(X.snd)}"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.4 20.4l17.4-7.7a.8.8 0 0 0 0-1.4L3.4 3.6a.8.8 0 0 0-1.1.9L4 10.2l9 1.8-9 1.8-1.7 5.7a.8.8 0 0 0 1.1.9z"/></svg></button></form><div class="ain">${esc(X.note)}${AI.wa?` <a href="https://wa.me/${AI.wa}?text=${encodeURIComponent("Hi #"+slug)}" rel="noopener">${esc(X.wa)}</a>`:""}</div></div>`;
+  document.body.appendChild(w);
+  w.addEventListener("click",e=>{ if(e.target===w||e.target.closest(".aix")){ aiClose(); return; } const c=e.target.closest("#aic button"); if(c){ aiSend(X.c[+c.dataset.k]); } });
+  $("aif").onsubmit=e=>{ e.preventDefault(); const v=$("aiq").value.trim(); if(v){ $("aiq").value=""; aiSend(v); } };
+  aiBub("a",X.hi); document.addEventListener("keydown",aiEsc); setTimeout(()=>{ try{ if(matchMedia("(min-width:700px)").matches) $("aiq").focus(); }catch(e){} },80);
+}
+function aiEsc(e){ if(e.key==="Escape"){ aiClose(); document.removeEventListener("keydown",aiEsc); } }
+async function aiSend(text){
+  if(AI.busy||!$("aiw")) return; AI.busy=true; const X=aiX(); aiBub("u",text); const c=$("aic"); if(c) c.remove();
+  const ty=document.createElement("div"); ty.className="aib a t"; ty.innerHTML="<i></i><i></i><i></i>"; $("aim").appendChild(ty); $("aim").scrollTop=$("aim").scrollHeight; $("aif").querySelector("button").disabled=true;
+  let r=null; try{ const q=await fetch(BASE+"/functions/v1/shopai",{method:"POST",headers:{"Content-Type":"application/json",apikey:ECRICI.key},body:JSON.stringify({slug,message:text,lang:lg,chat_id:AI.id||undefined})}); r=await q.json(); }catch(e){}
+  ty.remove(); AI.busy=false; const f=$("aif"); if(!f) return; f.querySelector("button").disabled=false;
+  if(!r||r.error){ aiBub("s",(r&&r.message)||X.err); return; }
+  if(r.chat_id){ AI.id=r.chat_id; try{ localStorage.setItem("ecrici-ai-"+slug,AI.id); }catch(e){} }
+  aiBub("a",r.reply); (r.cards||[]).forEach(aiCard);
+  if((r.cart||[]).length){ const n=r.cart.reduce((a,x)=>a+x.q,0), b=document.createElement("button"); b.type="button"; b.className="aibk"; b.textContent=X.bk+" ("+n+")";
+    b.onclick=()=>{ r.cart.forEach(x=>{ if(D.items[x.id]&&D.items[x.id].a){ Q[x.id]=Math.min(99,x.q); try{ pxItem(x.id,"AddToCart"); }catch(e){} } }); list(); aiClose(); setTimeout(()=>{ const t=$("fm")||document.querySelector(".bar"); if(t&&t.scrollIntoView) t.scrollIntoView({behavior:"smooth",block:"center"}); },120); };
+    $("aim").appendChild(b); }
+  if(r.handoff){ aiBub("s",X.done); if(AI.wa||String(D.phone||"").replace(/\D/g,"").length>=8){ const w=document.createElement("a"); w.className="aibk"; w.rel="noopener"; w.textContent=X.wa.replace(/.*/,lg==="fr"?"Écrire au commerçant sur WhatsApp":"Message the owner on WhatsApp"); w.href=waLink(hiMsg())||"#"; if(w.href.endsWith("#")){ w.remove(); } else { w.style.textDecoration="none"; w.style.display="inline-flex"; w.style.alignItems="center"; $("aim").appendChild(w); } } }
+  $("aim").scrollTop=$("aim").scrollHeight;
 }
 load();
 </script>
