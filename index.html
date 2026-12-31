@@ -2463,7 +2463,7 @@ ui.ai=ui.ai||{cfg:null,chats:null,chat:null,busy:false,msg:""};
 function saiLive(){ try{ return !!(isOwner()&&catOn()&&(S.shop.cat||{}).slug&&window.__ai&&biz()!=="pharmacy"); }catch(e){ return false; } }
 async function saiCall(fn,body){ try{ return window.__ai?await window.__ai(fn,body):null; }catch(e){ return null; } }
 function saiPoll(force){ try{ if(!saiLive()) return; const n=Date.now(); if(!force&&ui._aiT&&n-ui._aiT<90000) return; ui._aiT=n;
-  saiCall("shopai_get").then(r=>{ if(!r||!r.j) return; const o=ui.ai.cfg, c=r.j; ui.ai.cfg=c; const ch=!o||o.waiting!==c.waiting||o.on!==c.on;
+  saiCall("shopai_get").then(r=>{ if(!r||!r.j){ ui._aiT=0; if(!ui.ai.cfg){ ui.ai.err=1; if(!ui.modal&&ui.view==="set") render(); } return; } ui.ai.err=0; const o=ui.ai.cfg, c=r.j; ui.ai.cfg=c; const ch=!o||o.waiting!==c.waiting||o.on!==c.on;
     if(ui._openAi){ ui._openAi=0; ui.modal={type:"aichats"}; renderModal(); saiChats(); return; }
     if(ch){ if(ui.modal&&ui.modal.type==="aichats") renderModal(); else if(!ui.modal&&(ui.view==="home"||ui.view==="set")) render(); } }); }catch(e){} }
 async function saiChats(){ const r=await saiCall("shopai_chats",{p_limit:40}); if(r&&Array.isArray(r.j)){ ui.ai.chats=r.j; } else if(!ui.ai.chats) ui.ai.chats=[]; if(ui.modal&&ui.modal.type==="aichats") renderModal(); saiPoll(true); }
@@ -2471,8 +2471,8 @@ function saiAgo(d){ try{ const m=Math.max(0,Math.round((Date.now()-new Date(d).g
 function saiCard(){ try{ if(!saiLive()||!ui.ai.cfg||!(ui.ai.cfg.waiting>0)) return ""; const n=ui.ai.cfg.waiting;
   return `<div class="card" style="display:flex;gap:12px;align-items:center"><div style="font-size:26px" aria-hidden="true">💬</div><div style="flex:1;min-width:0"><b>${n>1?lx(n+" clients attendent votre réponse",n+" customers are waiting for your reply"):lx("1 client attend votre réponse","1 customer is waiting for your reply")}</b><div class="note" style="margin:2px 0 8px">${lx("L'assistant a transmis la conversation. Répondez-leur vite.","The assistant passed the chat to you. Reply soon.")}</div><button class="btn small primary" data-act="sa-open">${lx("Voir les messages","See messages")}</button></div></div>`; }catch(e){ return ""; } }
 function saiSection(){ try{ if(!saiLive()) return ""; const c=ui.ai.cfg;
-  if(!c&&!ui._aiLd){ ui._aiLd=1; setTimeout(()=>saiPoll(true),0); }
-  const body=!c?`<p class="note" style="margin:0">${lx("Chargement…","Loading…")}</p>`:`
+  if(!c&&!ui._aiLd&&!ui.ai.err){ ui._aiLd=1; setTimeout(()=>saiPoll(true),0); }
+  const body=!c?(ui.ai.err?`<p class="note" style="margin:0">${lx("L'assistant n'est pas encore disponible. Vérifiez votre connexion et réessayez.","The assistant is not available yet. Check your connection and try again.")}</p><div class="actions"><button class="btn" data-act="sa-retry">${lx("Réessayer","Try again")}</button></div>`:`<p class="note" style="margin:0">${lx("Chargement…","Loading…")}</p>`):`
     <p class="note" style="margin:0">${lx("Un assistant répond à vos clients sur votre page boutique (et sur WhatsApp quand il sera disponible), 24h/24. Il répond seulement avec vos produits et vos prix. Il ne prend jamais de paiement : le client confirme sa commande sur votre page.","An assistant answers your customers on your shop page (and on WhatsApp when it is available), 24/7. It only uses your products and prices. It never takes payment: the customer confirms the order on your page.")}</p>
     <div class="field"><label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="sa-on" ${c.on?"checked":""} style="width:auto"><span>${lx("Activer l'assistant","Turn the assistant on")}</span></label></div>
     <div class="field"><label for="sa-notes">${lx("Infos pour l'assistant (livraison, retours, paiement…)","Info for the assistant (delivery, returns, payment…)")}</label><textarea id="sa-notes" rows="4" maxlength="800" placeholder="${esc(lx("Ex : Livraison à Cotonou 1 000 FCFA, 24h. Pas de retour après 3 jours.","E.g. Delivery in Cotonou 1,000 FCFA, 24h. No returns after 3 days."))}">${esc(c.notes||"")}</textarea></div>
@@ -3668,6 +3668,7 @@ document.addEventListener("click",e=>{
     case "ln-next": lnNext(); break;
     case "hint-ok": { const e=document.getElementById("hint"); if(e) e.remove(); ui._hv=null; break; }
     case "sa-open": ui.ai.chat=null; ui.modal={type:"aichats"}; renderModal(); saiChats(); break;
+    case "sa-retry": ui.ai.err=0; ui._aiLd=0; render(); break;
     case "sa-close": closeModalSafe(); break;
     case "sa-back": ui.ai.chat=null; renderModal(); saiChats(); break;
     case "sa-chat": saiCall("shopai_chat",{p_id:el.dataset.id}).then(r=>{ if(r&&r.j){ ui.ai.chat=r.j; renderModal(); saiPoll(true); } else toast(lx("Impossible d'ouvrir. Réessayez.","Could not open. Try again.")); }); break;
