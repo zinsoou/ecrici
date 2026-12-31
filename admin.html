@@ -393,18 +393,30 @@ function fold(html){
 }
 function secAll(open){ const st=secGet(); document.querySelectorAll("details.fold").forEach(d=>{ d.open=open; st[d.dataset.secK]=open?1:0; }); try{ lsSet("ecrici-admin-sec",JSON.stringify(st)); }catch(e){} }
 document.addEventListener("toggle",e=>{ const d=e.target; if(!d||!d.classList||!d.classList.contains("fold")) return; const st=secGet(); st[d.dataset.secK]=d.open?1:0; try{ lsSet("ecrici-admin-sec",JSON.stringify(st)); }catch(x){} },true);
+let skRows=null, skQ="", skBusy=false;
+function skPaint(){ const box=document.getElementById("sk-list"); if(!box) return;
+  if(skRows===null){ box.textContent="Loading shops…"; return; }
+  const q=skQ.trim().toLowerCase(), L=skRows.filter(x=>!q||(x.name+" "+x.slug).toLowerCase().includes(q));
+  box.innerHTML=!skRows.length?"No live shops found (or run upgrade-v399-ai-shoplist.sql).":!L.length?"No shop matches.":L.slice(0,40).map(x=>`<div class="sec" style="align-items:center;gap:8px"><span style="min-width:0;overflow-wrap:anywhere"><b style="color:inherit">${esc(x.name)}</b><br><small class="muted">${esc(x.slug)}${x.cc?" · "+esc(x.cc):""} · ${x.items||0} items${x.used?" · "+x.used+" msg":""}${x.plan?" · paid plan":""}</small></span><button data-skt="${esc(x.slug)}" style="flex:none;min-width:72px;${x.on?"background:#16a34a;color:#fff;border-color:#16a34a":""}">${x.on?"ON":"OFF"}</button></div>`).join("")+(L.length>40?`<div class="muted">Showing 40 of ${L.length}. Type to search.</div>`:"");
+}
+async function skInit(){
+  const qi=document.getElementById("sk-q"); if(qi){ qi.value=skQ; qi.oninput=e=>{ skQ=e.target.value; skPaint(); }; }
+  skPaint();
+  if(skRows===null&&!skBusy){ skBusy=true; try{ const r=await api("/rest/v1/rpc/admin_shopai_shops",{method:"POST",body:{}}); skRows=r.ok&&Array.isArray(r.json)?r.json:[]; }catch(e){ skRows=[]; } skBusy=false; skPaint(); }
+}
 function draw0(){
   const v={today:vToday,shops:vShops,pages:vPages,reviews:vReviews,notice:vNotice,stats:vStats,money:vMoney}[tab]||vToday;
   frame(tab==="stats"||tab==="reviews"?v():fold(v()));
   const keep=document.activeElement&&document.activeElement.id;
   $("#out").onclick=()=>{ sess=null; lsDel(SK); err=""; login(); };
+  if(tab==="stats") skInit();
   const qi=$("#q"); if(qi) qi.oninput=e=>{ q=e.target.value; const pos=e.target.selectionStart; draw(); const n=$("#q"); n.focus(); n.setSelectionRange(pos,pos); };
   const pi=$("#pq"); if(pi) pi.oninput=e=>{ pq=e.target.value; const pos=e.target.selectionStart; draw(); const n=$("#pq"); n.focus(); n.setSelectionRange(pos,pos); };
 }
 document.addEventListener("click",e=>{
   const b=e.target.closest("button,a"); if(!b||!app.contains(b)) return; const d=b.dataset;
-  if(d.skb!==undefined){ const el=document.getElementById("sk-bulk"), out=document.getElementById("sk-bulk-r"); const sl=String((el&&el.value)||"").toLowerCase().split(/[\s,;]+/).filter(Boolean).slice(0,200); if(!sl.length){ if(out) out.textContent="Type at least one shop name."; return; } b.disabled=true;
-    api("/rest/v1/rpc/admin_shopai_bulk",{method:"POST",body:{p_slugs:sl,p_on:d.skb==="1"}}).then(r=>{ b.disabled=false; if(out) out.textContent=r.ok?("Done: "+r.json+" shop(s) "+(d.skb==="1"?"turned on":"turned off")+" of "+sl.length+" names."):"Failed (run upgrade-v398-ai-bulk.sql?)"; }).catch(()=>{ b.disabled=false; if(out) out.textContent="Failed"; }); return; }
+  if(d.skt){ const row=(skRows||[]).find(x=>x.slug===d.skt); if(!row) return; const want=!row.on; b.disabled=true;
+    api("/rest/v1/rpc/admin_shopai_bulk",{method:"POST",body:{p_slugs:[d.skt],p_on:want}}).then(r=>{ b.disabled=false; if(r.ok&&r.json>0){ row.on=want; } else { alert("Could not change it. Did you run upgrade-v398-ai-bulk.sql?"); } skPaint(); }).catch(()=>{ b.disabled=false; alert("Failed"); }); return; }
   if(d.sk){ const k=d.sk, el=document.getElementById(k==="wa_number"?"sk-wa":"sk-"+k); if(!el) return; b.disabled=true;
     api("/rest/v1/rpc/admin_shopai_set",{method:"POST",body:k==="wa_number"?{p_key:k,p_val:0,p_text:el.value}:{p_key:k,p_val:Number(String(el.value).replace(",","."))||0}}).then(r=>{ b.textContent=r.ok?"Saved ✓":"Failed"; setTimeout(()=>{ if(r.ok) load(); else b.disabled=false; },900); }).catch(()=>{ b.textContent="Failed"; b.disabled=false; }); return; }
   if(d.w){ wMark(d.w); setTimeout(draw,400); return; }
@@ -796,7 +808,7 @@ function vStats(){
     <div class="muted">Paid plans: ${saiD.plans_active||0} shop${saiD.plans_active===1?"":"s"} active · ${saiD.plans_month||0} sold this month · ${(saiD.plans_revenue||0).toLocaleString("en-US")} FCFA</div>
     ${F("enabled","Master switch (1 = on, 0 = off for everyone)")}${F("month_limit","Free messages per shop per month")}${F("plan_a_price","Plan A price (FCFA)")}${F("plan_a_msgs","Plan A messages per month")}${F("plan_b_price","Plan B price (FCFA)")}${F("plan_b_msgs","Plan B messages per month")}${F("plan_days","Days a plan lasts")}${F("ip_hour","Messages per visitor per hour")}${F("chat_day","Messages per chat per day")}${F("budget_day_usd","Daily budget cap (USD)")}
     <div class="sec"><span class="muted">Ecrici WhatsApp number (digits, with country code)</span><span><input id="sk-wa" value="${esc(saiD.wa||"")}" inputmode="tel" style="width:140px"> <button data-sk="wa_number">Save</button></span></div>
-    <div class="sec" style="display:block"><span class="muted">Turn on / off for shops (shop link names, e.g. gilbertcosmetics, separated by spaces or commas)</span><textarea id="sk-bulk" rows="2" style="width:100%;margin-top:6px" placeholder="gilbertcosmetics shop2"></textarea><div style="margin-top:6px"><button data-skb="1">Turn ON</button> <button data-skb="0">Turn OFF</button> <span id="sk-bulk-r" class="muted"></span></div></div>
+    <div style="margin-top:10px"><b>AI assistant per shop</b><input id="sk-q" type="search" placeholder="Search a shop…" autocomplete="off" style="width:100%;margin:6px 0;box-sizing:border-box"><div id="sk-list" class="muted">Loading shops…</div></div>
     ${(saiD.top||[]).slice(0,8).map(x=>`<div class="sec"><span class="muted">${esc(x.shop||"(no name)")}</span><b>${x.msgs} msg</b></div>`).join("")}</div>`; })()
     :`<div class="card"><div class="name">Shop AI assistant</div><div class="muted">Run upgrade-v392-shop-ai.sql in Supabase to see this.</div></div>`;
   const PFC=["BJ","TG","CI","SN","BF","ML","NE"], cut=Date.now()-14*864e5;
