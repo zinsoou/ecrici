@@ -97,7 +97,7 @@ h2{font-size:18px;letter-spacing:-.3px;margin:18px 0 4px}
 .lb2{position:fixed;inset:0;background:#050819;z-index:40;display:flex;flex-direction:column}.gs{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.gp{flex:none;width:100%;height:100%;scroll-snap-align:center;display:flex;align-items:center;justify-content:center;padding:56px 12px 70px}.gp img{max-width:100%;max-height:100%;border-radius:12px;object-fit:contain}
 .gx{position:absolute;top:12px;right:12px;width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:26px;line-height:1;cursor:pointer}.gd{position:absolute;bottom:26px;left:0;right:0;display:flex;justify-content:center;gap:7px}.gd i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.35)}.gd i.on{background:#fff}
 .gn{position:absolute;top:50%;transform:translateY(-50%);width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:26px;cursor:pointer}.gn.l{left:8px}.gn.r{right:8px}@media(hover:none){.gn{display:none}}
-@media(prefers-color-scheme:dark){.sf{background:#33270E;border-color:#5A4318;color:#F2D9A4}.pc2 .mk{color:#0A0F2C}}
+@media(prefers-color-scheme:dark){.sf{background:#33270E;border-color:#5A4318;color:#F2D9A4}}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 
 .svm .qa{max-width:none}.svm .qa .wa{flex:1.6;height:52px;border-radius:14px;font-size:16px;box-shadow:0 6px 18px rgba(22,163,74,.28)}.svm .qa .ca{height:52px;border-radius:14px}
@@ -471,6 +471,7 @@ function svSetup(){ document.body.classList.add("svm"); const f=$("fm"); if(f) f
   pfRender(); }
 function draw(){
   try{ aiInit(); }catch(e){}
+  setTimeout(mkTone,0);
   try{ const m=$("mkb"); if(m) m.hidden=!!(D&&D.nmk===1)&&!PV2; }catch(e){}
   SVM=SVB.includes(D.biz); _pg=null; document.body.classList.toggle("svm",SVM);
   try{ const t=String(D.tr||""),b=String(D.biz||""); document.body.dataset.th=["beauty","auto","fashion","tech","food","gen"].includes(D.th)?D.th:/^(cardealer|carhire|autoparts|mechanic|autoelec|bodywork|tyres|motofix|caracbat|towing|carwash|driver|bus)$/.test(t)?"auto":/^(cosmetics|hairdresser|barber|makeup|lashes|henna|nails|spa|wigs)$/.test(t)||b==="beauty"?"beauty":/^(clothes|tailor|cobbler|jeweller|embroidery|sewfix)$/.test(t)?"fashion":(b==="food"||/^(bakery|restaurant|fastfood|maquis|grill|cafe|bar|caterer|drinks)$/.test(t))?"food":(b==="electronics"||/^(phones|computers|tv|generators|appliances|computerfix|phonefix|tvfix|appfix|cctv|it)$/.test(t))?"tech":"gen"; document.body.classList.toggle("nocov",!okU(D.cover)); document.body.classList.toggle("nolg",!!D.nl); }catch(e){}
@@ -616,6 +617,7 @@ function report(){
 const AI={on:false,wa:"",id:"",init:false,busy:false,n:0};
 function aiX(){ const fr=lg==="fr"; return fr?{t:"Assistant",ph:"Votre question…",hi:"Bonjour ! Je suis l'assistant de "+nice(D.name)+". Posez-moi vos questions sur les produits, les prix ou la commande.",c:["Que vendez-vous ?","Horaires et adresse","Parler au commerçant"],add:"Ajouter",added:"Ajouté ✓",bk:"Voir mon panier",done:"Le commerçant est prévenu et vous répondra.",wa:"Continuer sur WhatsApp",fab:"Discuter",cl:"Fermer",note:"Assistant automatique : il peut se tromper, le commerçant confirme toujours.",snd:"Envoyer",err:"Connexion impossible. Réessayez."}:{t:"Assistant",ph:"Your question…",hi:"Hi! I'm the assistant of "+nice(D.name)+". Ask me about products, prices or how to order.",c:["What do you sell?","Opening hours and address","Talk to the owner"],add:"Add",added:"Added ✓",bk:"Review my basket",done:"The owner has been notified and will reply.",wa:"Continue on WhatsApp",fab:"Chat",cl:"Close",note:"Automatic assistant: it can make mistakes, the owner always confirms.",snd:"Send",err:"Connection problem. Please try again."}; }
 const AIC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>';
+function mkTone(){ try{ document.querySelectorAll(".pc2 .mk").forEach(e=>{ const m=(getComputedStyle(e).backgroundColor.match(/\d+/g)||[]).map(Number); if(m.length<3) return; const f=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)}; const L=.2126*f(m[0])+.7152*f(m[1])+.0722*f(m[2]); e.style.color=L>.18?"#0A0F2C":"#fff"; }); }catch(e){} }
 function aiTone(){ try{ const lum=h=>{ const n=parseInt(h.slice(1),16),f=v=>{ v/=255; return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4); }; return .2126*f(n>>16&255)+.7152*f(n>>8&255)+.0722*f(n&255); };
   const hx=c=>{ const m=String(c||"").match(/#?([0-9a-f]{6})/i); if(m) return "#"+m[1]; const r=String(c||"").match(/\d+/g); return r&&r.length>=3?"#"+r.slice(0,3).map(v=>(+v).toString(16).padStart(2,"0")).join(""):""; };
   const dark=matchMedia("(prefers-color-scheme: dark)").matches; let c=/^#[0-9a-f]{6}$/i.test(D.col||"")?D.col:""; 
