@@ -109,6 +109,36 @@ body.fgo{overflow:hidden}
 /* desktop */
 @media(min-width:700px){.hero{padding:34px 0 6px}.hero h1{font-size:36px;letter-spacing:-.9px;margin-bottom:8px}#sb{display:block;font-size:16px;margin:0 0 20px;color:var(--mut)}.sr{max-width:720px}h2{font-size:22px}}
 @media(min-width:1100px){.w{max-width:1200px}.sg{grid-template-columns:repeat(3,1fr)}}
+/* Market assistant (v406) */
+.mkf{position:fixed;right:14px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:7;display:inline-flex;align-items:center;gap:8px;min-height:52px;padding:0 20px 0 16px;border:0;border-radius:99px;background:var(--cta);color:var(--ctat);font:700 15px/1 system-ui,sans-serif;box-shadow:0 10px 30px rgba(14,26,79,.35);cursor:pointer}.mkf[hidden]{display:none}.mkf svg{width:22px;height:22px}
+body.mkon .up{bottom:calc(82px + env(safe-area-inset-bottom))}
+.mkw{position:fixed;inset:0;z-index:40;background:rgba(10,15,44,.55);display:flex;align-items:flex-end;justify-content:center}
+.mkp{width:100%;max-width:480px;height:min(90vh,720px);height:min(90dvh,720px);background:var(--card);color:var(--ink);border-radius:22px 22px 0 0;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 -12px 40px rgba(0,0,0,.3)}
+@media(min-width:700px){.mkw{align-items:center}.mkp{border-radius:22px}}
+.mkh{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.mkh b{display:block;font-size:16px}.mkh small{display:block;color:var(--mut);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:62vw}
+.mkx{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:var(--sk,#EEF1F8);color:var(--ink);font-size:24px;line-height:1;cursor:pointer}
+.mkm{flex:1;min-height:0;overflow-y:auto;padding:14px 14px 6px;display:flex;flex-direction:column;gap:10px;overscroll-behavior:contain}
+.mkb{max-width:86%;padding:10px 14px;border-radius:18px;font-size:15px;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere}
+.mkb.a{align-self:flex-start;background:var(--sk,#EEF1F8);border-bottom-left-radius:6px}
+.mkb.u{align-self:flex-end;background:var(--cta);color:var(--ctat);border-bottom-right-radius:6px}
+.mkb.s{align-self:center;background:transparent;color:var(--mut);font-size:13px;text-align:center;max-width:94%}
+.mkb.t{display:inline-flex;gap:5px;padding:14px 16px}.mkb.t i{width:7px;height:7px;border-radius:50%;background:var(--mut);animation:mkd 1s infinite}.mkb.t i:nth-child(2){animation-delay:.15s}.mkb.t i:nth-child(3){animation-delay:.3s}
+@keyframes mkd{0%,60%,100%{opacity:.3;transform:none}30%{opacity:1;transform:translateY(-3px)}}
+.mkc{align-self:stretch;display:flex;align-items:center;gap:12px;padding:9px 10px;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);text-decoration:none}
+.mkc .ti{flex:none;width:58px;height:58px;border-radius:12px;background:var(--sk,#EEF1F8);overflow:hidden;display:flex;align-items:center;justify-content:center;color:var(--mut)}.mkc .ti img{width:100%;height:100%;object-fit:cover}
+.mkc .tn{min-width:0;flex:1}.mkc .tn b{display:block;font-size:14.5px;overflow-wrap:anywhere}.mkc .tn span{display:block;color:var(--mut);font-size:13px}.mkc .tn em{font-style:normal;font-weight:700;font-size:13.5px}
+.mkc .nr{display:inline-block;margin-top:3px;padding:2px 8px;border-radius:99px;background:var(--vfb);color:var(--vf);font-size:11.5px;font-weight:700}
+.mkc .go2{flex:none;color:var(--acc);font-weight:700;font-size:13px}
+.mkq{display:flex;gap:8px;overflow-x:auto;padding:6px 14px;scrollbar-width:none}.mkq::-webkit-scrollbar{display:none}
+.mkq button{flex:none;min-height:38px;padding:0 14px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;font:600 13.5px/1 system-ui,sans-serif;cursor:pointer}
+.mkr{align-self:stretch;padding:12px 14px;border:1px solid var(--line);border-radius:16px;background:var(--card);font-size:14px;line-height:1.4}.mkr b{display:block;margin-bottom:2px}
+.mkr.ok{border-color:var(--vf);background:var(--vfb)}
+.mkr a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;margin-top:8px;padding:0 18px;border-radius:99px;background:#25D366;color:#073B1A;font-weight:700;text-decoration:none}
+.mkfm{display:flex;gap:8px;padding:8px 12px 6px;border-top:1px solid var(--line)}
+.mkfm input{flex:1;min-width:0;min-height:46px;padding:0 16px;border:1px solid var(--line);border-radius:99px;background:var(--bg);color:var(--ink);font:16px system-ui,sans-serif}
+.mkfm button{flex:none;width:46px;height:46px;border:0;border-radius:50%;background:var(--cta);color:var(--ctat);cursor:pointer;display:flex;align-items:center;justify-content:center}.mkfm button[disabled]{opacity:.5}.mkfm button svg{width:20px;height:20px}
+.mkn{padding:2px 16px calc(10px + env(safe-area-inset-bottom));font-size:11.5px;color:var(--mut);text-align:center}
 @media(prefers-reduced-motion:reduce){.up{transition:none}}
 </style>
 </head>
@@ -293,6 +323,67 @@ chrome(); near(); load();
 </script>
 <script>try{var sa=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone;if(sa){var mb=document.getElementById("mlg");if(mb){mb.hidden=false;var fr=/[?&]l=fr/.test(location.search)||(document.documentElement.lang||"").slice(0,2)==="fr"||(localStorage.getItem("ecrici-lang")||"")==="fr";document.getElementById("mbt").textContent=fr?"Mon cahier":"My ledger";}}}catch(e){}document.addEventListener("click",e=>{ const a=e.target.closest&&e.target.closest("a.pc[data-bn]"); if(a) trk(a.dataset.s,a.dataset.bn,"clk"); },true);
 try{ if("IntersectionObserver" in window){ const io=new IntersectionObserver(es=>{ es.forEach(en=>{ if(en.isIntersecting){ io.unobserve(en.target); trk(en.target.dataset.s,en.target.dataset.bn,"imp"); } }); },{threshold:.6}); new MutationObserver(()=>{ document.querySelectorAll("a.pc[data-bn]:not([data-ob])").forEach(a=>{ a.dataset.ob=1; io.observe(a); }); }).observe(document.body,{childList:true,subtree:true}); } }catch(e){}
+</script>
+<script>
+/* ---- Market assistant (v406): find things by need, ask the nearest shops ---- */
+(function(){
+ try{
+  const MK={on:false,busy:false,hist:[],req:null,poll:null};
+  const SV='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.3A8 8 0 1 1 21 12Z"/></svg>';
+  const SEND='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+  const X=()=>lg==="fr"?{fab:"Trouvez-moi ça",t:"Assistant du Marché",ph:"Que cherchez-vous ?",cl:"Fermer",
+    hi:"Bonjour ! Dites-moi ce dont vous avez besoin, ou le problème à résoudre. Je cherche dans les boutiques près de vous.",
+    c:["Quelque chose contre les taches noires","Mon téléphone ne charge plus","Un plombier près de moi"],
+    err:"Désolé, une erreur est survenue. Réessayez.",view:"Voir",near:"Près de vous",
+    sent:"Demande envoyée",wait:"{n} boutique(s) ont reçu votre demande. La première qui accepte vous contactera sur WhatsApp. Gardez votre téléphone à portée.",
+    took:"{s} a accepté votre demande",tookd:"Écrivez-leur sur WhatsApp pour finaliser.",wa:"Écrire sur WhatsApp",
+    exp:"Aucune boutique n'a encore répondu",expd:"Vous pouvez contacter directement les boutiques depuis les fiches, ou refaire une demande plus tard.",
+    note:"Ecrici ne gère pas les paiements. Payez la boutique directement, après avoir vu l'article ou reçu le service.",hiwa:"Bonjour, je vous écris via Ecrici Market : "}
+   :{fab:"Find it for me",t:"Market assistant",ph:"What are you looking for?",cl:"Close",
+    hi:"Hello! Tell me what you need, or the problem you want to solve. I will look in the shops near you.",
+    c:["Something for dark spots","My phone will not charge","A plumber near me"],
+    err:"Sorry, something went wrong. Please try again.",view:"View",near:"Near you",
+    sent:"Request sent",wait:"{n} shop(s) received your request. The first one to accept will contact you on WhatsApp. Keep your phone close.",
+    took:"{s} accepted your request",tookd:"Message them on WhatsApp to finish.",wa:"Message on WhatsApp",
+    exp:"No shop has replied yet",expd:"You can contact the shops directly from the cards, or send a new request later.",
+    note:"Ecrici does not handle payments. Pay the shop directly, after you see the item or get the service.",hiwa:"Hello, I am writing from Ecrici Market: "};
+  const bub=(c,t)=>{ const m=document.getElementById("mkm"); if(!m) return null; const d=document.createElement("div"); d.className="mkb "+c; d.textContent=t; m.appendChild(d); m.scrollTop=m.scrollHeight; return d; };
+  const money=c=>c.price||"";
+  function card(c){ const m=document.getElementById("mkm"); if(!m) return; const a=document.createElement("a"); a.className="mkc"; a.target="_blank"; a.rel="noopener"; a.href=url(c.slug);
+    const ok=typeof okImg==="function"&&okImg(c.img);
+    a.innerHTML=`<div class="ti">${ok?`<img alt="" loading="lazy" src="${esc(c.img)}">`:SV}</div><div class="tn"><b>${esc(c.n)}</b>${money(c)?`<em>${esc(money(c))}</em>`:""}<span>${esc(c.shop)}${c.city?" · "+esc(c.city):""}</span>${c.near?`<i class="nr" style="font-style:normal">${esc(X().near)}</i>`:""}</div><span class="go2">${esc(X().view)} ›</span>`;
+    m.appendChild(a); m.scrollTop=m.scrollHeight; }
+  function saveReq(r){ try{ localStorage.setItem("ecrici-mk-req",JSON.stringify(Object.assign({at:Date.now()},r))); }catch(e){} }
+  function loadReq(){ try{ const r=JSON.parse(localStorage.getItem("ecrici-mk-req")||"null"); if(r&&r.id&&r.tok&&Date.now()-r.at<26*3600e3) return r; }catch(e){} return null; }
+  function reqCard(r){ const m=document.getElementById("mkm"); if(!m) return; const T=X(); let el=document.getElementById("mkr"); if(!el){ el=document.createElement("div"); el.id="mkr"; el.className="mkr"; m.appendChild(el); }
+    el.className="mkr"; el.innerHTML=`<b>${esc(T.sent)}</b>${esc(T.wait.replace("{n}",r.n||"2"))}`; m.scrollTop=m.scrollHeight; MK.req=r; startPoll(); }
+  function startPoll(){ if(MK.poll) return; let k=0; const go=async()=>{ if(!MK.req||!document.getElementById("mkr")){ clearInterval(MK.poll); MK.poll=null; return; } k++;
+      try{ const q=await rpc("mkai_status",{p_id:MK.req.id,p_tok:MK.req.tok}); if(!q.ok) return; const s=await q.json(); const el=document.getElementById("mkr"), T=X(); if(!el) return;
+        if(s.status==="taken"){ el.className="mkr ok"; const w=String(s.wa||"").replace(/\D/g,""); el.innerHTML=`<b>✓ ${esc(T.took.replace("{s}",s.shop||""))}</b>${esc(T.tookd)}${w?`<br><a target="_blank" rel="noopener" href="https://wa.me/${w}?text=${encodeURIComponent(T.hiwa+(MK.req.need||""))}">${esc(T.wa)}</a>`:""}`; clearInterval(MK.poll); MK.poll=null; try{ localStorage.removeItem("ecrici-mk-req"); }catch(e){} MK.req=null; document.getElementById("mkm").scrollTop=1e6; }
+        else if(s.status==="expired"||s.status==="none"){ el.innerHTML=`<b>${esc(T.exp)}</b>${esc(T.expd)}`; clearInterval(MK.poll); MK.poll=null; try{ localStorage.removeItem("ecrici-mk-req"); }catch(e){} MK.req=null; } }catch(e){} };
+    MK.poll=setInterval(go,12000); setTimeout(go,3000); }
+  function close(){ const w=document.getElementById("mkw"); if(w) w.style.display="none"; document.body.style.overflow=""; }
+  function open(){ const old=document.getElementById("mkw"); if(old){ old.style.display="flex"; document.body.style.overflow="hidden"; const m=document.getElementById("mkm"); if(m) m.scrollTop=m.scrollHeight; return; }
+    const T=X(), w=document.createElement("div"); w.id="mkw"; w.className="mkw"; const where=cy||"";
+    w.innerHTML=`<div class="mkp" role="dialog" aria-modal="true" aria-label="${esc(T.t)}"><div class="mkh"><div><b>${esc(T.t)}</b><small>${esc(where||"Ecrici Market")}</small></div><button type="button" class="mkx" aria-label="${esc(T.cl)}">×</button></div><div class="mkm" id="mkm" aria-live="polite"></div><div class="mkq" id="mkq">${T.c.map((c,k)=>`<button type="button" data-k="${k}">${esc(c)}</button>`).join("")}</div><form class="mkfm" id="mkfm" autocomplete="off"><input id="mkin" maxlength="500" placeholder="${esc(T.ph)}" aria-label="${esc(T.ph)}" enterkeyhint="send"><button type="submit" aria-label="OK">${SEND}</button></form><div class="mkn">${esc(T.note)}</div></div>`;
+    document.body.appendChild(w); document.body.style.overflow="hidden";
+    w.addEventListener("click",e=>{ if(e.target===w||e.target.closest(".mkx")){ close(); return; } const c=e.target.closest("#mkq button"); if(c) send(T.c[+c.dataset.k]); });
+    document.getElementById("mkfm").onsubmit=e=>{ e.preventDefault(); const i=document.getElementById("mkin"), v=i.value.trim(); if(v){ i.value=""; send(v); } };
+    bub("a",T.hi); const r=loadReq(); if(r){ MK.req=r; reqCard(r); }
+    document.addEventListener("keydown",function k(e){ if(e.key==="Escape"){ close(); } }); }
+  async function send(text){ if(MK.busy||!document.getElementById("mkw")) return; MK.busy=true; const T=X(); bub("u",text); const q0=document.getElementById("mkq"); if(q0) q0.remove();
+    const ty=document.createElement("div"); ty.className="mkb a t"; ty.innerHTML="<i></i><i></i><i></i>"; const m=document.getElementById("mkm"); m.appendChild(ty); m.scrollTop=m.scrollHeight; const sb=document.querySelector("#mkfm button"); sb.disabled=true;
+    let r=null; try{ const q=await fetch(BASE+"/functions/v1/marketai",{method:"POST",headers:{"Content-Type":"application/json",apikey:ECRICI.key},body:JSON.stringify({message:text,lang:lg,cc:co||nco||"",city:cy||"",history:MK.hist.slice(-8)})}); r=await q.json(); }catch(e){}
+    ty.remove(); MK.busy=false; if(!document.getElementById("mkfm")) return; sb.disabled=false;
+    if(!r||r.error){ bub("s",(r&&r.message)||T.err); return; }
+    MK.hist.push({role:"user",content:text},{role:"assistant",content:r.reply}); bub("a",r.reply); (r.cards||[]).forEach(card);
+    if(r.request){ r.request.need=text.slice(0,120); saveReq(r.request); reqCard(r.request); }
+    m.scrollTop=m.scrollHeight; }
+  (async()=>{ try{ const q=await rpc("mkai_public",{}); if(!q.ok) return; const j=await q.json(); if(!j||!j.on) return; MK.on=true;
+    const b=document.createElement("button"); b.type="button"; b.id="mkf"; b.className="mkf"; b.setAttribute("aria-label",X().t); b.innerHTML=SV+"<span id=\"mkft\">"+esc(X().fab)+"</span>"; b.onclick=open; document.body.appendChild(b); document.body.classList.add("mkon");
+    const lgb=document.getElementById("lg"); if(lgb) lgb.addEventListener("click",()=>setTimeout(()=>{ const t=document.getElementById("mkft"); if(t) t.textContent=X().fab; },60)); }catch(e){} })();
+ }catch(e){ console.error("mk",e); }
+})();
 </script>
 </body>
 </html>
