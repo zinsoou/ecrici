@@ -471,6 +471,7 @@ function svSetup(){ document.body.classList.add("svm"); const f=$("fm"); if(f) f
   pfRender(); }
 function draw(){
   try{ aiInit(); }catch(e){}
+  try{ if(!window.__deepItem){ const n=parseInt(new URLSearchParams(location.search).get("item"),10); if(n>=0&&D&&D.items&&D.items[n]){ window.__deepItem=1; setTimeout(()=>{ try{ openItem(n); }catch(e){} },350); } } }catch(e){}
   setTimeout(mkTone,0);
   try{ const m=$("mkb"); if(m) m.hidden=!!(D&&D.nmk===1)&&!PV2; }catch(e){}
   SVM=SVB.includes(D.biz); _pg=null; document.body.classList.toggle("svm",SVM);

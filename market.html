@@ -129,6 +129,7 @@ body.mkon .up{bottom:calc(82px + env(safe-area-inset-bottom))}
 .mkc .ti{flex:none;width:58px;height:58px;border-radius:12px;background:var(--sk,#EEF1F8);overflow:hidden;display:flex;align-items:center;justify-content:center;color:var(--mut)}.mkc .ti img{width:100%;height:100%;object-fit:cover}
 .mkc .tn{min-width:0;flex:1}.mkc .tn b{display:block;font-size:14.5px;overflow-wrap:anywhere}.mkc .tn span{display:block;color:var(--mut);font-size:13px}.mkc .tn em{font-style:normal;font-weight:700;font-size:13.5px}
 .mkc .nr{display:inline-block;margin-top:3px;padding:2px 8px;border-radius:99px;background:var(--vfb);color:var(--vf);font-size:11.5px;font-weight:700}
+.mkc .mkwa{margin-top:7px;min-height:36px;padding:0 12px;border:0;border-radius:99px;background:#25D366;color:#073B1A;font:700 12.5px/1 system-ui,sans-serif;cursor:pointer}
 .mkc .go2{flex:none;color:var(--acc);font-weight:700;font-size:13px}
 .mkq{display:flex;gap:8px;overflow-x:auto;padding:6px 14px;scrollbar-width:none}.mkq::-webkit-scrollbar{display:none}
 .mkq button{flex:none;min-height:38px;padding:0 14px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;font:600 13.5px/1 system-ui,sans-serif;cursor:pointer}
@@ -334,7 +335,7 @@ try{ if("IntersectionObserver" in window){ const io=new IntersectionObserver(es=
   const X=()=>lg==="fr"?{fab:"Trouvez-moi ça",t:"Assistant du Marché",ph:"Que cherchez-vous ?",cl:"Fermer",
     hi:"Bonjour ! Dites-moi ce dont vous avez besoin, ou le problème à résoudre. Je cherche dans les boutiques près de vous.",
     c:["Quelque chose contre les taches noires","Mon téléphone ne charge plus","Un plombier près de moi"],
-    err:"Désolé, une erreur est survenue. Réessayez.",view:"Voir",near:"Près de vous",
+    err:"Désolé, une erreur est survenue. Réessayez.",view:"Voir",ord:"Commander sur WhatsApp",near:"Près de vous",
     sent:"Demande envoyée",wait:"{n} boutique(s) ont reçu votre demande. La première qui accepte vous contactera sur WhatsApp. Gardez votre téléphone à portée.",
     took:"{s} a accepté votre demande",tookd:"Écrivez-leur sur WhatsApp pour finaliser.",wa:"Écrire sur WhatsApp",
     exp:"Aucune boutique n'a encore répondu",expd:"Vous pouvez contacter directement les boutiques depuis les fiches, ou refaire une demande plus tard.",
@@ -342,16 +343,16 @@ try{ if("IntersectionObserver" in window){ const io=new IntersectionObserver(es=
    :{fab:"Find it for me",t:"Market assistant",ph:"What are you looking for?",cl:"Close",
     hi:"Hello! Tell me what you need, or the problem you want to solve. I will look in the shops near you.",
     c:["Something for dark spots","My phone will not charge","A plumber near me"],
-    err:"Sorry, something went wrong. Please try again.",view:"View",near:"Near you",
+    err:"Sorry, something went wrong. Please try again.",view:"View",ord:"Order on WhatsApp",near:"Near you",
     sent:"Request sent",wait:"{n} shop(s) received your request. The first one to accept will contact you on WhatsApp. Keep your phone close.",
     took:"{s} accepted your request",tookd:"Message them on WhatsApp to finish.",wa:"Message on WhatsApp",
     exp:"No shop has replied yet",expd:"You can contact the shops directly from the cards, or send a new request later.",
     note:"Ecrici does not handle payments. Pay the shop directly, after you see the item or get the service.",hiwa:"Hello, I am writing from Ecrici Market: "};
-  const bub=(c,t)=>{ const m=document.getElementById("mkm"); if(!m) return null; const d=document.createElement("div"); d.className="mkb "+c; d.textContent=t; m.appendChild(d); m.scrollTop=m.scrollHeight; return d; };
+  const bub=(c,t)=>{ const m=document.getElementById("mkm"); if(!m) return null; const d=document.createElement("div"); d.className="mkb "+c; d.textContent=String(t).replace(/\*\*|__|^#+\s*/gm,"").replace(/^\s*[-*]\s+/gm,"• "); m.appendChild(d); m.scrollTop=m.scrollHeight; return d; };
   const money=c=>c.price||"";
-  function card(c){ const m=document.getElementById("mkm"); if(!m) return; const a=document.createElement("a"); a.className="mkc"; a.target="_blank"; a.rel="noopener"; a.href=url(c.slug);
+  function card(c){ const m=document.getElementById("mkm"); if(!m) return; const a=document.createElement("a"); a.className="mkc"; a.target="_blank"; a.rel="noopener"; { const u=url(c.slug); a.href=u+(u.indexOf("?")>=0?"&":"?")+"item="+(+c.idx||0); }
     const ok=typeof okImg==="function"&&okImg(c.img);
-    a.innerHTML=`<div class="ti">${ok?`<img alt="" loading="lazy" src="${esc(c.img)}">`:SV}</div><div class="tn"><b>${esc(nice(c.n))}</b>${money(c)?`<em>${esc(money(c))}</em>`:""}<span>${esc(nice(c.shop))}${c.city?" · "+esc(c.city):""}</span>${c.near?`<i class="nr" style="font-style:normal">${esc(X().near)}</i>`:""}</div><span class="go2">${esc(X().view)} ›</span>`;
+    a.innerHTML=`<div class="ti">${ok?`<img alt="" loading="lazy" src="${esc(c.img)}">`:SV}</div><div class="tn"><b>${esc(nice(c.n))}</b>${money(c)?`<em>${esc(money(c))}</em>`:""}<span>${esc(nice(c.shop))}${c.city?" · "+esc(c.city):""}</span>${c.near?`<i class="nr" style="font-style:normal">${esc(X().near)}</i>`:""}</div><span class="go2">${esc(X().view)} ›</span>`; { const w=String(c.wa||"").replace(/\D/g,""); if(w.length>=8){ const tn=a.querySelector(".tn"), b=document.createElement("button"); b.type="button"; b.className="mkwa"; b.textContent=X().ord; b.onclick=e=>{ e.preventDefault(); e.stopPropagation(); window.open("https://wa.me/"+w+"?text="+encodeURIComponent(X().hiwa+c.n+(c.price?" ("+c.price+")":"")),"_blank","noopener"); }; tn.appendChild(b); } }
     m.appendChild(a); m.scrollTop=m.scrollHeight; }
   function saveReq(r){ try{ localStorage.setItem("ecrici-mk-req",JSON.stringify(Object.assign({at:Date.now()},r))); }catch(e){} }
   function loadReq(){ try{ const r=JSON.parse(localStorage.getItem("ecrici-mk-req")||"null"); if(r&&r.id&&r.tok&&Date.now()-r.at<26*3600e3) return r; }catch(e){} return null; }
