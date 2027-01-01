@@ -393,11 +393,11 @@ function fold(html){
 }
 function secAll(open){ const st=secGet(); document.querySelectorAll("details.fold").forEach(d=>{ d.open=open; st[d.dataset.secK]=open?1:0; }); try{ lsSet("ecrici-admin-sec",JSON.stringify(st)); }catch(e){} }
 document.addEventListener("toggle",e=>{ const d=e.target; if(!d||!d.classList||!d.classList.contains("fold")) return; const st=secGet(); st[d.dataset.secK]=d.open?1:0; try{ lsSet("ecrici-admin-sec",JSON.stringify(st)); }catch(x){} },true);
-let skRows=null, skQ="", skBusy=false;
+let skRows=null, skQ="", skBusy=false, skOn=false;
 function skPaint(){ const box=document.getElementById("sk-list"); if(!box) return;
   if(skRows===null){ box.textContent="Loading shops…"; return; }
-  const q=skQ.trim().toLowerCase(), L=skRows.filter(x=>!q||(x.name+" "+x.slug).toLowerCase().includes(q));
-  box.innerHTML=!skRows.length?"No live shops found (or run upgrade-v399-ai-shoplist.sql).":!L.length?"No shop matches.":L.slice(0,40).map(x=>`<div class="sec" style="align-items:center;gap:8px"><span style="min-width:0;overflow-wrap:anywhere"><b style="color:inherit">${esc(x.name)}</b><br><small class="muted">${esc(x.slug)}${x.cc?" · "+esc(x.cc):""} · ${x.items||0} items${x.used?" · "+x.used+" msg":""}${x.plan?" · paid plan":""}</small></span><button data-skt="${esc(x.slug)}" style="flex:none;min-width:72px;${x.on?"background:#16a34a;color:#fff;border-color:#16a34a":""}">${x.on?"ON":"OFF"}</button></div>`).join("")+(L.length>40?`<div class="muted">Showing 40 of ${L.length}. Type to search.</div>`:"");
+  const q=skQ.trim().toLowerCase(), nOn=skRows.filter(x=>x.on).length, L=skRows.filter(x=>(!skOn||x.on)&&(!q||(x.name+" "+x.slug).toLowerCase().includes(q)));
+  box.innerHTML=`<div class="muted" style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px"><span><b style="color:inherit">${nOn}</b> of ${skRows.length} shops ON</span><button data-skf="1" style="min-height:36px">${skOn?"Show all":"Show only ON"}</button></div>`+(!skRows.length?"No live shops found (or run upgrade-v399-ai-shoplist.sql).":!L.length?"No shop matches.":L.slice(0,40).map(x=>`<div class="sec" style="align-items:center;gap:8px;padding:10px 0;border-top:1px solid rgba(127,127,127,.25)"><span style="min-width:0;overflow-wrap:anywhere"><b style="color:inherit">${esc(x.name)}</b><br><small class="muted">${esc(x.slug)}${x.cc?" · "+esc(x.cc):""} · ${x.items||0} items${x.used?" · "+x.used+" msg":""}${x.plan?" · paid plan":""}</small></span><button data-skt="${esc(x.slug)}" style="flex:none;min-width:72px;${x.on?"background:#16a34a;color:#fff;border-color:#16a34a":""}">${x.on?"ON":"OFF"}</button></div>`).join("")+(L.length>40?`<div class="muted">Showing 40 of ${L.length}. Type to search.</div>`:""));
 }
 async function skInit(){
   const qi=document.getElementById("sk-q"); if(qi){ qi.value=skQ; qi.oninput=e=>{ skQ=e.target.value; skPaint(); }; }
@@ -415,6 +415,7 @@ function draw0(){
 }
 document.addEventListener("click",e=>{
   const b=e.target.closest("button,a"); if(!b||!app.contains(b)) return; const d=b.dataset;
+  if(d.skf){ skOn=!skOn; skPaint(); return; }
   if(d.skt){ const row=(skRows||[]).find(x=>x.slug===d.skt); if(!row) return; const want=!row.on; b.disabled=true;
     api("/rest/v1/rpc/admin_shopai_bulk",{method:"POST",body:{p_slugs:[d.skt],p_on:want}}).then(r=>{ b.disabled=false; if(r.ok&&r.json>0){ row.on=want; } else { alert("Could not change it. Did you run upgrade-v398-ai-bulk.sql?"); } skPaint(); }).catch(()=>{ b.disabled=false; alert("Failed"); }); return; }
   if(d.sk){ const k=d.sk, el=document.getElementById(k==="wa_number"?"sk-wa":"sk-"+k); if(!el) return; b.disabled=true;

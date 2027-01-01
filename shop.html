@@ -247,7 +247,7 @@ body.hasbar .aifab{bottom:calc(88px + env(safe-area-inset-bottom))}
 </style>
 </head>
 <body>
-<header id="hd"><div class="w"><span class="hl"><a class="back" href="/market.html">‹ Market</a><a class="back" id="mylg" href="/" hidden></a></span><span class="hr"><span class="lgs2" id="lgb" role="group"></span><button class="sh" id="sh" type="button" hidden></button></span></div></header>
+<header id="hd"><div class="w"><span class="hl"><a class="back" id="mkb" href="/market.html">‹ Market</a><a class="back" id="mylg" href="/" hidden></a></span><span class="hr"><span class="lgs2" id="lgb" role="group"></span><button class="sh" id="sh" type="button" hidden></button></span></div></header>
 <section class="w id"><div class="lgw" id="lgw"><img class="lg" id="lgo" alt="" hidden><div class="lgi" id="lgi" hidden></div></div><h1 id="nm">&nbsp;</h1><p class="tag" id="tg" hidden></p><div class="qa" id="qa" hidden></div><div class="so" id="so" hidden></div><div class="chp" id="chp"></div></section>
 <main class="w" id="m"><div class="pg"><div class="sk" style="aspect-ratio:3/4"></div><div class="sk" style="aspect-ratio:3/4"></div></div></main>
 <script src="/config.js"></script>
@@ -356,7 +356,7 @@ function nbDraw(){ const ns=$("ns"); if(!ns) return; if(!NB||!NB.length){ ns.hid
   ns.innerHTML=NB.map(r=>{ const col=/^#[0-9a-f]{6}$/i.test(r.col||"")?r.col:"#0E1A4F", ini=esc(String(r.name||"?").trim().slice(0,2).toUpperCase());
     const av=okU(r.logo)?`<img class="av" alt="" loading="lazy" src="${esc(r.logo)}" data-c="${esc(col)}" data-i="${ini}" onerror="var d=document.createElement('div');d.className='av';d.style.background=this.dataset.c;d.textContent=this.dataset.i;this.replaceWith(d)">`:`<div class="av" style="background:${col}">${ini}</div>`;
     return `<a class="nc" href="${(sh?"/s/":"/shop.html?s=")+encodeURIComponent(r.slug)}">${av}<b>${esc(nice(r.name))}</b><span class="c">${esc(r.city||"")}</span></a>`; }).join(""); ns.hidden=false; }
-async function nbLoad(){ if(nbReq||!D) return; nbReq=1;
+async function nbLoad(){ if(nbReq||!D||(D.nmk===1&&!PV2)) return; nbReq=1;
   try{ let ctry=null, city="";
     try{ const o=await rpc("market_search",{p_q:String(D.name||"").slice(0,60),p_country:null,p_biz:D.biz||null,p_limit:8,p_offset:0}); const me=(Array.isArray(o)?o:[]).find(r=>r&&r.slug===slug); if(me){ ctry=me.country||null; city=String(me.city||"").toLowerCase(); } }catch(e){}
     const j=await rpc("market_search",{p_q:"",p_country:ctry,p_biz:D.biz||null,p_limit:30,p_offset:0});
@@ -471,6 +471,7 @@ function svSetup(){ document.body.classList.add("svm"); const f=$("fm"); if(f) f
   pfRender(); }
 function draw(){
   try{ aiInit(); }catch(e){}
+  try{ const m=$("mkb"); if(m) m.hidden=!!(D&&D.nmk===1)&&!PV2; }catch(e){}
   SVM=SVB.includes(D.biz); _pg=null; document.body.classList.toggle("svm",SVM);
   try{ const t=String(D.tr||""),b=String(D.biz||""); document.body.dataset.th=["beauty","auto","fashion","tech","food","gen"].includes(D.th)?D.th:/^(cardealer|carhire|autoparts|mechanic|autoelec|bodywork|tyres|motofix|caracbat|towing|carwash|driver|bus)$/.test(t)?"auto":/^(cosmetics|hairdresser|barber|makeup|lashes|henna|nails|spa|wigs)$/.test(t)||b==="beauty"?"beauty":/^(clothes|tailor|cobbler|jeweller|embroidery|sewfix)$/.test(t)?"fashion":(b==="food"||/^(bakery|restaurant|fastfood|maquis|grill|cafe|bar|caterer|drinks)$/.test(t))?"food":(b==="electronics"||/^(phones|computers|tv|generators|appliances|computerfix|phonefix|tvfix|appfix|cctv|it)$/.test(t))?"tech":"gen"; document.body.classList.toggle("nocov",!okU(D.cover)); document.body.classList.toggle("nolg",!!D.nl); }catch(e){}
   document.title=D.name; $("nm").textContent=nice(D.name); $("sh").textContent="↗ "+tx.share; $("sh").hidden=false; $("sh").onclick=share; try{ const ml=$("mylg"); if(ml&&isOwn()){ ml.textContent=(dl==="fr"?"← Mon espace":"← My ledger"); ml.hidden=false; } }catch(e){ console.error("mylg",e.message); }
