@@ -351,7 +351,7 @@ try{ if("IntersectionObserver" in window){ const io=new IntersectionObserver(es=
   const money=c=>c.price||"";
   function card(c){ const m=document.getElementById("mkm"); if(!m) return; const a=document.createElement("a"); a.className="mkc"; a.target="_blank"; a.rel="noopener"; a.href=url(c.slug);
     const ok=typeof okImg==="function"&&okImg(c.img);
-    a.innerHTML=`<div class="ti">${ok?`<img alt="" loading="lazy" src="${esc(c.img)}">`:SV}</div><div class="tn"><b>${esc(c.n)}</b>${money(c)?`<em>${esc(money(c))}</em>`:""}<span>${esc(c.shop)}${c.city?" · "+esc(c.city):""}</span>${c.near?`<i class="nr" style="font-style:normal">${esc(X().near)}</i>`:""}</div><span class="go2">${esc(X().view)} ›</span>`;
+    a.innerHTML=`<div class="ti">${ok?`<img alt="" loading="lazy" src="${esc(c.img)}">`:SV}</div><div class="tn"><b>${esc(nice(c.n))}</b>${money(c)?`<em>${esc(money(c))}</em>`:""}<span>${esc(nice(c.shop))}${c.city?" · "+esc(c.city):""}</span>${c.near?`<i class="nr" style="font-style:normal">${esc(X().near)}</i>`:""}</div><span class="go2">${esc(X().view)} ›</span>`;
     m.appendChild(a); m.scrollTop=m.scrollHeight; }
   function saveReq(r){ try{ localStorage.setItem("ecrici-mk-req",JSON.stringify(Object.assign({at:Date.now()},r))); }catch(e){} }
   function loadReq(){ try{ const r=JSON.parse(localStorage.getItem("ecrici-mk-req")||"null"); if(r&&r.id&&r.tok&&Date.now()-r.at<26*3600e3) return r; }catch(e){} return null; }
@@ -376,7 +376,7 @@ try{ if("IntersectionObserver" in window){ const io=new IntersectionObserver(es=
     let r=null; try{ const q=await fetch(BASE+"/functions/v1/marketai",{method:"POST",headers:{"Content-Type":"application/json",apikey:ECRICI.key},body:JSON.stringify({message:text,lang:lg,cc:co||nco||"",city:cy||"",history:MK.hist.slice(-8)})}); r=await q.json(); }catch(e){}
     ty.remove(); MK.busy=false; if(!document.getElementById("mkfm")) return; sb.disabled=false;
     if(!r||r.error){ bub("s",(r&&r.message)||T.err); return; }
-    MK.hist.push({role:"user",content:text},{role:"assistant",content:r.reply}); bub("a",r.reply); (r.cards||[]).forEach(card);
+    MK.hist.push({role:"user",content:text},{role:"assistant",content:r.reply+((r.cards||[]).length?"\n[Product cards shown to the customer: "+r.cards.map(c=>c.n+" ("+c.shop+")").join("; ")+"]":"")}); bub("a",r.reply); (r.cards||[]).forEach(card);
     if(r.request){ r.request.need=text.slice(0,120); saveReq(r.request); reqCard(r.request); }
     m.scrollTop=m.scrollHeight; }
   (async()=>{ try{ const q=await rpc("mkai_public",{}); if(!q.ok) return; const j=await q.json(); if(!j||!j.on) return; MK.on=true;
