@@ -580,7 +580,7 @@ async function catPublish(force, reserve) {
     if (r.ok && Array.isArray(r.json) && !r.json.length) r = await api("/rest/v1/catalogs", { method: "POST", headers: { Prefer: "return=minimal" }, body: Object.assign({ shop_id: id }, body) });
     if (!r.ok) return { ok: false, taken: r.status === 409, reserved: r.status === 400 && /reserved_name/.test(JSON.stringify(r.json || "")), status: r.status };
     lsSet("ecrici-cat-pub", sig); if (c.listed) lsSet("ecrici-mk", "1");
-    if (c.on && window.__mkt === false && lsGet("ecrici-mkt-ask") !== String(sess.uid)) { api("/rest/v1/rpc/request_market", { method: "POST", body: {} }).then(q => { if (q && q.ok) lsSet("ecrici-mkt-ask", String(sess.uid)); }).catch(() => {}); }
+    if (c.on && window.__mkt === false && !window.__pf && lsGet("ecrici-mkt-ask") !== String(sess.uid)) { api("/rest/v1/rpc/request_market", { method: "POST", body: {} }).then(q => { if (q && q.ok) lsSet("ecrici-mkt-ask", String(sess.uid)); }).catch(() => {}); }
     return { ok: true };
   } catch (e) { return { ok: false, offline: !!e.offline }; }
 }
